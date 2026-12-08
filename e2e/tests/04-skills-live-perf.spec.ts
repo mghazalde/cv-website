@@ -1,0 +1,149 @@
+import { test, expect } from '@playwright/test';
+import { open, label, langBtn, history } from './helpers';
+
+test.describe('Skills', () => {
+  test.beforeEach(async ({ page }) => { await label('Skills'); await open(page); });
+  const tags = (p: any) => p.locator('#skills .cv-tag');
+  const search = (p: any) => p.getByLabel('Search skills');
+
+  test('SKL-01 All skill groups render', async ({ page }) => {
+    expect(await tags(page).count()).toBeGreaterThanOrEqual(30);
+    expect(await page.locator('#skills .cv-skillbox').count()).toBeGreaterThanOrEqual(9);
+  });
+
+  test('SKL-02 Search filters the skills', async ({ page }) => {
+    const groups = await page.locator('#skills .cv-skillbox').count();
+    await search(page).fill('Jenkins');
+    await expect(tags(page).filter({ hasText: 'Jenkins' })).toBeVisible();
+    for (const t of await tags(page).all()) await expect(t).toContainText(/jenkins/i);
+    expect(await page.locator('#skills .cv-skillbox').count()).toBeLessThan(groups);
+  });
+
+  test('SKL-03 No-match search degrades gracefully', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await search(page).fill('zzzz-no-match');
+    await expect(tags(page)).toHaveCount(0);
+    await expect(page.locator('#skills h2')).toBeVisible();
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('SKL-04 Clearing restores everything', async ({ page }) => {
+    const n = await tags(page).count();
+    const g = await page.locator('#skills .cv-skillbox').count();
+    await search(page).fill('Jenkins');
+    await search(page).fill('');
+    await expect(tags(page)).toHaveCount(n);
+    await expect(page.locator('#skills .cv-skillbox')).toHaveCount(g);
+  });
+
+  test('SKL-05 Group filter chips narrow the list; clicking a skill shows CV evidence', async ({ page }) => {
+    await page.locator('#skills .cv-chip', { hasText: /^Performance and monitoring$/ }).click();
+    await expect(tags(page).filter({ hasText: 'JMeter' })).toBeVisible();
+    await expect(tags(page).filter({ hasText: 'Selenium' })).toHaveCount(0);
+    await page.locator('#skills .cv-chip', { hasText: /^All$/ }).click();
+    const before = await page.locator('#skills').innerText();
+    await tags(page).filter({ hasText: 'Playwright' }).first().click();
+    await expect(tags(page).filter({ hasText: 'Playwright' }).first()).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await page.locator('#skills').innerText()) !== before).toBeTruthy();
+  });
+});
+
+test.describe('Live test', () => {
+  test.beforeEach(async ({ page }) => { await label('Live test'); await open(page); });
+  const term = (p: any) => p.locator('#tests .cv-term');
+  const run = (p: any) => p.locator('#tests .cv-runbtn');
+  const finish = (p: any) => expect(p.locator('#tests .cv-pipefoot')).toContainText(/\d+ of \d+ passed|\d+ failed, \d+ passed/, { timeout: 30_000 });
+
+  test('LIV-01 Run tests executes the 10 checks sequentially @smoke', async ({ page }) => {
+    await expect(term(page)).toContainText('cvtest run --all');
+    await run(page).click();
+    await expect(run(page)).toBeDisabled();
+    await expect(run(page)).toHaveText('Running...');
+    await finish(page);
+    expect((await term(page).innerText()).match(/\$ cvtest check /g)).toHaveLength(10);
+    await expect(run(page)).toBeEnabled();
+  });
+
+  test('LIV-02 Every check reports pass with detail and duration', async ({ page }) => {
+    await run(page).click();
+    await finish(page);
+    const text = await term(page).innerText();
+    expect((text.match(/✓/g) || []).length).toBe(10);
+    expect(text).not.toMatch(/✗|✕|FAIL/);
+    expect((text.match(/\d+ ms/g) || []).length).toBeGreaterThanOrEqual(10);
+  });
+
+  test('LIV-03 Summary and Run again', async ({ page }) => {
+    await run(page).click();
+    await finish(page);
+    await expect(page.locator('#tests .cv-pipefoot')).toContainText('10 of 10 passed');
+    await expect(run(page)).toHaveText('Run again');
+    await run(page).click();
+    await expect(run(page)).toHaveText('Running...');
+    await finish(page);
+    expect((await term(page).innerText()).match(/\$ cvtest run --all/g)!.length).toBeGreaterThanOrEqual(1);
+  });
+
+  test('LIV-04 Failures are shown, not hidden', async ({ page }) => {
+    await page.route('**/*.pdf', (r) => r.abort());
+    await run(page).click();
+    await finish(page);
+    await expect(page.locator('#tests .cv-pipefoot')).not.toContainText('10 of 10 passed');
+    const text = await term(page).innerText();
+    expect(text).toMatch(/✗|✕|✖|FAIL|fail/i);
+    await expect(page.locator('#tests .cv-pipefoot')).toContainText('1 failed, 9 passed');
+  });
+});
+
+test.describe('Performance panel', () => {
+  test.beforeEach(async ({ page }) => { await label('Performance panel'); });
+
+  test('PRF-01 Panel loads with real run data', async ({ page }) => {
+    await open(page);
+    const stats = page.locator('#perf .cv-pstats > div');
+    await expect(stats).toHaveCount(5);
+    await expect(stats.nth(0)).toContainText(/\d+ ms/);
+    await expect(stats.nth(1)).toContainText(/\d+ ms/);
+    await expect(stats.nth(3)).toContainText(/\d+(\.\d+)? %/);
+    await expect(stats.nth(4)).toContainText(/\d+/);
+    await expect(page.locator('#perf .cv-pmeta')).toContainText(/Latest run/);
+  });
+
+  test('PRF-02 Both charts render', async ({ page, request }) => {
+    const h = await history(request);
+    await open(page);
+    await expect(page.locator('#perf svg[aria-label="Response time per run (ms)"]')).toBeVisible();
+    await expect(page.locator('#perf .cv-pbars[aria-label="Latest run by request (ms)"] .cv-pbar')).toHaveCount(5);
+    await expect(page.locator('#perf .cv-pmeta')).toContainText(`${h.length} runs`);
+  });
+
+  test('PRF-03 GitHub run link points to an Actions run', async ({ page }) => {
+    await open(page);
+    const a = page.locator('#perf a.cv-lnk');
+    await expect(a).toHaveAttribute('href', /^https:\/\/github\.com\/mghazalde\/cv-website\/actions\/runs\/\d+$/);
+    await expect(a).toHaveAttribute('target', '_blank');
+    await expect(a).toHaveAttribute('rel', /noopener/);
+  });
+
+  test('PRF-04 Numbers match the stored data', async ({ page, request }) => {
+    const h = await history(request);
+    expect(h.length).toBeGreaterThan(0);
+    const last = h[h.length - 1];
+    await open(page);
+    const vals = (await page.locator('#perf .cv-pstats > div > b').allInnerTexts()).map((t) => parseFloat(t));
+    expect(vals).toEqual([last.avg_ms, last.p95_ms, last.max_ms, last.error_pct, last.samples]);
+    const last2 = await page.locator('#perf .cv-pmeta a').getAttribute('href');
+    expect(JSON.stringify(h)).toContain(last2!.split('/').pop()!);
+  });
+
+  test('PRF-05 Missing data shows an honest empty state', async ({ page }) => {
+    await page.route('**/history.json*', (r) => r.abort());
+    await page.route('**/latest.json*', (r) => r.abort());
+    await open(page);
+    await expect(page.locator('#perf')).toContainText(/no jmeter results/i);
+    await expect(page.locator('#perf .cv-pstats')).toHaveCount(0);
+  });
+});
