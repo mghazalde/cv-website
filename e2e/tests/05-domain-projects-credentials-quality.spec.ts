@@ -63,7 +63,7 @@ test.describe('Projects', () => {
       await expect(c.locator('.cv-confirm')).toHaveCount(badges);
     };
     await expectCase(2, ['regression suite was required before every merge', 'Web automation with Playwright', 'Playwright', 'approved pipeline'], 0);
-    await expectCase(3, ['accepted against the business workflows', 'User acceptance testing', 'Postman', 'able to automate'], 1);
+    await expectCase(3, ['accepted against the business workflows', 'User acceptance testing', 'Postman', 'implementing a test automation framework'], 1);
     await expectCase(5, ["OMV's own software", "Loaded OMV's software onto our POS", 'Real POS machines connected to our switch', 'successfully delivered after UAT'], 0);
     await expectCase(6, ['Sybase to Oracle', 'data validation', 'Sybase, Oracle', 'Honor Award'], 0);
     await langBtn(page).click();
