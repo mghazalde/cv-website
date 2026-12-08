@@ -16,7 +16,7 @@ test.describe('Hero buttons and profile links', () => {
 
   test('LINK-04 LinkedIn link correct and safe', async ({ page }) => {
     const links = page.locator('a[aria-label="LinkedIn profile"]');
-    await expect(links).toHaveCount(2);
+    await expect(links).toHaveCount(1); // contact list only, the hero icon was removed
     for (const a of await links.all()) {
       await expect(a).toHaveAttribute('href', LI);
       await expect(a).toHaveAttribute('target', '_blank');
@@ -27,7 +27,7 @@ test.describe('Hero buttons and profile links', () => {
 
   test('LINK-05 GitHub link correct and safe', async ({ page }) => {
     const links = page.locator('a[aria-label="GitHub profile"]');
-    await expect(links).toHaveCount(2);
+    await expect(links).toHaveCount(1); // contact list only, the hero icon was removed
     for (const a of await links.all()) {
       await expect(a).toHaveAttribute('href', GH);
       await expect(a).toHaveAttribute('target', '_blank');
@@ -50,7 +50,7 @@ test.describe('CV download', () => {
     test(`${id} ${lang} PDF downloads and is valid @smoke`, async ({ page, request }) => {
       if (lang === 'German') await langBtn(page).click();
       const dl = page.waitForEvent('download');
-      await page.locator('a.cv-btn[download]').click();
+      await page.locator('a.cv-cta-cv[download]').click();
       const d = await dl;
       expect(d.suggestedFilename()).toBe(path.slice(1));
       const res = await request.get(path);

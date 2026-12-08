@@ -6,19 +6,19 @@
       "id": "PDF-01",
       "file": "03-links-downloads-impact-career.spec.ts",
       "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/03-links-downloads-impact-career.spec.ts#L49",
-      "code": "for (const [id, lang, path] of [['PDF-01', 'English', '/Mohamed_Ghazal_CV.pdf'], ['PDF-02', 'German', '/Mohamed_Ghazal_CV_DE.pdf']]) {\n  test(`${id} ${lang} PDF downloads and is valid @smoke`, async ({ page, request }) => {\n    if (lang === 'German') await langBtn(page).click();\n    const dl = page.waitForEvent('download');\n    await page.locator('a.cv-btn[download]').click();\n    const d = await dl;\n    expect(d.suggestedFilename()).toBe(path.slice(1));\n    const res = await request.get(path);\n    expect(res.status()).toBe(200);\n    expect(res.headers()['content-type']).toContain('pdf');\n    const body = await res.body();\n    expect(body.subarray(0, 5).toString()).toBe('%PDF-');\n    expect(body.length).toBeGreaterThan(20_000);\n  });\n}"
+      "code": "for (const [id, lang, path] of [['PDF-01', 'English', '/Mohamed_Ghazal_CV.pdf'], ['PDF-02', 'German', '/Mohamed_Ghazal_CV_DE.pdf']]) {\n  test(`${id} ${lang} PDF downloads and is valid @smoke`, async ({ page, request }) => {\n    if (lang === 'German') await langBtn(page).click();\n    const dl = page.waitForEvent('download');\n    await page.locator('a.cv-cta-cv[download]').click();\n    const d = await dl;\n    expect(d.suggestedFilename()).toBe(path.slice(1));\n    const res = await request.get(path);\n    expect(res.status()).toBe(200);\n    expect(res.headers()['content-type']).toContain('pdf');\n    const body = await res.body();\n    expect(body.subarray(0, 5).toString()).toBe('%PDF-');\n    expect(body.length).toBeGreaterThan(20_000);\n  });\n}"
     },
     "linkedin-link": {
       "id": "LINK-04",
       "file": "03-links-downloads-impact-career.spec.ts",
       "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/03-links-downloads-impact-career.spec.ts#L17",
-      "code": "test('LINK-04 LinkedIn link correct and safe', async ({ page }) => {\n  const links = page.locator('a[aria-label=\"LinkedIn profile\"]');\n  await expect(links).toHaveCount(2);\n  for (const a of await links.all()) {\n    await expect(a).toHaveAttribute('href', LI);\n    await expect(a).toHaveAttribute('target', '_blank');\n    await expect(a).toHaveAttribute('rel', /noopener/);\n    await expect(a).toHaveAttribute('rel', /noreferrer/);\n  }\n});"
+      "code": "test('LINK-04 LinkedIn link correct and safe', async ({ page }) => {\n  const links = page.locator('a[aria-label=\"LinkedIn profile\"]');\n  await expect(links).toHaveCount(1); // contact list only, the hero icon was removed\n  for (const a of await links.all()) {\n    await expect(a).toHaveAttribute('href', LI);\n    await expect(a).toHaveAttribute('target', '_blank');\n    await expect(a).toHaveAttribute('rel', /noopener/);\n    await expect(a).toHaveAttribute('rel', /noreferrer/);\n  }\n});"
     },
     "github-link": {
       "id": "LINK-05",
       "file": "03-links-downloads-impact-career.spec.ts",
       "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/03-links-downloads-impact-career.spec.ts#L28",
-      "code": "test('LINK-05 GitHub link correct and safe', async ({ page }) => {\n  const links = page.locator('a[aria-label=\"GitHub profile\"]');\n  await expect(links).toHaveCount(2);\n  for (const a of await links.all()) {\n    await expect(a).toHaveAttribute('href', GH);\n    await expect(a).toHaveAttribute('target', '_blank');\n    await expect(a).toHaveAttribute('rel', /noopener noreferrer/);\n  }\n});"
+      "code": "test('LINK-05 GitHub link correct and safe', async ({ page }) => {\n  const links = page.locator('a[aria-label=\"GitHub profile\"]');\n  await expect(links).toHaveCount(1); // contact list only, the hero icon was removed\n  for (const a of await links.all()) {\n    await expect(a).toHaveAttribute('href', GH);\n    await expect(a).toHaveAttribute('target', '_blank');\n    await expect(a).toHaveAttribute('rel', /noopener noreferrer/);\n  }\n});"
     },
     "contact-anchor": {
       "id": "LINK-03",
