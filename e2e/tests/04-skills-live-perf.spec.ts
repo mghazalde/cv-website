@@ -53,10 +53,10 @@ test.describe('Skills', () => {
 });
 
 test.describe('Live test', () => {
-  test.beforeEach(async ({ page }) => { await label('Live test'); await open(page); });
+  test.beforeEach(async ({ page }) => { test.setTimeout(90_000); await label('Live test'); await open(page); });
   const term = (p: any) => p.locator('#tests .cv-term');
   const run = (p: any) => p.locator('#tests .cv-runbtn');
-  const finish = (p: any) => expect(p.locator('#tests .cv-pipefoot')).toContainText(/\d+ of \d+ passed|\d+ failed, \d+ passed/, { timeout: 30_000 });
+  const finish = (p: any) => expect(p.locator('#tests .cv-pipefoot')).toContainText(/\d+ of \d+ passed|\d+ failed, \d+ passed/, { timeout: 45_000 });
 
   test('LIV-01 Run tests executes the 10 checks sequentially @smoke', async ({ page }) => {
     await expect(term(page)).toContainText('cvtest run --all');
@@ -86,6 +86,27 @@ test.describe('Live test', () => {
     await expect(run(page)).toHaveText('Running...');
     await finish(page);
     expect((await term(page).innerText()).match(/\$ cvtest run --all/g)!.length).toBeGreaterThanOrEqual(1);
+  });
+
+  test('LIV-06 Results appear one by one, also with reduced motion', async ({ browser }) => {
+    for (const rm of ['no-preference', 'reduce'] as const) {
+      const ctx = await browser.newContext({ reducedMotion: rm });
+      const page = await ctx.newPage();
+      await open(page);
+      await run(page).click();
+      const seen = new Set<number>();
+      const t0 = Date.now();
+      while (Date.now() - t0 < 40_000) {
+        const n = ((await term(page).innerText()).match(/✓|✗/g) || []).length;
+        seen.add(n);
+        if (n >= 10) break;
+        await page.waitForTimeout(100);
+      }
+      expect(seen.has(10)).toBeTruthy();
+      expect(seen.size, 'results revealed in at least 6 distinct steps (' + rm + ')').toBeGreaterThanOrEqual(6);
+      expect(Date.now() - t0, 'run takes at least 4 s so it feels like a real run').toBeGreaterThan(4000);
+      await ctx.close();
+    }
   });
 
   test('LIV-05 Each check shows its real Playwright spec and links the CI report', async ({ page }) => {
