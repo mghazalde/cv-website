@@ -56,6 +56,11 @@ test.describe('Smoke and page load', () => {
     const res = await request.get('/' + new URL(img!).pathname.replace(/^\//, ''));
     expect(res.status()).toBe(200);
     expect(res.headers()['content-type']).toContain('image');
+    const body = await res.body();
+    expect(body.readUInt32BE(16)).toBe(1200);
+    expect(body.readUInt32BE(20)).toBe(630);
+    expect(img).toContain('og-mg.png');
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', img!);
   });
 });
 
