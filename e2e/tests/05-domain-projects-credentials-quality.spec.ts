@@ -207,6 +207,7 @@ test.describe('Responsive, keyboard and accessibility', () => {
 
   test('A11Y-01 No serious or critical axe violations (known Gantt rule excluded)', async ({ page }) => {
     await open(page);
+    await page.waitForTimeout(1500); // let the hero entrance animation finish so contrast is measured on final colors
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).disableRules(['aria-allowed-attr']).analyze();
     const bad = r.violations.filter((v) => ['serious', 'critical'].includes(v.impact || ''));
     expect(bad.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
