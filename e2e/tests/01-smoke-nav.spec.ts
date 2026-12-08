@@ -160,6 +160,31 @@ test.describe('Navigation bar', () => {
     await expect(fab).toHaveAttribute('data-tip', /Lebenslauf/);
   });
 
+  test('MOT-01 Scroll progress line grows with the page', async ({ page }) => {
+    await open(page);
+    await expect(page.locator('nav.cv-nav2')).toBeAttached();
+    const bar = page.locator('#cv-progress');
+    await expect(bar).toBeAttached();
+    const scale = () => bar.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
+    expect(await scale()).toBeLessThan(0.05);
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect.poll(scale).toBeGreaterThan(0.95);
+  });
+
+  test('MOT-02 Hero entrance ends fully visible, and is off with reduced motion', async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+    const rp = await ctx.newPage();
+    await open(rp);
+    expect(await rp.locator('h1.cv-h1').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+    await ctx.close();
+    const ctx2 = await browser.newContext({ reducedMotion: 'no-preference' });
+    const p2 = await ctx2.newPage();
+    await open(p2);
+    await p2.waitForTimeout(1600);
+    for (const sel of ['h1.cv-h1', '.cv-herogrid .cv-pipe']) expect(await p2.locator(sel).evaluate((e) => getComputedStyle(e).opacity), sel).toBe('1');
+    await ctx2.close();
+  });
+
   test('NAV-ICON toggle buttons are icon-only and reflect the current state', async ({ page }) => {
     await open(page);
     const lang = page.locator('#cv-lang button'), thm = page.locator('#cv-theme button');
