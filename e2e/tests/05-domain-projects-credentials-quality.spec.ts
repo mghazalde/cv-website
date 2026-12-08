@@ -35,6 +35,20 @@ test.describe('Projects', () => {
   test.beforeEach(async ({ page }) => { await label('Projects'); await open(page); });
   const cards = (p: any) => p.locator('.cv-proj');
 
+  test('PRJ-EQ All project cards in a row have the same height', async ({ page }) => {
+    await open(page);
+    for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 800 }]) {
+      await page.setViewportSize(vp);
+      await page.locator('#projects').scrollIntoViewIfNeeded();
+      const boxes = await page.locator('.cv-projgrid .cv-proj').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top + scrollY), h: Math.round(r.height), right: r.right }; }));
+      expect(boxes.length).toBeGreaterThan(4);
+      const rows = new Map<number, number[]>();
+      for (const b of boxes) { const k = [...rows.keys()].find((t) => Math.abs(t - b.top) < 3) ?? b.top; rows.set(k, [...(rows.get(k) ?? []), b.h]); }
+      for (const hs of rows.values()) expect(Math.max(...hs) - Math.min(...hs)).toBeLessThanOrEqual(1);
+      for (const b of boxes) expect(b.right).toBeLessThanOrEqual(vp.width);
+    }
+  });
+
   test('PRJ-01 All eight numbered project cards render', async ({ page }) => {
     await expect(cards(page)).toHaveCount(8);
     await expect(page.locator('.cv-proj .cv-pn')).toHaveText(['01', '02', '03', '04', '05', '06', '07', '08']);

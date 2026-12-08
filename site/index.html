@@ -117,6 +117,9 @@ body { background: #0b0d12; }
 .cv-readout { min-height: 52px; margin: 12px 0 0; padding: 14px; border-radius: 14px; background: var(--card2); color: #e6e0d2; }
 .cv-projgrid { display: grid; gap: 12px; }
 .cv-proj { display: grid; gap: 6px; text-align: left; width: 100%; padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--card), #0e1015); transition: border-color .25s, transform .25s; }
+.cv-projgrid { align-items: stretch; }
+.cv-projgrid > * { display: flex; min-width: 0; }
+.cv-proj { align-content: start; }
 .cv-proj:hover { border-color: var(--b); transform: translateY(-3px); }
 .cv-pn { font: 600 12px ui-monospace, Menlo, monospace; color: var(--a); }
 .cv-pd { color: var(--ink2); font-size: 14px; max-height: 0; opacity: 0; overflow: hidden; transition: max-height .35s ease, opacity .35s ease; }
