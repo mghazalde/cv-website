@@ -16,7 +16,8 @@ permissions:
   contents: write # publishes the Allure report to the gh-pages branch
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  # github.workflow differs for a direct run and a run called by deploy.yml, so the two no longer cancel each other
+  group: e2e-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -77,4 +78,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "Allure report ($DEST) ${GITHUB_SHA::7}" || exit 0
-          git push
+          # two runs can publish at nearly the same time: retry on top of the newest gh-pages
+          for i in 1 2 3; do
+            git push && exit 0
+            git fetch origin gh-pages
+            git reset --soft origin/gh-pages
+            rm -rf "$DEST" && mkdir -p "$DEST"
+            cp -r "$GITHUB_WORKSPACE/e2e/allure-report/." "$DEST/"
+            git add -A
+            git commit -m "Allure report ($DEST) ${GITHUB_SHA::7}" || exit 0
+          done
+          exit 1
