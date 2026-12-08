@@ -160,6 +160,21 @@ test.describe('Navigation bar', () => {
     await expect(fab).toHaveAttribute('data-tip', /Lebenslauf/);
   });
 
+  test('NAV-MOB On the phone, language and theme sit at the right edge, menu at the left', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await open(page);
+    await expect(page.locator('.cv-burger')).toBeVisible();
+    await expect(page.locator('#cv-theme button')).toBeVisible();
+    const r = await page.evaluate(() => {
+      const b = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      return { burger: b('.cv-burger'), lang: b('#cv-lang button'), theme: b('#cv-theme button') };
+    });
+    expect(r.burger.left).toBeLessThan(24);
+    expect(390 - r.theme.right).toBeLessThan(20);
+    expect(r.lang.right).toBeLessThanOrEqual(r.theme.left + 1);
+    expect(r.lang.left).toBeGreaterThan(r.burger.right + 60);
+  });
+
   test('NAV-ICON toggle buttons are icon-only and reflect the current state', async ({ page }) => {
     await open(page);
     const lang = page.locator('#cv-lang button'), thm = page.locator('#cv-theme button');

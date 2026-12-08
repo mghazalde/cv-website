@@ -37,7 +37,7 @@ test.describe('Projects', () => {
 
   test('PRJ-EQ All project cards in a row have the same height', async ({ page }) => {
     await open(page);
-    for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 800 }]) {
+    for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 900 }, { width: 1024, height: 900 }, { width: 820, height: 900 }, { width: 390, height: 800 }]) {
       await page.setViewportSize(vp);
       await page.locator('#projects').scrollIntoViewIfNeeded();
       const boxes = await page.locator('.cv-projgrid .cv-proj').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top + scrollY), h: Math.round(r.height), right: r.right }; }));
