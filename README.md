@@ -95,3 +95,10 @@ To look at the site locally: `cd site && python3 -m http.server 8000`, then open
 ## License and content
 
 The CV text, PDFs and images are personal documents. All rights reserved unless stated otherwise. The JMeter plan, the workflows and `scripts/summarize.py` can be reused freely.
+
+## E2E tests
+
+Playwright tests live in `e2e/` (specs tagged `TC-*`, mapped to the regression test cases).
+Run locally: `cd e2e && npm ci && npx playwright install chromium && npx playwright test`.
+Set `BASE_URL=https://mohamed-ghazal.pages.dev` to test the live site instead of the local `site/` folder.
+Allure report: `npx allure generate allure-results -o allure-report && npx allure open allure-report`.
