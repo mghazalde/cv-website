@@ -173,6 +173,8 @@ test.describe('Navigation bar', () => {
     expect(390 - r.theme.right).toBeLessThan(20);
     expect(r.lang.right).toBeLessThanOrEqual(r.theme.left + 1);
     expect(r.lang.left).toBeGreaterThan(r.burger.right + 60);
+  });
+
   test('MOT-01 Scroll progress line grows with the page', async ({ page }) => {
     await open(page);
     await expect(page.locator('nav.cv-nav2')).toBeAttached();
