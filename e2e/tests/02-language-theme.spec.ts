@@ -48,6 +48,7 @@ test.describe('Language toggle (EN/DE)', () => {
 
   test('LANG-06 Switch back restores English exactly', async ({ page }) => {
     await expect(page.locator('nav.cv-nav2')).toBeAttached(); // nav script finished building
+    await expect(page.locator('#tests .cv-specnote')).toBeVisible(); // specs.json loaded, so the text is stable
     await expect(langBtn(page)).toHaveText('EN');
     const before = await bodyText(page);
     await langBtn(page).click();

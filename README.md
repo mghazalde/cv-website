@@ -104,3 +104,5 @@ Playwright tests live in `e2e/` (specs tagged `TC-*`, mapped to the regression t
 Run locally: `cd e2e && npm ci && npx playwright install chromium && npx playwright test`.
 Set `BASE_URL=https://mohamed-ghazal.pages.dev` to test the live site instead of the local `site/` folder.
 Allure report: `npx allure generate allure-results -o allure-report && npx allure open allure-report`.
+
+The "Live test" section of the site shows the real spec code next to each in-page check. `site/specs.json` is generated from `e2e/tests` by `node scripts/build-specs.mjs`; run it after changing the mapped specs (the `SPEC-SYNC` spec fails the gate if it is out of date).

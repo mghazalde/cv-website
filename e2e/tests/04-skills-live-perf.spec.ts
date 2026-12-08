@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { execFileSync } from 'node:child_process';
 import { open, label, langBtn, history } from './helpers';
 
 test.describe('Skills', () => {
@@ -85,6 +86,36 @@ test.describe('Live test', () => {
     await expect(run(page)).toHaveText('Running...');
     await finish(page);
     expect((await term(page).innerText()).match(/\$ cvtest run --all/g)!.length).toBeGreaterThanOrEqual(1);
+  });
+
+  test('LIV-05 Each check shows its real Playwright spec and links the CI report', async ({ page }) => {
+    const note = page.locator('#tests .cv-specnote');
+    await expect(note).toContainText('runs in CI');
+    await expect(note.getByRole('link', { name: /Allure/ })).toHaveAttribute('href', 'https://mghazalde.github.io/cv-website/latest/');
+    await run(page).click();
+    await finish(page);
+    const specs = page.locator('#tests .cv-spec');
+    await expect(specs).toHaveCount(10);
+    const ids = await specs.locator('.cv-spech a').allInnerTexts();
+    expect(ids.map((t) => t.split(' ')[0])).toEqual(['PDF-01', 'LINK-04', 'LINK-05', 'LINK-03', 'CAR-01', 'SKL-01', 'SM-03', 'SM-01', 'SM-02', 'CRD-03']);
+    for (const pre of await specs.locator('pre').allInnerTexts()) expect(pre).toMatch(/test\(|for \(/);
+    await expect(specs.locator('.cv-spech a').first()).toHaveAttribute('href', /^https:\/\/github\.com\/mghazalde\/cv-website\/blob\/main\/e2e\/tests\//);
+    // the spec code lives inside the terminal: no page-level overflow
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test('LIV-06 Spec labels are localized in German', async ({ page }) => {
+    await langBtn(page).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('#tests .cv-specnote')).toContainText('läuft bei jedem Push in der CI');
+    await run(page).click();
+    await expect(page.locator('#tests .cv-pipefoot.is-ok')).toBeVisible({ timeout: 30_000 }); // footer text is German here
+    await expect(page.locator('#tests .cv-spech b').first()).toHaveText('Playwright-Spec');
+  });
+
+  test('SPEC-SYNC site/specs.json matches the real spec files', async () => {
+    // fails when a spec changed but `node scripts/build-specs.mjs` was not run
+    expect(() => execFileSync('node', ['../scripts/build-specs.mjs', '--check'], { cwd: __dirname + '/..', stdio: 'pipe' })).not.toThrow();
   });
 
   test('LIV-04 Failures are shown, not hidden', async ({ page }) => {
