@@ -62,7 +62,9 @@ test.describe('Projects', () => {
     await expect(c.locator('.cv-cf').nth(3)).toContainText('45 minutes');
     await expect(c.locator('.cv-confirm')).toHaveCount(1);
     await cards(page).nth(1).click();
-    await expect(cards(page).nth(1).locator('.cv-confirm')).toHaveCount(2);
+    await expect(cards(page).nth(1).locator('.cv-confirm')).toHaveCount(0);
+    await expect(cards(page).nth(1).locator('.cv-cf').nth(0)).toContainText('regression suite was required before every merge');
+    await expect(cards(page).nth(1).locator('.cv-cf').nth(3)).toContainText('approved pipeline');
     await langBtn(page).click();
     await cards(page).nth(0).click();
     await expect(cards(page).nth(0).locator('.cv-ck')).toHaveText(['Ausgangslage', 'Arbeit', 'Werkzeuge', 'Ergebnis']);
