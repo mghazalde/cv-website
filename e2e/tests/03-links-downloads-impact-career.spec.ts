@@ -37,7 +37,7 @@ test.describe('Hero buttons and profile links', () => {
 
   test('LINK-06 Email link is a prefilled mailto', async ({ page }) => {
     const links = page.locator('a[aria-label="Send an email"]');
-    await expect(links).toHaveCount(2);
+    await expect(links).toHaveCount(1);
     for (const a of await links.all()) await expect(a).toHaveAttribute('href', 'mailto:m.aa.ghazal@gmail.com');
     await expect(page.locator('#more a.cv-lnk[href^="mailto:"]')).toContainText('m.aa.ghazal@gmail.com');
   });
