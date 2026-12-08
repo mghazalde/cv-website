@@ -32,12 +32,19 @@ test.describe('Smoke and page load', () => {
     }
   });
 
-  test('SM-04 Favicon served', async ({ page, request }) => {
+  test('SM-04 Favicon set served (MG icon: svg, png, apple touch)', async ({ page, request }) => {
     await open(page);
-    const res = await request.get('/favicon-64.png');
-    expect(res.status()).toBe(200);
-    expect(res.headers()['content-type']).toContain('image');
-    await expect(page.locator('link[rel="icon"][href="/favicon-64.png"]')).toHaveCount(1);
+    for (const [path, type] of [['/favicon.svg', 'svg'], ['/favicon-32.png', 'png'], ['/favicon-64.png', 'png'], ['/apple-touch-icon.png', 'png']]) {
+      const res = await request.get(path);
+      expect(res.status(), path).toBe(200);
+      expect(res.headers()['content-type'], path).toContain(type);
+    }
+    await expect(page.locator('link[rel="icon"][href^="/favicon.svg"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="icon"][href^="/favicon-64.png"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="apple-touch-icon"][href^="/apple-touch-icon.png"]')).toHaveCount(1);
+    const svg = await (await request.get('/favicon.svg')).text();
+    expect(svg).toContain('#60a5fa');
+    expect(svg).not.toContain('#ff');
   });
 
   test('SM-05 Social preview meta present', async ({ page, request }) => {
