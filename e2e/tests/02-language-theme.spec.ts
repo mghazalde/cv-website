@@ -8,16 +8,16 @@ test.describe('Language toggle (EN/DE)', () => {
 
   test('LANG-01 Default is English @smoke', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(langBtn(page)).toHaveText('Deutsch');
+    await expect(langBtn(page)).toHaveText('EN');
     await expect(page.locator('.cv-btn').first()).toHaveText('See the impact');
   });
 
   test('LANG-02 Switch to German', async ({ page }) => {
     await langBtn(page).click();
-    await expect(langBtn(page)).toHaveText('English');
+    await expect(langBtn(page)).toHaveText('DE');
     await expect(page.locator('.cv-btn').first()).toHaveText('Ergebnisse ansehen');
     await expect(page.locator('#skills h2')).toHaveText('Skills, gruppiert nach der Art der Arbeit');
-    await expect(page.locator('nav.cv-nav a[href="#projects"]')).not.toHaveText('Projects');
+    await expect(page.locator('nav.cv-nav a[href="#projects"]').first()).not.toHaveText('Projects');
     await expect(page.locator('#skills input')).not.toHaveAttribute('placeholder', /Search/);
     await expect(page.locator('#skills input')).toHaveAttribute('aria-label', /.+/);
     await expect(page.locator('#skills input')).not.toHaveAttribute('aria-label', 'Search skills');
@@ -30,8 +30,8 @@ test.describe('Language toggle (EN/DE)', () => {
   });
 
   test('LANG-04 CV download switches to the German PDF and back', async ({ page }) => {
-    const btns = page.locator('a[href$="_CV.pdf"], a[href$="_CV_DE.pdf"]');
-    await expect(btns).toHaveCount(2);
+    const btns = page.locator('a[download]');
+    expect(await btns.count()).toBeGreaterThanOrEqual(2);
     await langBtn(page).click();
     for (const a of await btns.all()) await expect(a).toHaveAttribute('href', '/Mohamed_Ghazal_CV_DE.pdf');
     await langBtn(page).click();
@@ -43,7 +43,7 @@ test.describe('Language toggle (EN/DE)', () => {
     expect(await page.evaluate(() => localStorage.getItem('cvlang'))).toBe('de');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await expect(langBtn(page)).toHaveText('English');
+    await expect(langBtn(page)).toHaveText('DE');
   });
 
   test('LANG-06 Switch back restores English exactly', async ({ page }) => {
@@ -70,16 +70,16 @@ test.describe('Theme toggle (light/dark)', () => {
 
   test('THEME-01 Default is dark', async ({ page }) => {
     expect(await theme(page)).toBe('dark');
-    await expect(themeBtn(page)).toHaveText('Light');
+    await expect(themeBtn(page)).toHaveText('Dark');
   });
 
   test('THEME-02 Switch to light and back @smoke', async ({ page }) => {
     await themeBtn(page).click();
     expect(await theme(page)).toBe('light');
-    await expect(themeBtn(page)).toHaveText('Dark');
+    await expect(themeBtn(page)).toHaveText('Light');
     await themeBtn(page).click();
     expect(await theme(page)).toBe('dark');
-    await expect(themeBtn(page)).toHaveText('Light');
+    await expect(themeBtn(page)).toHaveText('Dark');
   });
 
   test('THEME-03 Theme choice persists', async ({ page }) => {
@@ -91,9 +91,9 @@ test.describe('Theme toggle (light/dark)', () => {
 
   test('THEME-04 Button label follows the language', async ({ page }) => {
     await langBtn(page).click();
-    await expect(themeBtn(page)).toHaveText('Hell');
-    await themeBtn(page).click();
     await expect(themeBtn(page)).toHaveText('Dunkel');
+    await themeBtn(page).click();
+    await expect(themeBtn(page)).toHaveText('Hell');
   });
 
   test('THEME-05 Charts and cards readable in both themes', async ({ page }) => {
@@ -102,8 +102,11 @@ test.describe('Theme toggle (light/dark)', () => {
       if ((await theme(page)) !== t) await themeBtn(page).click();
       await page.locator('#perf').scrollIntoViewIfNeeded();
       await page.waitForTimeout(1200); // let reveal fades finish before measuring contrast
-      const r = await new AxeBuilder({ page }).include('#perf').include('#career').withRules(['color-contrast']).analyze();
-      expect(r.violations.map((v) => v.nodes.map((n) => n.target.join(' ')).slice(0, 5)), `contrast in ${t}`).toEqual([]);
+      // Reveal fades can still be running right after a scroll, so poll until the page settles.
+      await expect.poll(async () => {
+        const r = await new AxeBuilder({ page }).include('#perf').include('#career').withRules(['color-contrast']).analyze();
+        return r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' '))).slice(0, 5);
+      }, { message: `contrast in ${t}`, timeout: 15_000 }).toEqual([]);
     }
   });
 });

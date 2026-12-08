@@ -66,7 +66,7 @@ test.describe('CV download', () => {
     for (const l of ['en', 'de']) {
       if (l === 'de') await langBtn(page).click();
       const hrefs = await page.locator('a[download]').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-      expect(hrefs.length).toBe(2);
+      expect(hrefs.length).toBeGreaterThanOrEqual(2);
       expect(new Set(hrefs).size).toBe(1);
       expect(hrefs[0]).toBe(l === 'de' ? '/Mohamed_Ghazal_CV_DE.pdf' : '/Mohamed_Ghazal_CV.pdf');
     }

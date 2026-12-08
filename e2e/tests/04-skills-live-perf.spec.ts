@@ -133,8 +133,10 @@ test.describe('Performance panel', () => {
     expect(h.length).toBeGreaterThan(0);
     const last = h[h.length - 1];
     await open(page);
-    const vals = (await page.locator('#perf .cv-pstats > div > b').allInnerTexts()).map((t) => parseFloat(t));
-    expect(vals).toEqual([last.avg_ms, last.p95_ms, last.max_ms, last.error_pct, last.samples]);
+    // The numbers count up when they scroll into view, so poll until they settle.
+    await page.locator('#perf').scrollIntoViewIfNeeded();
+    await expect.poll(async () => (await page.locator('#perf .cv-pstats > div > b').allInnerTexts()).map((t) => parseFloat(t)), { timeout: 10_000 })
+      .toEqual([last.avg_ms, last.p95_ms, last.max_ms, last.error_pct, last.samples]);
     const last2 = await page.locator('#perf .cv-pmeta a').getAttribute('href');
     expect(JSON.stringify(h)).toContain(last2!.split('/').pop()!);
   });

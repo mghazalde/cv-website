@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open, label, SECTIONS } from './helpers';
+import { open, label, SECTIONS, goTo } from './helpers';
 
 test.describe('Smoke and page load', () => {
   test.beforeEach(async () => { await label('Smoke and page load'); });
@@ -56,15 +56,15 @@ test.describe('Navigation bar', () => {
   test.beforeEach(async ({ page }) => { await label('Navigation bar'); await open(page); });
 
   test('NAV-01 All seven sections listed @smoke', async ({ page }) => {
-    const links = page.locator('nav.cv-nav a');
-    await expect(links).toHaveText(['Impact', 'Career', 'Skills', 'Live test', 'Domain', 'Projects', 'Credentials']);
+    const names = ['Impact', 'Career', 'Skills', 'Live test', 'Domain', 'Projects', 'Credentials'];
+    for (const [i, id] of SECTIONS.entries()) await expect(page.locator(`.cv-nav .cv-panel a[href="#${id}"]`)).toHaveText(names[i]);
     await expect(page.locator('#cv-lang button')).toBeVisible();
     await expect(page.locator('#cv-theme button')).toBeVisible();
   });
 
   test('NAV-02 Every nav link scrolls to its section and updates the hash @smoke', async ({ page }) => {
     for (const id of SECTIONS) {
-      await page.locator(`nav.cv-nav a[href="#${id}"]`).click();
+      await goTo(page, id);
       await expect(page.locator(`#${id}`)).toBeInViewport({ timeout: 20_000 });
     }
   });
@@ -72,7 +72,7 @@ test.describe('Navigation bar', () => {
   // Known gap vs the written case: the site scrolls but does not update the URL hash.
   test('NAV-02b URL hash updates after a nav click (known gap, expected to fail)', async ({ page }) => {
     test.fail(true, 'Site scrolls smoothly but leaves location.hash empty');
-    await page.locator('nav.cv-nav a[href="#career"]').click();
+    await goTo(page, 'career');
     await expect.poll(() => page.evaluate(() => location.hash), { timeout: 3000 }).toBe('#career');
   });
 
@@ -80,14 +80,17 @@ test.describe('Navigation bar', () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const nav = page.locator('nav.cv-nav');
     await expect(nav).toBeInViewport();
-    await nav.locator('a[href="#impact"]').click();
+    await goTo(page, 'impact');
     await expect(page.locator('#impact')).toBeInViewport({ timeout: 20_000 });
   });
 
   test('NAV-04 Nav usable on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
-    for (const l of await page.locator('nav.cv-nav a').all()) await l.scrollIntoViewIfNeeded();
+    await page.locator('.cv-burger').click();
+    await expect(page.locator('.cv-panel a')).toHaveCount(8);
+    for (const a of await page.locator('.cv-panel a').all()) await expect(a).toBeVisible();
+    await page.locator('.cv-burger').click();
     await expect(page.locator('#cv-lang button')).toBeInViewport();
     await expect(page.locator('#cv-theme button')).toBeInViewport();
     const boxes = await page.locator('#cv-lang button, #cv-theme button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
