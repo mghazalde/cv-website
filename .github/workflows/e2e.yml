@@ -1,0 +1,78 @@
+name: E2E tests (Playwright + Allure)
+
+# Runs the Playwright suite against the code in this repo (site/ folder).
+# It does NOT deploy anything. Deploy is a separate workflow.
+on:
+  push:
+    branches: [main, e2e-tests]
+    paths: ["site/**", "e2e/**", ".github/workflows/e2e.yml"]
+  pull_request:
+    paths: ["site/**", "e2e/**", ".github/workflows/e2e.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # publishes the Allure report to the gh-pages branch
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the tests
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Generate the Allure report
+        if: always()
+        working-directory: e2e
+        run: npx allure generate allure-results -o allure-report --clean
+
+      - name: Upload reports as artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-reports
+          path: |
+            e2e/allure-report
+            e2e/playwright-report
+          retention-days: 30
+
+      - name: Check out the gh-pages branch
+        if: always() && github.event_name != 'pull_request' && (github.ref_name == 'main' || github.ref_name == 'e2e-tests')
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pub
+
+      - name: Publish the Allure report to gh-pages
+        if: always() && github.event_name != 'pull_request' && (github.ref_name == 'main' || github.ref_name == 'e2e-tests')
+        env:
+          DEST: ${{ github.ref_name == 'main' && 'latest' || 'preview' }}
+        run: |
+          cd pub
+          rm -rf "$DEST" && mkdir -p "$DEST"
+          cp -r "$GITHUB_WORKSPACE/e2e/allure-report/." "$DEST/"
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Allure report ($DEST) ${GITHUB_SHA::7}" || exit 0
+          git push
