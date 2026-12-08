@@ -151,6 +151,17 @@ test.describe('Performance panel', () => {
     await expect(page.locator('#perf .cv-pmeta')).toContainText(`${h.length} runs`);
   });
 
+  test('PRF-06 Time axis shows run times, not the same date twice', async ({ page }) => {
+    await open(page);
+    await page.locator('#perf').scrollIntoViewIfNeeded();
+    const ticks = page.locator('#perf .cv-ptick');
+    await expect(ticks.first()).toBeVisible();
+    const txt = await ticks.allTextContents();
+    expect(txt.length).toBeGreaterThanOrEqual(2);
+    for (const t of txt) expect(t).toMatch(/\d{2}:\d{2}/);
+    expect(new Set(txt).size).toBe(txt.length);
+  });
+
   test('PRF-03 GitHub run link points to an Actions run', async ({ page }) => {
     await open(page);
     const a = page.locator('#perf a.cv-lnk');

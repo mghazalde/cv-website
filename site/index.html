@@ -732,12 +732,22 @@ setTimeout(function(){clearInterval(iv)},10000);
         return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(r[key]).toFixed(1) + '" r="3.5" class="' + cls + '"><title>' + esc(fmtDate(r.date, lang()) + ": " + r[key] + " " + t.ms) + "</title></circle>";
       }).join("");
     }
-    var first = fmtDate(runs[0].date, lang()).split(",")[0], last = fmtDate(runs[runs.length - 1].date, lang()).split(",")[0];
+    var nR = runs.length, ix = [];
+    [0, Math.round((nR - 1) / 3), Math.round(2 * (nR - 1) / 3), nR - 1].forEach(function (i) { if (ix.indexOf(i) < 0) ix.push(i); });
+    var Dk = function (r) { return new Date(r.date).toLocaleDateString("en-GB", { timeZone: "UTC" }); };
+    var tm = function (r) { return new Date(r.date).toLocaleTimeString(lang() === "de" ? "de-DE" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }); };
+    var dm = function (r) { return new Date(r.date).toLocaleDateString(lang() === "de" ? "de-DE" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }); };
+    var ticks = ix.map(function (i, k) {
+      var r = runs[i], prev = k ? runs[ix[k - 1]] : null;
+      var txt = (!prev || Dk(prev) !== Dk(r)) ? dm(r) + " " + tm(r) : tm(r);
+      var anchor = i === 0 ? "start" : i === nR - 1 ? "end" : "middle";
+      var x = i === 0 ? L : i === nR - 1 ? W - R : X(i);
+      return '<text x="' + x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + anchor + '" class="cv-pax cv-ptick">' + esc(txt) + "</text>";
+    }).join("");
     return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(t.chart1) + '" class="cv-psvg">' + g +
       (runs.length > 1 ? '<path d="' + path("p95_ms") + '" class="cv-pl2"/><path d="' + path("avg_ms") + '" class="cv-pl1"/>' : "") +
-      dots("p95_ms", "cv-pd2") + dots("avg_ms", "cv-pd1") +
-      '<text x="' + L + '" y="' + (H - 6) + '" class="cv-pax">' + esc(first) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end" class="cv-pax">' + esc(last) + "</text></svg>" +
-      '<div class="cv-pleg"><span><i class="cv-k1"></i>' + t.avgL + '</span><span><i class="cv-k2"></i>' + t.p95L + "</span></div>";
+      dots("p95_ms", "cv-pd2") + dots("avg_ms", "cv-pd1") + ticks + "</svg>" +
+      '<div class="cv-pleg"><span><i class="cv-k1"></i>' + t.avgL + '</span><span><i class="cv-k2"></i>' + t.p95L + '</span><span class="cv-pmuted">UTC</span></div>';
   }
 
   function barChart(run, t, l) {
