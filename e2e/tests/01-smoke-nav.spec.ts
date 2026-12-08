@@ -17,7 +17,12 @@ test.describe('Smoke and navigation', () => {
 
   for (const id of ['impact', 'career', 'skills', 'tests', 'domain', 'projects', 'more']) {
     test(`TC-NAV nav link #${id} scrolls to its section @smoke`, async ({ page }) => {
-      await page.locator(`a[href="#${id}"]`).first().click();
+      if (['domain', 'projects', 'more'].includes(id)) {
+        await page.locator('.cv-more > button').click();
+        await page.locator(`.cv-more-menu a[href="#${id}"]`).click();
+      } else {
+        await page.locator(`.cv-nav > a[href="#${id}"]`).click();
+      }
       await expect(page.locator(`#${id}`)).toBeInViewport({ timeout: 10_000 });
     });
   }
@@ -35,5 +40,48 @@ test.describe('Smoke and navigation', () => {
     await expect(page.locator('a[aria-label="LinkedIn profile"]').first()).toHaveAttribute('href', /^https:\/\/www\.linkedin\.com\/in\/mohamed-ghazal-/);
     await expect(page.locator('a[aria-label="GitHub profile"]').first()).toHaveAttribute('href', 'https://github.com/mghazalde');
     await expect(page.locator('a[aria-label="Send an email"]').first()).toHaveAttribute('href', /^mailto:.+@.+/);
+  });
+
+  test('TC-NAV toggle buttons show the current state, not the target', async ({ page }) => {
+    await expect(page.locator('#cv-lang button')).toHaveText('EN');
+    await expect(page.locator('#cv-theme button')).toContainText('Dark');
+    await page.locator('#cv-theme button').click();
+    await expect(page.locator('#cv-theme button')).toContainText('Light');
+    await page.locator('#cv-lang button').click();
+    await expect(page.locator('#cv-lang button')).toHaveText('DE');
+  });
+
+  test('TC-NAV active section is highlighted while scrolling', async ({ page }) => {
+    await page.evaluate(() => document.getElementById('skills')!.scrollIntoView());
+    await expect(page.locator('.cv-nav > a[href="#skills"]')).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.cv-nav > a[aria-current="true"]')).toHaveCount(1);
+    await page.evaluate(() => document.getElementById('projects')!.scrollIntoView());
+    await expect(page.locator('.cv-more > button')).toHaveAttribute('data-active', 'true');
+  });
+
+  test('TC-NAV More menu holds Domain, Projects and Credentials and closes on Escape', async ({ page }) => {
+    await page.locator('.cv-more > button').click();
+    await expect(page.locator('.cv-more-menu a')).toHaveCount(3);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.cv-more-menu')).toBeHidden();
+  });
+
+  test('TC-NAV Contact and Download CV stay visible in the bar', async ({ page }) => {
+    await page.evaluate(() => window.scrollTo(0, 2500));
+    await expect(page.locator('.cv-cta-cv')).toBeVisible();
+    await expect(page.locator('.cv-cta-cv')).toHaveAttribute('href', /Mohamed_Ghazal_CV\.pdf$/);
+    await expect(page.locator('.cv-cta-contact')).toBeVisible();
+    await page.locator('.cv-cta-contact').click();
+    await expect(page.locator('#contact')).toBeInViewport();
+  });
+
+  test('TC-NAV mobile hamburger opens the full menu @mobile', async ({ page }) => {
+    test.skip(!page.viewportSize() || page.viewportSize()!.width > 760, 'mobile only');
+    await expect(page.locator('.cv-burger')).toBeVisible();
+    await page.locator('.cv-burger').click();
+    await expect(page.locator('.cv-panel a')).toHaveCount(8);
+    await page.locator('.cv-panel a[href="#projects"]').click();
+    await expect(page.locator('#projects')).toBeInViewport();
+    await expect(page.locator('.cv-panel')).toBeHidden();
   });
 });

@@ -5,15 +5,15 @@ import * as allure from 'allure-js-commons';
 test.describe('Language and theme', () => {
   test.beforeEach(async ({ page }) => { await allure.epic('CV site'); await allure.feature('Language and theme'); await open(page); });
 
-  test('TC-LNG default is English with a Deutsch switch @smoke', async ({ page }) => {
+  test('TC-LNG default is English with an EN state button @smoke', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(langBtn(page)).toHaveText('Deutsch');
+    await expect(langBtn(page)).toHaveText('EN');
   });
 
   test('TC-LNG switching to DE translates the page, CV link and persists', async ({ page }) => {
     await langBtn(page).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await expect(langBtn(page)).toHaveText('English');
+    await expect(langBtn(page)).toHaveText('DE');
     await expect(page.locator('.cv-btn').first()).toHaveText('Ergebnisse ansehen');
     await expect(page.locator('a[href$="Mohamed_Ghazal_CV_DE.pdf"]').first()).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('cvlang'))).toBe('de');
