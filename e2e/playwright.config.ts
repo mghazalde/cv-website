@@ -15,7 +15,7 @@ export default defineConfig({
     ['html', { open: 'never', outputFolder: 'playwright-report' }],
     ['allure-playwright', { resultsDir: 'allure-results', detail: true, suiteTitle: true }],
   ],
-  use: { baseURL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  use: { baseURL, colorScheme: 'dark', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   webServer: process.env.BASE_URL
     ? undefined
     : { command: 'python3 -m http.server 4173 --bind 127.0.0.1 --directory ../site', url: 'http://127.0.0.1:4173', reuseExistingServer: !process.env.CI },
