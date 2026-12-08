@@ -71,9 +71,49 @@ test.describe('Language toggle (EN/DE)', () => {
 test.describe('Theme toggle (light/dark)', () => {
   test.beforeEach(async ({ page }) => { await label('Theme toggle (light/dark)'); await open(page); });
 
-  test('THEME-01 Default is dark', async ({ page }) => {
-    expect(await theme(page)).toBe('dark');
-    await expect(themeBtn(page)).toHaveText('Dark');
+  test('THEME-01 Dark system setting gives the dark theme', async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: 'dark' });
+    const p = await ctx.newPage();
+    await open(p);
+    expect(await theme(p)).toBe('dark');
+    await expect(themeBtn(p)).toHaveText('Dark');
+    await ctx.close();
+  });
+
+  test('THEME-05 Light system setting gives the light theme with no wrong-theme first paint', async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: 'light' });
+    const p = await ctx.newPage();
+    await p.addInitScript(() => {
+      (window as any).__seen = [];
+      new MutationObserver(() => (window as any).__seen.push(document.documentElement.dataset.theme))
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    });
+    await open(p);
+    expect(await theme(p)).toBe('light');
+    await expect(themeBtn(p)).toHaveText('Light');
+    expect(await p.evaluate(() => (window as any).__seen)).not.toContain('dark');
+    await ctx.close();
+  });
+
+  test('THEME-06 Follows live system changes until the user toggles, then keeps the choice', async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: 'dark' });
+    const p = await ctx.newPage();
+    await open(p);
+    expect(await theme(p)).toBe('dark');
+    await p.emulateMedia({ colorScheme: 'light' });
+    await expect.poll(() => theme(p)).toBe('light');
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await expect.poll(() => theme(p)).toBe('dark');
+    await themeBtn(p).click();
+    expect(await theme(p)).toBe('light');
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.emulateMedia({ colorScheme: 'light' });
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.waitForTimeout(300);
+    expect(await theme(p)).toBe('light');
+    await p.reload();
+    await expect.poll(() => theme(p)).toBe('light');
+    await ctx.close();
   });
 
   test('THEME-02 Switch to light and back @smoke', async ({ page }) => {
