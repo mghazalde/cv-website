@@ -1,3 +1,5 @@
+[![E2E tests](https://github.com/mghazalde/cv-website/actions/workflows/e2e.yml/badge.svg)](https://mghazalde.github.io/cv-website/latest/)
+
 # cv-website
 
 Source of the interactive CV site for **Mohamed Ghazal**, Senior QA Engineer: <https://mohamed-ghazal.pages.dev>

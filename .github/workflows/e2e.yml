@@ -3,12 +3,14 @@ name: E2E tests (Playwright + Allure)
 # Runs the Playwright suite against the code in this repo (site/ folder).
 # It does NOT deploy anything. Deploy is a separate workflow.
 on:
+  # On main, changes to site/** run this workflow through deploy.yml (tests first, then deploy).
   push:
     branches: [main, e2e-tests]
-    paths: ["site/**", "e2e/**", ".github/workflows/e2e.yml"]
+    paths: ["e2e/**", ".github/workflows/e2e.yml"]
   pull_request:
     paths: ["site/**", "e2e/**", ".github/workflows/e2e.yml"]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: write # publishes the Allure report to the gh-pages branch

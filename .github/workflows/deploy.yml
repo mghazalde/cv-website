@@ -16,7 +16,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Deploy only if the Playwright tests pass.
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+    permissions:
+      contents: write # the tests publish the Allure report to gh-pages
+
   deploy:
+    needs: e2e
     if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
