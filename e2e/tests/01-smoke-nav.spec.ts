@@ -123,4 +123,23 @@ test.describe('Navigation bar', () => {
     await expect(page.locator('#cv-lang button')).toBeInViewport();
     await expect(page.locator('#cv-theme button')).toBeInViewport();
   });
+
+  test('NAV-FIXED bar stays pinned in a phone with desktop-site mode (touch, 980px wide)', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 980, height: 1750 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    await open(page);
+    const nav = page.locator('nav.cv-nav');
+    expect(await nav.evaluate((e) => getComputedStyle(e).position)).toBe('fixed');
+    // nothing is hidden under the bar at the top of the page
+    const gap = await page.evaluate(() => document.querySelector('header.cv-hero')!.getBoundingClientRect().top - document.querySelector('nav.cv-nav')!.getBoundingClientRect().bottom);
+    expect(gap).toBeGreaterThanOrEqual(-1);
+    for (const y of [400, 1800, 4000, 99999]) {
+      await page.evaluate((v) => window.scrollTo(0, v), y);
+      await page.waitForTimeout(200);
+      const top = await nav.evaluate((e) => e.getBoundingClientRect().top);
+      expect(top, `nav top at scroll ${y}`).toBeLessThanOrEqual(1);
+      await expect(nav).toBeInViewport({ ratio: 1 });
+    }
+    await ctx.close();
+  });
 });
