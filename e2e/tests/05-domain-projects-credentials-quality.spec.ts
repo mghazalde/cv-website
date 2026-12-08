@@ -35,6 +35,20 @@ test.describe('Projects', () => {
   test.beforeEach(async ({ page }) => { await label('Projects'); await open(page); });
   const cards = (p: any) => p.locator('.cv-proj');
 
+  test('BOX-EQ Paired boxes (Credentials, Time by focus) have the same height side by side', async ({ page }) => {
+    await open(page);
+    for (const vp of [{ width: 1280, height: 900 }, { width: 820, height: 900 }, { width: 720, height: 900 }]) {
+      await page.setViewportSize(vp);
+      const pairs = await page.locator('.cv-two').evaluateAll((els) => els.map((e) => [...e.querySelectorAll(':scope > * > .cv-card')].map((c) => { const r = c.getBoundingClientRect(); return { top: Math.round(r.top + scrollY), h: Math.round(r.height), right: r.right }; })));
+      expect(pairs.length).toBeGreaterThanOrEqual(2);
+      for (const p of pairs) {
+        expect(p.length).toBe(2);
+        if (Math.abs(p[0].top - p[1].top) < 3) expect(Math.abs(p[0].h - p[1].h)).toBeLessThanOrEqual(1);
+        for (const b of p) expect(b.right).toBeLessThanOrEqual(vp.width);
+      }
+    }
+  });
+
   test('PRJ-EQ All project cards in a row have the same height', async ({ page }) => {
     await open(page);
     for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 900 }, { width: 1024, height: 900 }, { width: 820, height: 900 }, { width: 390, height: 800 }]) {
@@ -54,7 +68,7 @@ test.describe('Projects', () => {
     await expect(page.locator('.cv-proj .cv-pn')).toHaveText(['01', '02', '03', '04', '05', '06', '07', '08']);
   });
 
-  test('PRJ-CASE2 epay, Piraeus, OMV and Sybase cards carry his case text, with a confirm badge only on the inferred Piraeus problem', async ({ page }) => {
+  test('PRJ-CASE2 epay, Piraeus, OMV and Sybase cards carry his case text, and no confirm badges', async ({ page }) => {
     const expectCase = async (idx: number, texts: string[], badges: number) => {
       await cards(page).nth(idx).click();
       const c = cards(page).nth(idx);
@@ -63,7 +77,7 @@ test.describe('Projects', () => {
       await expect(c.locator('.cv-confirm')).toHaveCount(badges);
     };
     await expectCase(2, ['regression suite was required before every merge', 'Web automation with Playwright', 'Playwright', 'approved pipeline'], 0);
-    await expectCase(3, ['accepted against the business workflows', 'User acceptance testing', 'Postman', 'implementing a test automation framework'], 1);
+    await expectCase(3, ['accepted against the business workflows', 'User acceptance testing', 'Postman', 'implementing a test automation framework'], 0);
     await expectCase(5, ["OMV's own software", "Loaded OMV's software onto our POS", 'Real POS machines connected to our switch', 'successfully delivered after UAT'], 0);
     await expectCase(6, ['Sybase to Oracle', 'data validation', 'Sybase, Oracle', 'Honor Award'], 0);
     await langBtn(page).click();
@@ -78,7 +92,7 @@ test.describe('Projects', () => {
     await expect(c.locator('.cv-ck')).toHaveText(['Problem', 'Work', 'Tools', 'Result']);
     await expect(c.locator('.cv-cf').nth(3)).toContainText('75%');
     await expect(c.locator('.cv-cf').nth(3)).toContainText('45 minutes');
-    await expect(c.locator('.cv-confirm')).toHaveCount(1);
+    await expect(c.locator('.cv-confirm')).toHaveCount(0);
     await cards(page).nth(1).click();
     await expect(cards(page).nth(1).locator('.cv-confirm')).toHaveCount(0);
     await expect(cards(page).nth(1).locator('.cv-cf').nth(0)).toContainText('regression suite was required before every merge');
