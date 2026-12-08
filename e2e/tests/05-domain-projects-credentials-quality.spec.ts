@@ -54,7 +54,7 @@ test.describe('Projects', () => {
     await expect(page.locator('.cv-proj .cv-pn')).toHaveText(['01', '02', '03', '04', '05', '06', '07', '08']);
   });
 
-  test('PRJ-CASE2 epay, Piraeus, OMV and Sybase cards carry his case text, with confirm badges only where nothing was given', async ({ page }) => {
+  test('PRJ-CASE2 epay, Piraeus, OMV and Sybase cards carry his case text, with a confirm badge only on the inferred Piraeus problem', async ({ page }) => {
     const expectCase = async (idx: number, texts: string[], badges: number) => {
       await cards(page).nth(idx).click();
       const c = cards(page).nth(idx);
@@ -64,7 +64,7 @@ test.describe('Projects', () => {
     };
     await expectCase(2, ['regression suite was required before every merge', 'Web automation with Playwright', 'Playwright', 'approved pipeline'], 0);
     await expectCase(3, ['accepted against the business workflows', 'User acceptance testing', 'Postman', 'able to automate'], 1);
-    await expectCase(5, ["OMV's own software", "Loaded OMV's software onto our POS", '', ''], 2);
+    await expectCase(5, ["OMV's own software", "Loaded OMV's software onto our POS", 'Real POS machines connected to our switch', 'successfully delivered after UAT'], 0);
     await expectCase(6, ['Sybase to Oracle', 'data validation', 'Sybase, Oracle', 'Honor Award'], 0);
     await langBtn(page).click();
     await cards(page).nth(5).click();
