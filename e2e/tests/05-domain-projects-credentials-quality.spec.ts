@@ -54,6 +54,21 @@ test.describe('Projects', () => {
     await expect(page.locator('.cv-proj .cv-pn')).toHaveText(['01', '02', '03', '04', '05', '06', '07', '08']);
   });
 
+  test('PRJ-CASE Migration card opens into problem, work, tools and result from the site facts', async ({ page }) => {
+    await cards(page).nth(0).click();
+    const c = cards(page).nth(0);
+    await expect(c.locator('.cv-ck')).toHaveText(['Problem', 'Work', 'Tools', 'Result']);
+    await expect(c.locator('.cv-cf').nth(3)).toContainText('75%');
+    await expect(c.locator('.cv-cf').nth(3)).toContainText('45 minutes');
+    await expect(c.locator('.cv-confirm')).toHaveCount(1);
+    await cards(page).nth(1).click();
+    await expect(cards(page).nth(1).locator('.cv-confirm')).toHaveCount(2);
+    await langBtn(page).click();
+    await cards(page).nth(0).click();
+    await expect(cards(page).nth(0).locator('.cv-ck')).toHaveText(['Ausgangslage', 'Arbeit', 'Werkzeuge', 'Ergebnis']);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
   test('PRJ-02 Cards expand and collapse', async ({ page }) => {
     await cards(page).nth(1).click();
     await expect(cards(page).nth(1)).toHaveAttribute('aria-expanded', 'true');
