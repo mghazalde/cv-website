@@ -103,6 +103,14 @@ test.describe('Projects', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
+  test('PRJ-DEF All project cards are closed after load', async ({ page }) => {
+    const all = await cards(page).all();
+    expect(all.length).toBe(8);
+    for (const b of all) await expect(b).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('.cv-proj.is-open')).toHaveCount(0);
+    await expect(page.locator('.cv-case:visible')).toHaveCount(0);
+  });
+
   test('PRJ-02 Cards expand and collapse', async ({ page }) => {
     await cards(page).nth(1).click();
     await expect(cards(page).nth(1)).toHaveAttribute('aria-expanded', 'true');
