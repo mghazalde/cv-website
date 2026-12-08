@@ -42,13 +42,28 @@ test.describe('Smoke and navigation', () => {
     await expect(page.locator('a[aria-label="Send an email"]').first()).toHaveAttribute('href', /^mailto:.+@.+/);
   });
 
-  test('TC-NAV toggle buttons show the current state, not the target', async ({ page }) => {
-    await expect(page.locator('#cv-lang button')).toHaveText('EN');
-    await expect(page.locator('#cv-theme button')).toContainText('Dark');
-    await page.locator('#cv-theme button').click();
-    await expect(page.locator('#cv-theme button')).toContainText('Light');
-    await page.locator('#cv-lang button').click();
-    await expect(page.locator('#cv-lang button')).toHaveText('DE');
+  test('TC-NAV toggle buttons are icon-only and reflect the current state', async ({ page }) => {
+    const lang = page.locator('#cv-lang button'), thm = page.locator('#cv-theme button');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(thm).toHaveAttribute('aria-label', /Dark mode on/);
+    await expect(thm.locator('svg')).toBeVisible();
+    // no visible words: the text is visually hidden (font-size 0 / clipped)
+    expect(await lang.evaluate((e) => getComputedStyle(e).fontSize)).toBe('0px');
+    expect((await thm.locator('span').boundingBox())!.width).toBeLessThanOrEqual(1);
+    await thm.click();
+    await expect(thm).toHaveAttribute('aria-label', /Light mode on/);
+    await lang.click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(lang).toHaveAttribute('lang', 'en');
+  });
+
+  test('TC-NAV bar stays visible while scrolling', async ({ page }) => {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+    const nav = page.locator('.cv-nav');
+    await expect(nav).toBeInViewport({ ratio: 1 });
+    expect((await nav.boundingBox())!.y).toBeLessThanOrEqual(1);
+    await expect(page.locator('#cv-lang button')).toBeInViewport();
+    await expect(page.locator('#cv-theme button')).toBeInViewport();
   });
 
   test('TC-NAV active section is highlighted while scrolling', async ({ page }) => {
