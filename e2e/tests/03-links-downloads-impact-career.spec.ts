@@ -50,7 +50,7 @@ test.describe('CV download', () => {
     test(`${id} ${lang} PDF downloads and is valid @smoke`, async ({ page, request }) => {
       if (lang === 'German') await langBtn(page).click();
       const dl = page.waitForEvent('download');
-      await page.locator('a.cv-cta-cv[download]').click();
+      await page.locator('a.cv-fab-dl').click();
       const d = await dl;
       expect(d.suggestedFilename()).toBe(path.slice(1));
       const res = await request.get(path);

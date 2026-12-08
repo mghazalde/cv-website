@@ -321,6 +321,42 @@ html[data-theme=light] .cv-fill-old{background:linear-gradient(90deg,#2e8a79,#6c
 .cv-nav{position:fixed!important;top:0;left:0;right:0;width:100%;box-sizing:border-box;z-index:50}
 .cv-root{padding-top:59px}
 @media (max-width:760px){.cv-root{padding-top:57px}}
+/* header redesign: icon nav aligned to the content width, language and theme at the far right, floating download button */
+.cv-nav{padding-top:9px!important;padding-bottom:9px!important;padding-left:max(20px,calc((100% - 1080px)/2))!important;padding-right:max(20px,calc((100% - 1080px)/2))!important;gap:4px}
+.cv-nav .cv-orig,.cv-sep,.cv-more{display:none!important}
+.cv-navic{order:1;position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:12px;color:var(--ink2);text-decoration:none;flex:none;border:0;background:transparent;transition:background .15s,color .15s}
+.cv-navic svg{width:21px;height:21px}
+.cv-navic[data-id=impact]{margin-left:-10px}
+#cv-ctl{order:2;margin-left:auto;padding:0!important;gap:4px;margin-right:-10px}
+#cv-lang,#cv-theme{border:0!important;background:transparent!important;overflow:visible!important;margin:0!important;border-radius:12px!important}
+#cv-lang button,#cv-theme button{position:relative;width:40px;height:40px;min-height:40px;padding:0!important;border:0;border-radius:12px;background:transparent;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+#cv-lang button::before{box-shadow:none!important;width:22px;height:15px}
+.cv-navic:hover,.cv-navic:focus-visible,.cv-navic:active,#cv-lang button:hover,#cv-lang button:focus-visible,#cv-lang button:active,#cv-theme button:hover,#cv-theme button:focus-visible,#cv-theme button:active,.cv-iconbtn:hover,.cv-iconbtn:active,.cv-burger:hover,.cv-burger:active{background:linear-gradient(135deg,rgba(96,165,250,.95),rgba(129,140,248,.95))!important;color:#0b0d12!important}
+.cv-navic[aria-current=true]{color:var(--ink);box-shadow:none;background:var(--card2);border-radius:12px}
+html[data-theme=light] .cv-navic{color:#3f392d}
+html[data-theme=light] .cv-navic[aria-current=true]{color:#211d16;background:#efe9db}
+html[data-theme=light] .cv-navic:hover,html[data-theme=light] .cv-navic:focus-visible,html[data-theme=light] .cv-navic:active,html[data-theme=light] #cv-lang button:hover,html[data-theme=light] #cv-theme button:hover,html[data-theme=light] .cv-iconbtn:hover{background:linear-gradient(135deg,#3b82f6,#6366f1)!important;color:#fff!important}
+.cv-iconbtn{border:0!important;background:var(--card2)!important}
+.cv-burger{border:0!important;background:var(--card2)}
+/* tooltips */
+.cv-navic[data-tip]::after,#cv-ctl button[data-tip]::after,.cv-fab-dl[data-tip]::after{content:attr(data-tip);position:absolute;z-index:70;padding:6px 10px;border-radius:8px;background:#0b0d12;color:#f4f1ea;border:1px solid #2a2f3d;font:500 12px/1.3 Inter,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}
+html[data-theme=light] .cv-navic[data-tip]::after,html[data-theme=light] #cv-ctl button[data-tip]::after,html[data-theme=light] .cv-fab-dl[data-tip]::after{background:#fff;color:#211d16;border-color:#c9b891}
+.cv-navic[data-tip]::after{top:calc(100% + 8px);left:50%;transform:translateX(-50%)}
+#cv-ctl button[data-tip]::after{top:calc(100% + 8px);right:0}
+.cv-navic:hover::after,.cv-navic:focus-visible::after,#cv-ctl button:hover::after,#cv-ctl button:focus-visible::after,.cv-fab-dl:hover::after,.cv-fab-dl:focus-visible::after{opacity:1;visibility:visible}
+/* floating download button */
+.cv-fab-dl{position:fixed;right:20px;bottom:20px;z-index:60;width:54px;height:54px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#0b0d12;background:linear-gradient(135deg,#60a5fa,#818cf8);box-shadow:0 8px 24px rgba(0,0,0,.35);text-decoration:none;transition:transform .15s,box-shadow .15s}
+.cv-fab-dl svg{width:24px;height:24px}
+.cv-fab-dl:hover,.cv-fab-dl:focus-visible{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.cv-fab-dl[data-tip]::after{right:calc(100% + 12px);top:50%;transform:translateY(-50%)}
+html[data-theme=light] .cv-fab-dl{color:#fff;background:linear-gradient(135deg,#2563eb,#6366f1)}
+@media (max-width:760px){
+ .cv-navic{display:none!important}
+ .cv-nav{padding:8px 12px!important}
+ #cv-ctl{order:0;margin-right:0;margin-left:0}
+ .cv-fab-dl{right:14px;bottom:14px}
+ .cv-fab-dl[data-tip]::after{display:none}
+}
 /* Live test: real Playwright spec shown under each check */
 .cv-specnote a{color:var(--a);text-decoration:underline}
 .cv-spec{margin:6px 0 8px;border:1px solid var(--line);border-radius:8px;overflow:hidden;text-align:left}
@@ -762,47 +798,52 @@ function mk(t,a,h){var e=document.createElement(t);for(var k in a)e.setAttribute
 // burger (mobile)
 var burger=mk('button',{type:'button','class':'cv-burger','aria-label':'Menu','aria-expanded':'false','aria-controls':'cv-panel'},'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>');
 nav.insertBefore(burger,ctl);
-// separator
-var sep=mk('span',{'class':'cv-sep','aria-hidden':'true'});ctl.after(sep);
-// More dropdown
-var more=mk('div',{'class':'cv-more'});
-var mb=mk('button',{type:'button','aria-expanded':'false','aria-haspopup':'true','aria-controls':'cv-more-menu'},'<span class="cv-more-label">More</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 3.5L5 7l3.5-3.5"/></svg>');
-var mm=mk('div',{'class':'cv-more-menu',id:'cv-more-menu'});
-more.appendChild(mb);more.appendChild(mm);
-var lastOrig=orig['more'];
-MORE.forEach(function(id){orig[id]&&(orig[id].style.display='none')});
-nav.insertBefore(more,lastOrig?lastOrig.nextSibling:null);
-// CTAs
-var cta=mk('div',{'class':'cv-cta'});
-var cc=mk('a',{href:'#contact','class':'cv-cta-contact'},'Contact');
-var cv=mk('a',{href:'/Mohamed_Ghazal_CV.pdf','class':'cv-cta-cv',download:''},'Download CV');
-cta.appendChild(cc);cta.appendChild(cv);nav.appendChild(cta);
+// desktop: every section becomes an icon with a tooltip (originals stay in the DOM, hidden)
+IDS.forEach(function(id){orig[id]&&orig[id].classList.add('cv-orig')});
+var ICONS={
+ impact:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+ career:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/>',
+ skills:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+ tests:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 001.8 3h10.4a2 2 0 001.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
+ domain:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',
+ projects:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+ more:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 21l5-3 5 3-1.5-6.5"/>',
+ contact:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
+};
+var icons={};
+IDS.concat(['contact']).forEach(function(id){
+ var a=mk('a',{href:'#'+id,'class':'cv-navic','data-id':id},'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[id]+'</svg>');
+ nav.appendChild(a);icons[id]=a;
+});
+// floating download button, bottom right
+var cv=mk('a',{href:'/Mohamed_Ghazal_CV.pdf','class':'cv-fab-dl',download:''},'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg>');
+document.body.appendChild(cv);
 // mobile panel
 var panel=mk('div',{'class':'cv-panel',id:'cv-panel'});nav.appendChild(panel);
 function txt(id){return orig[id]?orig[id].textContent:id}
 function sync(){
  var de=document.documentElement.lang==='de';
- MORE.forEach(function(id){var a=mm.querySelector('a[href="#'+id+'"]');if(!a){a=mk('a',{href:'#'+id});mm.appendChild(a)}a.textContent=txt(id)});
+ IDS.forEach(function(id){var t=txt(id);icons[id].setAttribute('aria-label',t);icons[id].setAttribute('data-tip',t)});
+ var ct=de?'Kontakt':'Contact';icons.contact.setAttribute('aria-label',ct);icons.contact.setAttribute('data-tip',ct);
  panel.innerHTML='';IDS.forEach(function(id){var a=mk('a',{href:'#'+id});a.textContent=txt(id);panel.appendChild(a)});
  var pc=mk('a',{href:'#contact','class':'cv-panel-contact'});pc.textContent=de?'Kontakt':'Contact';panel.appendChild(pc);
- mb.querySelector('.cv-more-label').textContent=de?'Mehr':'More';
  burger.setAttribute('aria-label',de?'Menü':'Menu');
- cc.textContent=de?'Kontakt':'Contact';cv.textContent=de?'Lebenslauf (PDF)':'Download CV';
- var pdf=document.querySelector('a[href$=".pdf"]:not(.cv-cta-cv)');if(pdf)cv.setAttribute('href',pdf.getAttribute('href'));
+ var dt=de?'Lebenslauf (PDF) herunterladen':'Download CV (PDF)';cv.setAttribute('aria-label',dt);cv.setAttribute('data-tip',dt);
+ var pdf=document.querySelector('a[href$=".pdf"]:not(.cv-fab-dl)');if(pdf)cv.setAttribute('href',pdf.getAttribute('href'));
  mark();
 }
 // state labels
 function labels(){
  var de=document.documentElement.lang==='de';
  var lb=document.querySelector('#cv-lang button');
- if(lb){var want=de?'DE':'EN';if(lb.textContent!==want)lb.textContent=want;lb.title=de?'Sprache: Deutsch (zu English wechseln)':'Language: English (switch to Deutsch)'}
+ if(lb){var want=de?'DE':'EN';if(lb.textContent!==want)lb.textContent=want;lb.setAttribute('data-tip',de?'Sprache: Deutsch (zu English wechseln)':'Language: English (switch to Deutsch)')}
  var tb=document.querySelector('#cv-theme button');
  if(tb){var light=document.documentElement.getAttribute('data-theme')==='light';
   var key=(light?'L':'D')+(de?'d':'e');
   if(tb.getAttribute('data-k')!==key||!tb.querySelector('svg')){
    var ic=light?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>';
    tb.innerHTML=ic+'<span>'+(light?(de?'Hell':'Light'):(de?'Dunkel':'Dark'))+'</span>';tb.setAttribute('data-k',key);
-   tb.setAttribute('aria-label',light?(de?'Hell-Modus aktiv, zu Dunkel wechseln':'Light mode on, switch to dark'):(de?'Dunkel-Modus aktiv, zu Hell wechseln':'Dark mode on, switch to light'));tb.title=light?(de?'Hell-Modus aktiv (zu Dunkel wechseln)':'Light mode on (switch to dark)'):(de?'Dunkel-Modus aktiv (zu Hell wechseln)':'Dark mode on (switch to light)');}
+   tb.setAttribute('aria-label',light?(de?'Hell-Modus aktiv, zu Dunkel wechseln':'Light mode on, switch to dark'):(de?'Dunkel-Modus aktiv, zu Hell wechseln':'Dark mode on, switch to light'));tb.setAttribute('data-tip',light?(de?'Hell-Modus aktiv (zu Dunkel wechseln)':'Light mode on (switch to dark)'):(de?'Dunkel-Modus aktiv (zu Hell wechseln)':'Dark mode on (switch to light)'));}
  }
 }
 // active section
@@ -811,14 +852,12 @@ function mark(){
  IDS.concat(['contact']).forEach(function(id){var e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<=y)cur=id});
  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=document.getElementById('contact')?'contact':cur;
  var active=cur==='contact'?null:cur;
- nav.querySelectorAll('a[href^="#"]').forEach(function(a){var id=a.getAttribute('href').slice(1);if(a.closest('.cv-cta')||a.classList.contains('cv-panel-contact'))return;if(id===active)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
- mb.setAttribute('data-active',MORE.indexOf(active)>-1?'true':'false');
+ nav.querySelectorAll('a[href^="#"]').forEach(function(a){var id=a.getAttribute('href').slice(1);if(a.classList.contains('cv-panel-contact')||a.getAttribute('data-id')==='contact')return;if(id===active)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
 }
-function closeAll(){mm.classList.remove('open');mb.setAttribute('aria-expanded','false');panel.classList.remove('open');burger.setAttribute('aria-expanded','false')}
-mb.addEventListener('click',function(e){e.stopPropagation();var o=!mm.classList.contains('open');closeAll();if(o){mm.classList.add('open');mb.setAttribute('aria-expanded','true')}});
+function closeAll(){panel.classList.remove('open');burger.setAttribute('aria-expanded','false')}
 burger.addEventListener('click',function(e){e.stopPropagation();var o=!panel.classList.contains('open');closeAll();if(o){panel.classList.add('open');burger.setAttribute('aria-expanded','true')}});
-document.addEventListener('click',function(e){if(!e.target.closest('.cv-more-menu,.cv-panel'))closeAll();else if(e.target.closest('a'))closeAll()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){var was=mm.classList.contains('open')||panel.classList.contains('open');closeAll();if(was)(burger.offsetParent?burger:mb).focus()}});
+document.addEventListener('click',function(e){if(!e.target.closest('.cv-panel,.cv-burger'))closeAll();else if(e.target.closest('a'))closeAll()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var was=panel.classList.contains('open');closeAll();if(was&&burger.offsetParent)burger.focus()}});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.cv-nav a[href^="#"]');if(a&&a.getAttribute('href').length>1){try{history.replaceState(null,'',a.getAttribute('href'))}catch(_){}}},true);
 window.addEventListener('scroll',mark,{passive:true});window.addEventListener('resize',closeAll);
 new MutationObserver(function(){labels();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});

@@ -22,16 +22,10 @@ export async function history(request: APIRequestContext): Promise<any[]> {
   return Array.isArray(j) ? j : j.runs || j.history || [];
 }
 
-/** Click a section link the way a visitor does: in the bar, or under More when it is folded away. */
+/** Click a section link the way a visitor does: the icon in the bar on desktop, the menu on a phone. */
 export async function goTo(page: Page, id: string) {
-  const direct = page.locator(`.cv-nav > a[href="#${id}"]`);
-  if (await direct.isVisible()) { await direct.click(); return; }
-  const more = page.locator('.cv-more-menu a[href="#' + id + '"]');
-  if (await page.locator('.cv-more > button').isVisible()) {
-    await page.locator('.cv-more > button').click();
-    await more.click();
-    return;
-  }
+  const icon = page.locator(`.cv-nav > a.cv-navic[href="#${id}"]`);
+  if (await icon.isVisible()) { await icon.click(); return; }
   await page.locator('.cv-burger').click();
   await page.locator(`.cv-panel a[href="#${id}"]`).click();
 }

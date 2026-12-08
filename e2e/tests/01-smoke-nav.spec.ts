@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { open, label, SECTIONS, goTo } from './helpers';
+import { open, label, SECTIONS, goTo, langBtn } from './helpers';
 
 test.describe('Smoke and page load', () => {
   test.beforeEach(async () => { await label('Smoke and page load'); });
@@ -96,6 +96,68 @@ test.describe('Navigation bar', () => {
     const [a, b] = boxes;
     const overlap = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     expect(overlap).toBe(false);
+  });
+
+  test('NAV-ICONS desktop nav is icons with tooltips, no More menu, no Contact or Download buttons', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page);
+    const names = ['Impact', 'Career', 'Skills', 'Live test', 'Domain', 'Projects', 'Credentials', 'Contact'];
+    const icons = page.locator('.cv-nav > a.cv-navic');
+    await expect(icons).toHaveCount(8);
+    for (const [i, n] of names.entries()) {
+      const a = icons.nth(i);
+      await expect(a).toBeVisible();
+      await expect(a).toHaveAttribute('aria-label', n);
+      await expect(a).toHaveAttribute('data-tip', n);
+      await expect(a.locator('svg')).toBeVisible();
+      expect(((await a.innerText()) || '').trim()).toBe('');
+    }
+    await expect(page.locator('.cv-more')).toBeHidden();
+    await expect(page.locator('.cv-nav .cv-cta-cv, .cv-nav .cv-cta-contact')).toHaveCount(0);
+    await icons.nth(3).hover();
+    await expect.poll(() => icons.nth(3).evaluate((e) => getComputedStyle(e, '::after').opacity)).toBe('1');
+    await expect(icons.nth(3)).toHaveCSS('background-image', /gradient/);
+  });
+
+  test('NAV-ALIGN header content lines up with the page content, language and theme end at the right edge', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page);
+    await expect(page.locator('nav.cv-nav2')).toBeAttached();
+    const r = await page.evaluate(() => {
+      const left = document.querySelector('.cv-navic[data-id=impact] svg')!.getBoundingClientRect().left;
+      const right = document.querySelector('#cv-theme button svg')!.getBoundingClientRect().right;
+      const h = document.querySelector('.cv-herogrid')!.getBoundingClientRect();
+      return { left, right, hl: h.left, hr: h.right };
+    });
+    expect(Math.abs(r.left - r.hl)).toBeLessThanOrEqual(12);
+    expect(Math.abs(r.right - r.hr)).toBeLessThanOrEqual(12);
+  });
+
+  test('NAV-NOBORDER icon buttons have no blue border', async ({ page }) => {
+    await open(page);
+    for (const sel of ['#cv-lang', '#cv-lang button', '#cv-theme', '#cv-theme button', '.cv-navic']) {
+      const w = await page.locator(sel).first().evaluate((e) => parseFloat(getComputedStyle(e).borderTopWidth));
+      expect(w, sel).toBe(0);
+    }
+  });
+
+  test('FAB-DL floating download button bottom right with tooltip', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page);
+    const fab = page.locator('a.cv-fab-dl');
+    await expect(fab).toBeVisible();
+    await expect(fab).toHaveAttribute('aria-label', 'Download CV (PDF)');
+    await expect(fab).toHaveAttribute('data-tip', 'Download CV (PDF)');
+    const b = (await fab.boundingBox())!;
+    expect(b.x + b.width).toBeGreaterThan(1280 - 40);
+    expect(b.y + b.height).toBeGreaterThan(800 - 40);
+    await fab.hover();
+    await expect.poll(() => fab.evaluate((e) => getComputedStyle(e, '::after').opacity)).toBe('1');
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(fab).toBeInViewport();
+    await langBtn(page).click();
+    await expect(fab).toHaveAttribute('href', '/Mohamed_Ghazal_CV_DE.pdf');
+    await expect(fab).toHaveAttribute('data-tip', /Lebenslauf/);
   });
 
   test('NAV-ICON toggle buttons are icon-only and reflect the current state', async ({ page }) => {

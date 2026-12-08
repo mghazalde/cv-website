@@ -126,7 +126,7 @@ test.describe('Responsive, keyboard and accessibility', () => {
       if (info) { seen.add(info.k); if (info.vis) visibleFocus++; }
     }
     const all = [...seen].join('\n');
-    for (const needle of ['BUTTON|||Dark', 'BUTTON|||More', '#impact', 'cv-cta-contact', 'cv-gbar', 'cv-tag', 'cv-runbtn', 'cv-bubble', 'cv-proj', 'linkedin.com', 'github.com', 'mailto:']) expect(all, `reached ${needle}`).toContain(needle);
+    for (const needle of ['BUTTON|||Dark', 'cv-navic', '#impact', 'cv-fab-dl', 'cv-gbar', 'cv-tag', 'cv-runbtn', 'cv-bubble', 'cv-proj', 'linkedin.com', 'github.com', 'mailto:']) expect(all, `reached ${needle}`).toContain(needle);
     expect(visibleFocus).toBeGreaterThan(20);
     // Enter and Space operate controls
     await page.locator('.cv-proj').nth(2).focus();
