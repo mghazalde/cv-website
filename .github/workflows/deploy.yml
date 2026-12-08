@@ -1,0 +1,37 @@
+name: Deploy to Cloudflare Pages
+
+# Off until the repository variable DEPLOY_ENABLED is "true" and the secrets
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID exist.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy the site folder
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=mohamed-ghazal --branch=main --commit-dirty=true
+
+      - name: Check the live site
+        run: |
+          sleep 20
+          curl -fsSL https://mohamed-ghazal.pages.dev/ | grep -q "Mohamed"
+          curl -fsSI https://mohamed-ghazal.pages.dev/Mohamed_Ghazal_CV.pdf | head -1

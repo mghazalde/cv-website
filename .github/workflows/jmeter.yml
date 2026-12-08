@@ -1,0 +1,91 @@
+name: JMeter performance check
+
+on:
+  push:
+    branches: [main]
+    paths: ["jmeter/**", "scripts/**", ".github/workflows/jmeter.yml", "site/**"]
+  schedule:
+    - cron: "17 5 * * *" # every day, 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to publish results to the "results" branch
+
+concurrency:
+  group: jmeter
+  cancel-in-progress: false
+
+env:
+  JMETER_VERSION: "5.6.3"
+  JMETER_SHA512: "5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083"
+  TARGET_HOST: mohamed-ghazal.pages.dev
+
+jobs:
+  jmeter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Check out the results branch
+        uses: actions/checkout@v4
+        with:
+          ref: results
+          path: pub
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download and verify JMeter
+        run: |
+          curl -fsSL -o jmeter.tgz "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz"
+          echo "${JMETER_SHA512}  jmeter.tgz" | sha512sum -c -
+          tar xzf jmeter.tgz
+
+      - name: Run the test plan
+        run: |
+          mkdir -p out
+          "apache-jmeter-${JMETER_VERSION}/bin/jmeter" -n \
+            -t jmeter/cv-site.jmx \
+            -Jhost="${TARGET_HOST}" \
+            -Jjmeter.save.saveservice.output_format=csv \
+            -l out/results.jtl \
+            -e -o out/html-report
+
+      - name: Summarise results
+        run: |
+          python3 scripts/summarize.py \
+            --jtl out/results.jtl \
+            --history pub/history.json \
+            --latest pub/latest.json \
+            --target "https://${TARGET_HOST}" \
+            --jmeter-version "${JMETER_VERSION}"
+
+      - name: Publish results to the results branch
+        run: |
+          cd pub
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history.json latest.json
+          git commit -m "JMeter results $(date -u +%Y-%m-%dT%H:%MZ)" || exit 0
+          git push
+
+      - name: Upload the full JMeter report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-report
+          path: out/
+          retention-days: 30
+
+      - name: Fail the job if any request failed
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          run = json.load(open("pub/latest.json"))
+          print("errors:", run["errors"], "of", run["samples"])
+          sys.exit(1 if run["errors"] else 0)
+          PY
