@@ -163,10 +163,9 @@ test.describe('Responsive, keyboard and accessibility', () => {
     expect(bad.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
   });
 
-  // Known issue: Gantt bars are <button role="listitem" aria-pressed>, which axe flags as critical.
+  // Gantt bars are buttons with aria-pressed inside a role=group (fixed).
   // test.fail keeps the gate green now and turns red the day it is fixed, as a reminder to remove it.
-  test('A11Y-02 Career Gantt bars use valid ARIA (known issue, expected to fail)', async ({ page }) => {
-    test.fail(true, 'Gantt bars use aria-pressed on role=listitem');
+  test('A11Y-02 Career Gantt bars use valid ARIA', async ({ page }) => {
     await open(page);
     const r = await new AxeBuilder({ page }).include('#career').withRules(['aria-allowed-attr']).analyze();
     expect(r.violations).toEqual([]);

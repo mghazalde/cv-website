@@ -132,8 +132,7 @@ test.describe('Career timeline', () => {
   });
 
   // Known gap vs the written case: clicking the selected bar again keeps it selected.
-  test('CAR-03b Clicking the selected bar again deselects it (known gap, expected to fail)', async ({ page }) => {
-    test.fail(true, 'Selected role bar stays selected on a second click');
+  test('CAR-03b Clicking the selected bar again deselects it', async ({ page }) => {
     await bars(page).nth(2).click();
     await bars(page).nth(2).click();
     await expect(bars(page).nth(2)).not.toHaveClass(/is-sel/, { timeout: 2000 });

@@ -70,8 +70,7 @@ test.describe('Navigation bar', () => {
   });
 
   // Known gap vs the written case: the site scrolls but does not update the URL hash.
-  test('NAV-02b URL hash updates after a nav click (known gap, expected to fail)', async ({ page }) => {
-    test.fail(true, 'Site scrolls smoothly but leaves location.hash empty');
+  test('NAV-02b URL hash updates after a nav click', async ({ page }) => {
     await goTo(page, 'career');
     await expect.poll(() => page.evaluate(() => location.hash), { timeout: 3000 }).toBe('#career');
   });
