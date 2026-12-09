@@ -58,6 +58,14 @@ test.describe('Language toggle (EN/DE)', () => {
     expect(await bodyText(page)).toBe(before);
   });
 
+  test('LANG-08 Language hint is written in the language you would switch to', async ({ page }) => {
+    await expect(langBtn(page)).toHaveAttribute('data-tip', 'Sprache: Englisch (zu Deutsch wechseln)');
+    await langBtn(page).click();
+    await expect(langBtn(page)).toHaveAttribute('data-tip', 'Language: German (switch to English)');
+    await langBtn(page).click();
+    await expect(langBtn(page)).toHaveAttribute('data-tip', 'Sprache: Englisch (zu Deutsch wechseln)');
+  });
+
   test('LANG-07 Performance section is localized', async ({ page }) => {
     await langBtn(page).click();
     const perf = page.locator('#perf');

@@ -882,7 +882,7 @@ function sync(){
 function labels(){
  var de=document.documentElement.lang==='de';
  var lb=document.querySelector('#cv-lang button');
- if(lb){var want=de?'DE':'EN';if(lb.textContent!==want)lb.textContent=want;lb.setAttribute('data-tip',de?'Sprache: Deutsch (zu English wechseln)':'Language: English (switch to Deutsch)')}
+ if(lb){var want=de?'DE':'EN';if(lb.textContent!==want)lb.textContent=want;lb.setAttribute('data-tip',de?'Language: German (switch to English)':'Sprache: Englisch (zu Deutsch wechseln)')}
  var tb=document.querySelector('#cv-theme button');
  if(tb){var light=document.documentElement.getAttribute('data-theme')==='light';
   var key=(light?'L':'D')+(de?'d':'e');
