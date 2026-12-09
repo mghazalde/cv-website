@@ -40,6 +40,20 @@ test.describe('Skills', () => {
     await expect(page.locator('#skills .cv-skillbox')).toHaveCount(g);
   });
 
+  test('SKL-06 Mobile group lists the hands-on tools with repo links, in both languages', async ({ page }) => {
+    const box = page.locator('#skills .cv-skillbox', { has: page.locator('b', { hasText: /^Mobile$/ }) });
+    await expect(box.locator('.cv-tag')).toHaveText(['Appium', 'Maestro', 'Mobilewright', 'Espresso', 'XCUITest', 'Detox']);
+    await expect(box).not.toContainText('Ria Money Transfer app');
+    await expect(box).not.toContainText('epay Green Card app');
+    await expect(box.locator('.cv-gcap')).toContainText('built with AI assistance');
+    await box.locator('.cv-tag', { hasText: 'Maestro' }).click();
+    await expect(box.locator('.cv-pnote')).toContainText('Built with AI assistance');
+    await expect(box.getByRole('link', { name: 'View the repo on GitHub' })).toHaveAttribute('href', 'https://github.com/mghazalde/maestro-android-demo');
+    await langBtn(page).click();
+    await expect(box.locator('.cv-gcap')).toContainText('KI-Unterstützung');
+    await expect(box.getByRole('link', { name: 'Repo auf GitHub ansehen' })).toBeVisible();
+  });
+
   test('SKL-05 Group filter chips narrow the list; clicking a skill shows CV evidence', async ({ page }) => {
     await page.locator('#skills .cv-chip', { hasText: /^Performance and monitoring$/ }).click();
     await expect(tags(page).filter({ hasText: 'JMeter' })).toBeVisible();
