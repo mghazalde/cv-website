@@ -59,7 +59,7 @@
     "no-phone": {
       "id": "CRD-03",
       "file": "05-domain-projects-credentials-quality.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/05-domain-projects-credentials-quality.spec.ts#L138",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/05-domain-projects-credentials-quality.spec.ts#L140",
       "code": "test('CRD-03 No phone number exposed', async ({ site }) => {\n  const text = await site.home.visibleText();\n  const hrefs = await site.home.linkTargets();\n  expect(hrefs.filter((h) => /^(tel|sms|whatsapp):/i.test(h) || /wa\\.me/.test(h))).toEqual([]);\n  expect(text).not.toMatch(/\\+\\d{1,3}[\\s().-]?\\d[\\d\\s().-]{7,}\\d/);\n  expect(text).not.toMatch(/\\b0\\d{2,4}[\\s/-]\\d{6,9}\\b/);\n  expect(text).not.toMatch(/\\b\\d{10,}\\b/);\n});"
     }
   }
