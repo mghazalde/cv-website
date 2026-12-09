@@ -40,18 +40,24 @@ test.describe('Skills', () => {
     await expect(page.locator('#skills .cv-skillbox')).toHaveCount(g);
   });
 
-  test('SKL-06 Mobile group lists the hands-on tools with repo links, in both languages', async ({ page }) => {
-    const box = page.locator('#skills .cv-skillbox', { has: page.locator('b', { hasText: /^Mobile$/ }) });
-    await expect(box.locator('.cv-tag')).toHaveText(['Appium', 'Maestro', 'Mobilewright', 'Espresso', 'XCUITest', 'Detox']);
-    await expect(box).not.toContainText('Ria Money Transfer app');
-    await expect(box).not.toContainText('epay Green Card app');
-    await expect(box.locator('.cv-gcap')).toContainText('built with AI assistance');
-    await box.locator('.cv-tag', { hasText: 'Maestro' }).click();
-    await expect(box.locator('.cv-pnote')).toContainText('Built with AI assistance');
-    await expect(box.getByRole('link', { name: 'View the repo on GitHub' })).toHaveAttribute('href', 'https://github.com/mghazalde/maestro-android-demo');
+  test('SKL-06 Appium stays under Mobile; the hands-on demo tools sit in their own AI-assisted group, in both languages', async ({ page }) => {
+    const group = (n: RegExp) => page.locator('#skills .cv-skillbox', { has: page.locator('b', { hasText: n }) });
+    const mobile = group(/^Mobile$/);
+    const demos = page.locator('#skills .cv-skillbox', { has: page.locator('.cv-tag', { hasText: 'Maestro' }) });
+    await expect(demos.locator('b').first()).toHaveText('Mobile demo projects');
+    await expect(mobile.locator('.cv-tag')).toHaveText(['Appium']);
+    await expect(mobile).not.toContainText(/hands-on|AI assistance/i);
+    await expect(page.locator('#skills')).not.toContainText('Ria Money Transfer app');
+    await expect(page.locator('#skills')).not.toContainText('epay Green Card app');
+    await expect(demos.locator('.cv-tag')).toHaveText(['Maestro', 'Mobilewright', 'Espresso', 'XCUITest', 'Detox']);
+    await expect(demos.locator('.cv-gcap')).toContainText('built with AI assistance');
+    await demos.locator('.cv-tag', { hasText: 'Maestro' }).click();
+    await expect(demos.locator('.cv-pnote')).toContainText('Built with AI assistance');
+    await expect(demos.getByRole('link', { name: 'View the repo on GitHub' })).toHaveAttribute('href', 'https://github.com/mghazalde/maestro-android-demo');
     await langBtn(page).click();
-    await expect(box.locator('.cv-gcap')).toContainText('KI-Unterstützung');
-    await expect(box.getByRole('link', { name: 'Repo auf GitHub ansehen' })).toBeVisible();
+    await expect(demos.locator('.cv-gcap')).toContainText('KI-Unterstützung');
+    await expect(demos.getByRole('link', { name: 'Repo auf GitHub ansehen' })).toBeVisible();
+    await expect(mobile).not.toContainText(/KI-Unterstützung|Demo-Projekte/);
   });
 
   test('SKL-05 Group filter chips narrow the list; clicking a skill shows CV evidence', async ({ page }) => {
