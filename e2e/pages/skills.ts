@@ -1,0 +1,54 @@
+import { Locator } from '@playwright/test';
+import { BasePage } from './base';
+
+/** Toolbox section: group chips, search, skill tags and the evidence panel. */
+export class SkillsPage extends BasePage {
+  readonly heading = this.locate('#skills h2');
+  readonly section = this.locate('#skills');
+  /** Every skill tag on the page, whatever the filter (same as tags). */
+  readonly allTags = this.locate('.cv-tag');
+  readonly tags = this.locate('#skills .cv-tag');
+  readonly groups = this.locate('#skills .cv-skillbox');
+  readonly searchInput = this.locate('#skills input');
+  readonly search = this.page.getByLabel('Search skills');
+
+  tag(name: string): Locator {
+    return this.tags.filter({ hasText: name });
+  }
+  groupChip(name: RegExp): Locator {
+    return this.page.locator('#skills .cv-chip', { hasText: name });
+  }
+  /** A group box found by its title, e.g. "Mobile". */
+  group(title: RegExp): GroupBox {
+    return new GroupBox(this.page.locator('#skills .cv-skillbox', { has: this.page.locator('b', { hasText: title }) }));
+  }
+  async text(): Promise<string> {
+    return this.section.innerText();
+  }
+}
+
+export class GroupBox {
+  readonly tags: Locator;
+  readonly caption: Locator;
+  readonly roleBlocks: Locator;
+  readonly note: Locator;
+  readonly proof: Locator;
+  readonly timelineButton: Locator;
+  constructor(readonly box: Locator) {
+    this.tags = box.locator('.cv-tag');
+    this.caption = box.locator('.cv-gcap');
+    this.roleBlocks = box.locator('.cv-pr');
+    this.note = box.locator('.cv-pnote');
+    this.proof = box.locator('.cv-proof');
+    this.timelineButton = box.getByRole('button', { name: 'See it on the timeline' });
+  }
+  tag(name: string): Locator {
+    return this.tags.filter({ hasText: name });
+  }
+  link(name: string): Locator {
+    return this.box.getByRole('link', { name });
+  }
+  async open(name: string) {
+    await this.tag(name).click();
+  }
+}

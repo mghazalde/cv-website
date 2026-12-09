@@ -1,74 +1,73 @@
-import { test, expect } from '@playwright/test';
-import { open, label, langBtn, themeBtn, theme } from './helpers';
-
-const bodyText = (p: any) => p.evaluate(() => ['nav.cv-nav', '.cv-cta', '#impact h2', '#career', '#skills', '#tests', '#domain', '#projects', '#more'].map((s) => document.querySelector(s)!.textContent!.replace(/\s+/g, ' ')).join('|').replace(/T \+ \d+ min/, ''));
+import { test, expect, CvSite } from './fixtures';
+import { label } from './helpers';
 
 test.describe('Language toggle (EN/DE)', () => {
-  test.beforeEach(async ({ page }) => { await label('Language toggle (EN/DE)'); await open(page); });
+  test.beforeEach(async ({ site }) => { await label('Language toggle (EN/DE)'); await site.open(); });
 
-  test('LANG-01 Default is English @smoke', async ({ page }) => {
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(langBtn(page)).toHaveText('EN');
-    await expect(page.locator('.cv-btn').first()).toHaveText('See the impact');
+  test('LANG-01 Default is English @smoke', async ({ site }) => {
+    await expect(site.home.html).toHaveAttribute('lang', 'en');
+    await expect(site.controls.langBtn).toHaveText('EN');
+    await expect(site.home.firstButton).toHaveText('See the impact');
   });
 
-  test('LANG-02 Switch to German', async ({ page }) => {
-    await langBtn(page).click();
-    await expect(langBtn(page)).toHaveText('DE');
-    await expect(page.locator('.cv-btn').first()).toHaveText('Ergebnisse ansehen');
-    await expect(page.locator('#skills h2')).toHaveText('Skills, gruppiert nach der Art der Arbeit');
-    await expect(page.locator('nav.cv-nav a[href="#projects"]').first()).not.toHaveText('Projects');
-    await expect(page.locator('#skills input')).not.toHaveAttribute('placeholder', /Search/);
-    await expect(page.locator('#skills input')).toHaveAttribute('aria-label', /.+/);
-    await expect(page.locator('#skills input')).not.toHaveAttribute('aria-label', 'Search skills');
+  test('LANG-02 Switch to German', async ({ site }) => {
+    await site.controls.toggleLanguage();
+    await expect(site.controls.langBtn).toHaveText('DE');
+    await expect(site.home.firstButton).toHaveText('Ergebnisse ansehen');
+    await expect(site.skills.heading).toHaveText('Skills, gruppiert nach der Art der Arbeit');
+    await expect(site.nav.link('projects')).not.toHaveText('Projects');
+    await expect(site.skills.searchInput).not.toHaveAttribute('placeholder', /Search/);
+    await expect(site.skills.searchInput).toHaveAttribute('aria-label', /.+/);
+    await expect(site.skills.searchInput).not.toHaveAttribute('aria-label', 'Search skills');
   });
 
-  test('LANG-03 Document language updates', async ({ page }) => {
-    await langBtn(page).click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await expect(page).toHaveTitle(/Mohamed Ghazal/);
+  test('LANG-03 Document language updates', async ({ site }) => {
+    await site.controls.toggleLanguage();
+    await expect(site.home.html).toHaveAttribute('lang', 'de');
+    await expect(site.page).toHaveTitle(/Mohamed Ghazal/);
   });
 
-  test('LANG-04 CV download switches to the German PDF and back', async ({ page }) => {
-    const btns = page.locator('a[download]');
+  test('LANG-04 CV download switches to the German PDF and back', async ({ site }) => {
+    const btns = site.home.downloadLinks;
     expect(await btns.count()).toBeGreaterThanOrEqual(2);
-    await langBtn(page).click();
+    await site.controls.toggleLanguage();
     for (const a of await btns.all()) await expect(a).toHaveAttribute('href', '/Mohamed_Ghazal_CV_DE.pdf');
-    await langBtn(page).click();
+    await site.controls.toggleLanguage();
     for (const a of await btns.all()) await expect(a).toHaveAttribute('href', '/Mohamed_Ghazal_CV.pdf');
   });
 
-  test('LANG-05 Language choice persists', async ({ page }) => {
-    await langBtn(page).click();
-    expect(await page.evaluate(() => localStorage.getItem('cvlang'))).toBe('de');
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await expect(langBtn(page)).toHaveText('DE');
+  test('LANG-05 Language choice persists', async ({ site }) => {
+    await site.controls.toggleLanguage();
+    expect(await site.home.stored('cvlang')).toBe('de');
+    await site.home.reload();
+    await expect(site.home.html).toHaveAttribute('lang', 'de');
+    await expect(site.controls.langBtn).toHaveText('DE');
   });
 
-  test('LANG-06 Switch back restores English exactly', async ({ page }) => {
-    await expect(page.locator('nav.cv-nav2')).toBeAttached(); // nav script finished building
-    await expect(page.locator('#tests .cv-specnote')).toBeVisible(); // specs.json loaded, so the text is stable
-    await expect(langBtn(page)).toHaveText('EN');
-    const before = await bodyText(page);
-    await langBtn(page).click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await langBtn(page).click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    expect(await bodyText(page)).toBe(before);
+  test('LANG-06 Switch back restores English exactly', async ({ site }) => {
+    await site.home.waitForNavScript(); // nav script finished building
+    await expect(site.liveTest.specNote).toBeVisible(); // specs.json loaded, so the text is stable
+    await expect(site.controls.langBtn).toHaveText('EN');
+    const before = await site.home.bodyText();
+    await site.controls.toggleLanguage();
+    await expect(site.home.html).toHaveAttribute('lang', 'de');
+    await site.controls.toggleLanguage();
+    await expect(site.home.html).toHaveAttribute('lang', 'en');
+    expect(await site.home.bodyText()).toBe(before);
   });
 
-  test('LANG-08 Language hint is written in the language you would switch to', async ({ page }) => {
-    await expect(langBtn(page)).toHaveAttribute('data-tip', 'Sprache: Englisch (zu Deutsch wechseln)');
-    await langBtn(page).click();
-    await expect(langBtn(page)).toHaveAttribute('data-tip', 'Language: German (switch to English)');
-    await langBtn(page).click();
-    await expect(langBtn(page)).toHaveAttribute('data-tip', 'Sprache: Englisch (zu Deutsch wechseln)');
+  test('LANG-08 Language hint is written in the language you would switch to', async ({ site }) => {
+    const lang = site.controls.langBtn;
+    await expect(lang).toHaveAttribute('data-tip', 'Sprache: Englisch (zu Deutsch wechseln)');
+    await site.controls.toggleLanguage();
+    await expect(lang).toHaveAttribute('data-tip', 'Language: German (switch to English)');
+    await site.controls.toggleLanguage();
+    await expect(lang).toHaveAttribute('data-tip', 'Sprache: Englisch (zu Deutsch wechseln)');
   });
 
-  test('LANG-07 Performance section is localized', async ({ page }) => {
-    await langBtn(page).click();
-    const perf = page.locator('#perf');
+  test('LANG-07 Performance section is localized', async ({ site }) => {
+    await site.controls.toggleLanguage();
+    const perf = site.performance.panel;
     await expect(perf).toContainText('Lasttest-Ergebnisse');
     await expect(perf).toContainText('Durchschnitt');
     await expect(perf).toContainText('Antwortzeit pro Lauf');
@@ -77,87 +76,81 @@ test.describe('Language toggle (EN/DE)', () => {
 });
 
 test.describe('Theme toggle (light/dark)', () => {
-  test.beforeEach(async ({ page }) => { await label('Theme toggle (light/dark)'); await open(page); });
+  test.beforeEach(async ({ site }) => { await label('Theme toggle (light/dark)'); await site.open(); });
 
   test('THEME-01 Dark system setting gives the dark theme', async ({ browser }) => {
     const ctx = await browser.newContext({ colorScheme: 'dark' });
-    const p = await ctx.newPage();
-    await open(p);
-    expect(await theme(p)).toBe('dark');
-    await expect(themeBtn(p)).toHaveText('Dark');
+    const site = new CvSite(await ctx.newPage());
+    await site.open();
+    expect(await site.controls.currentTheme()).toBe('dark');
+    await expect(site.controls.themeBtn).toHaveText('Dark');
     await ctx.close();
   });
 
   test('THEME-05 Light system setting gives the light theme with no wrong-theme first paint', async ({ browser }) => {
     const ctx = await browser.newContext({ colorScheme: 'light' });
-    const p = await ctx.newPage();
-    await p.addInitScript(() => {
-      (window as any).__seen = [];
-      new MutationObserver(() => (window as any).__seen.push(document.documentElement.dataset.theme))
-        .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    });
-    await open(p);
-    expect(await theme(p)).toBe('light');
-    await expect(themeBtn(p)).toHaveText('Light');
-    expect(await p.evaluate(() => (window as any).__seen)).not.toContain('dark');
+    const site = new CvSite(await ctx.newPage());
+    await site.controls.recordThemeChanges();
+    await site.open();
+    expect(await site.controls.currentTheme()).toBe('light');
+    await expect(site.controls.themeBtn).toHaveText('Light');
+    expect(await site.controls.themesSeen()).not.toContain('dark');
     await ctx.close();
   });
 
   test('THEME-06 Follows live system changes until the user toggles, then keeps the choice', async ({ browser }) => {
     const ctx = await browser.newContext({ colorScheme: 'dark' });
-    const p = await ctx.newPage();
-    await open(p);
-    expect(await theme(p)).toBe('dark');
-    await p.emulateMedia({ colorScheme: 'light' });
-    await expect.poll(() => theme(p)).toBe('light');
-    await p.emulateMedia({ colorScheme: 'dark' });
-    await expect.poll(() => theme(p)).toBe('dark');
-    await themeBtn(p).click();
-    expect(await theme(p)).toBe('light');
-    await p.emulateMedia({ colorScheme: 'dark' });
-    await p.emulateMedia({ colorScheme: 'light' });
-    await p.emulateMedia({ colorScheme: 'dark' });
-    await p.waitForTimeout(300);
-    expect(await theme(p)).toBe('light');
-    await p.reload();
-    await expect.poll(() => theme(p)).toBe('light');
+    const site = new CvSite(await ctx.newPage());
+    const { controls } = site;
+    await site.open();
+    expect(await controls.currentTheme()).toBe('dark');
+    await controls.emulateColorScheme('light');
+    await expect.poll(() => controls.currentTheme()).toBe('light');
+    await controls.emulateColorScheme('dark');
+    await expect.poll(() => controls.currentTheme()).toBe('dark');
+    await controls.toggleTheme();
+    expect(await controls.currentTheme()).toBe('light');
+    await controls.emulateColorScheme('dark');
+    await controls.emulateColorScheme('light');
+    await controls.emulateColorScheme('dark');
+    await site.page.waitForTimeout(300);
+    expect(await controls.currentTheme()).toBe('light');
+    await site.home.reload();
+    await expect.poll(() => controls.currentTheme()).toBe('light');
     await ctx.close();
   });
 
-  test('THEME-02 Switch to light and back @smoke', async ({ page }) => {
-    await themeBtn(page).click();
-    expect(await theme(page)).toBe('light');
-    await expect(themeBtn(page)).toHaveText('Light');
-    await themeBtn(page).click();
-    expect(await theme(page)).toBe('dark');
-    await expect(themeBtn(page)).toHaveText('Dark');
+  test('THEME-02 Switch to light and back @smoke', async ({ site }) => {
+    const { controls } = site;
+    await controls.toggleTheme();
+    expect(await controls.currentTheme()).toBe('light');
+    await expect(controls.themeBtn).toHaveText('Light');
+    await controls.toggleTheme();
+    expect(await controls.currentTheme()).toBe('dark');
+    await expect(controls.themeBtn).toHaveText('Dark');
   });
 
-  test('THEME-03 Theme choice persists', async ({ page }) => {
-    await themeBtn(page).click();
-    expect(await page.evaluate(() => localStorage.getItem('cvtheme'))).toBe('light');
-    await page.reload();
-    await expect.poll(() => theme(page)).toBe('light');
+  test('THEME-03 Theme choice persists', async ({ site }) => {
+    await site.controls.toggleTheme();
+    expect(await site.home.stored('cvtheme')).toBe('light');
+    await site.home.reload();
+    await expect.poll(() => site.controls.currentTheme()).toBe('light');
   });
 
-  test('THEME-04 Button label follows the language', async ({ page }) => {
-    await langBtn(page).click();
-    await expect(themeBtn(page)).toHaveText('Dunkel');
-    await themeBtn(page).click();
-    await expect(themeBtn(page)).toHaveText('Hell');
+  test('THEME-04 Button label follows the language', async ({ site }) => {
+    await site.controls.toggleLanguage();
+    await expect(site.controls.themeBtn).toHaveText('Dunkel');
+    await site.controls.toggleTheme();
+    await expect(site.controls.themeBtn).toHaveText('Hell');
   });
 
-  test('THEME-05 Charts and cards readable in both themes', async ({ page }) => {
-    const AxeBuilder = (await import('@axe-core/playwright')).default;
+  test('THEME-05 Charts and cards readable in both themes', async ({ site }) => {
     for (const t of ['dark', 'light']) {
-      if ((await theme(page)) !== t) await themeBtn(page).click();
-      await page.locator('#perf').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(1200); // let reveal fades finish before measuring contrast
+      if ((await site.controls.currentTheme()) !== t) await site.controls.toggleTheme();
+      await site.performance.scrollIntoView();
+      await site.page.waitForTimeout(1200); // let reveal fades finish before measuring contrast
       // Reveal fades can still be running right after a scroll, so poll until the page settles.
-      await expect.poll(async () => {
-        const r = await new AxeBuilder({ page }).include('#perf').include('#career').withRules(['color-contrast']).analyze();
-        return r.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' '))).slice(0, 5);
-      }, { message: `contrast in ${t}`, timeout: 15_000 }).toEqual([]);
+      await expect.poll(() => site.a11y.contrastViolations(['#perf', '#career']), { message: `contrast in ${t}`, timeout: 15_000 }).toEqual([]);
     }
   });
 });
