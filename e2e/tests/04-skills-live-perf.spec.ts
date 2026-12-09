@@ -48,8 +48,12 @@ test.describe('Skills', () => {
     await expect(page.locator('#skills')).not.toContainText(/demo/i);
     await expect(mobile.locator('.cv-gcap')).toHaveText('Maestro to Detox: hands-on projects, built with AI assistance.');
     await mobile.locator('.cv-tag', { hasText: 'Appium' }).click();
-    await expect(mobile.locator('.cv-pnote')).toHaveCount(0);
+    await expect(mobile.locator('.cv-pr')).toContainText('Manually tested');
+    await expect(mobile.locator('.cv-pnote')).toContainText('personal project');
     await expect(mobile.locator('.cv-proof')).not.toContainText(/AI assistance|hands-on/i);
+    await expect(mobile.getByRole('link', { name: 'View the repo on GitHub' })).toHaveAttribute('href', 'https://github.com/mghazalde/appium-webdriverio-android-demo');
+    await expect(mobile.getByRole('link', { name: 'View the Allure report' })).toHaveAttribute('href', 'https://mghazalde.github.io/appium-webdriverio-android-demo/');
+    await expect(mobile.getByRole('button', { name: 'See it on the timeline' })).toBeVisible();
     await mobile.locator('.cv-tag', { hasText: 'Maestro' }).click();
     await expect(mobile.locator('.cv-pnote')).toContainText('Built with AI assistance');
     await expect(mobile.getByRole('link', { name: 'View the repo on GitHub' })).toHaveAttribute('href', 'https://github.com/mghazalde/maestro-android-demo');
