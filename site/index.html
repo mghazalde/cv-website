@@ -415,10 +415,10 @@ html[data-theme=light] .cv-fab-dl{color:#fff;background:linear-gradient(135deg,#
 .cv-spech em{font-style:normal;opacity:.75}
 .cv-spec pre{margin:0;padding:8px 10px;max-height:11.5em;overflow:auto;font:inherit;font-size:12px;line-height:1.5;white-space:pre;color:inherit}
 html[data-theme=light] .cv-spech{background:rgba(29,78,216,.08)}
-.cv-tests{padding:0;border:0;border-radius:0;background:none;backdrop-filter:none}
+.cv-tests{padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;scroll-margin-top:70px}
 .cv-tests .cv-pipehead{padding-bottom:10px}
 .cv-tests .cv-pipefoot{border-top:0;padding-top:8px}
-.cv-tests .cv-term{padding:0;border:0;border-radius:0;background:none;max-height:none;overflow:visible}
+.cv-tests .cv-term{padding:0;border:0;border-radius:0;background:none;max-height:min(420px,55vh);overflow:auto}
 .cv-tests .cv-tb{padding:10px 0;border-top:1px solid var(--line)}.cv-tests .cv-tb:first-of-type{border-top:0}
 .cv-tests .cv-spec{margin:6px 0 8px;border:0;border-radius:0;background:none;overflow:visible}
 .cv-tests .cv-spech{padding:0 0 4px 10px;background:none;font-size:11.5px}
@@ -462,8 +462,8 @@ function CVHi(c){var re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:
 function CVSpec(x){return(0,f.jsxs)("div",{className:"cv-spec",children:[(0,f.jsxs)("div",{className:"cv-spech",children:[(0,f.jsx)("b",{children:"Playwright spec"}),(0,f.jsx)("a",{href:x.url,target:"_blank",rel:"noopener noreferrer",children:x.id+" \u00b7 e2e/tests/"+x.file}),(0,f.jsx)("em",{children:"runs in CI"})]}),(0,f.jsx)("pre",{tabIndex:0,"aria-label":"Playwright spec "+x.id,children:(0,f.jsx)("code",{children:CVHi(x.code)})})]})}
 function CVTests(){const T=CVCHECKS,[sp,setSp]=(0,H.useState)(null),[st,setSt]=(0,H.useState)(T.map(()=>({s:"wait",d:""}))),[ph,setPh]=(0,H.useState)("idle"),busy=(0,H.useRef)(false);(0,H.useEffect)(()=>{fetch("/specs.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{d&&d.items&&setSp(d)}).catch(()=>{})},[]);
 const SL=["download-pdf","linkedin-link","github-link","contact-anchor","career-timeline","skills-render","no-overflow","console-errors","load-time","no-phone"],RM=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches,term=(0,H.useRef)(null),[tot,setTot]=(0,H.useState)(0);
-const usr=(0,H.useRef)(false),fol=()=>{if(usr.current)return;requestAnimationFrame(()=>{const e=term.current&&term.current.lastElementChild;if(e&&e.scrollIntoView)e.scrollIntoView({block:"end",behavior:"auto"})})};
-const run=async()=>{if(busy.current)return;busy.current=true;usr.current=false;const ou=()=>{usr.current=true};window.addEventListener("wheel",ou,{passive:true,once:true});window.addEventListener("touchmove",ou,{passive:true,once:true});setPh("run");setTot(0);const rm=RM(),t0=performance.now(),out=T.map(()=>({s:"wait",d:"",c:"",ms:0}));setSt(out.slice());
+const usr=(0,H.useRef)(false),fol=()=>{if(usr.current)return;requestAnimationFrame(()=>{const e=term.current;if(e)e.scrollTop=e.scrollHeight})};
+const run=async()=>{if(busy.current)return;busy.current=true;usr.current=false;const rp=term.current&&term.current.parentElement;if(rp){const rr=rp.getBoundingClientRect();if(rr.top<0||rr.bottom>window.innerHeight)rp.scrollIntoView({block:"start",behavior:RM()?"auto":"smooth"})}const ou=()=>{usr.current=true};window.addEventListener("wheel",ou,{passive:true,once:true});window.addEventListener("touchmove",ou,{passive:true,once:true});setPh("run");setTot(0);const rm=RM(),t0=performance.now(),out=T.map(()=>({s:"wait",d:"",c:"",ms:0}));setSt(out.slice());
 for(let i=0;i<T.length;i++){out[i]={s:"run",d:"",c:"",ms:0};fol();const sl="cvtest check "+SL[i];if(rm){out[i].c=sl;setSt(out.slice());await new Promise(r=>setTimeout(r,350))}else{for(let k=1;k<=sl.length;k++){out[i].c=sl.slice(0,k);setSt(out.slice());await new Promise(r=>setTimeout(r,14))}await new Promise(r=>setTimeout(r,420))}
 const t1=performance.now();let ok=false,d="";try{[ok,d]=await T[i][1]()}catch(e){ok=false;d="threw: "+(e&&e.message||e)}const ms=Math.max(1,Math.round(performance.now()-t1));await new Promise(r=>setTimeout(r,rm?350:480));out[i]={s:ok?"pass":"fail",d,c:sl,ms};setSt(out.slice());fol();if(term.current)term.current.scrollTop=term.current.scrollHeight}
 setTot(Math.round((performance.now()-t0)/100)/10);setPh("done");fol();window.removeEventListener("wheel",ou);window.removeEventListener("touchmove",ou);busy.current=false};
