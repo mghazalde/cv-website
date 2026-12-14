@@ -18,7 +18,7 @@ test('SKL-07 API projects are distinct from job evidence in English and German @
     await expect(api.note).toContainText('Personal project:');
     const repo = `https://github.com/mghazalde/${projects[tool]}`;
     await expect(api.link('View the repo on GitHub')).toHaveAttribute('href', repo);
-    await expect(api.link('GitHub Actions & Allure artifacts')).toHaveAttribute('href', `${repo}/actions/workflows/api-tests.yml`);
+    await expect(api.link('View the Allure report')).toHaveAttribute('href', `https://mghazalde.github.io/${projects[tool]}/`);
     if (tool === 'Playwright API') {
       await expect(api.roleBlocks).toHaveCount(0);
     } else {
@@ -31,6 +31,6 @@ test('SKL-07 API projects are distinct from job evidence in English and German @
   await expect(api.caption).toContainText('mit KI-Unterstützung');
   await expect(api.note).toContainText('Persönliches Projekt:');
   await expect(api.link('Repo auf GitHub ansehen')).toBeVisible();
-  await expect(api.link('GitHub Actions & Allure-Artefakte')).toBeVisible();
+  await expect(api.link('Allure-Report ansehen')).toBeVisible();
   expect(await site.skills.overflow()).toBeLessThanOrEqual(1);
 });
