@@ -184,7 +184,7 @@ test.describe('Performance panel', () => {
     await site.open();
     await expect(site.performance.responseChart).toBeVisible();
     await expect(site.performance.requestBars).toHaveCount(5);
-    await expect(site.performance.meta).toContainText(`${h.length} runs`);
+    await expect(site.performance.meta).toContainText(`${Math.min(h.length, 30)} runs`);
   });
 
   test('PRF-06 Time axis shows run times, not the same date twice', async ({ site }) => {
