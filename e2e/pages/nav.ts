@@ -46,16 +46,18 @@ export class NavBar extends BasePage {
   async progressScale(): Promise<number> {
     return this.progress.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
   }
-  /** Left edge of the first icon, right edge of the Apple Style icon, and the hero grid edges they should line up with. */
+  /** Left edge of the first icon, right edge of the Interactive Portfolio label, and the hero grid edges they should line up with. */
   async alignmentEdges() {
     return this.page.evaluate(() => {
       const left = document.querySelector('.cv-navic[data-id=impact] svg')!.getBoundingClientRect().left;
-      const right = document.querySelector('.cv-style-link svg')!.getBoundingClientRect().right;
+      const switchLabel=document.createRange();
+      switchLabel.selectNodeContents(document.querySelector('.cv-style-link')!);
+      const right=switchLabel.getBoundingClientRect().right;
       const h = document.querySelector('.cv-herogrid')!.getBoundingClientRect();
       return { left, right, hl: h.left, hr: h.right };
     });
   }
-  /** Bounding boxes of the burger, language, theme and Apple Style controls. */
+  /** Bounding boxes of the burger, language, theme and style-switch controls. */
   async phoneRects() {
     return this.page.evaluate(() => {
       const b = (s: string) => document.querySelector(s)!.getBoundingClientRect();

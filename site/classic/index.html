@@ -343,8 +343,8 @@ html[data-theme=light] .cv-panel .cv-panel-contact{background:#1d4ed8;color:#fff
 html[data-theme=light] .cv-fill-old{background:linear-gradient(90deg,#2e8a79,#6cc0ac)}
 /* nav pinned with position:fixed: sticky breaks in some mobile browsers (desktop-site mode) when an ancestor clips overflow */
 .cv-nav{position:fixed!important;top:0;left:0;right:0;width:100%;box-sizing:border-box;z-index:50}
-.cv-root{padding-top:59px}
-@media (max-width:760px){.cv-root{padding-top:57px}}
+.cv-root{padding-top:63px}
+@media (max-width:760px){.cv-root{padding-top:61px}}
 /* header redesign: icon nav aligned to the content width, language and theme at the far right, floating download button */
 .cv-nav{padding-top:9px!important;padding-bottom:9px!important;padding-left:max(20px,calc((100% - 1080px)/2))!important;padding-right:max(20px,calc((100% - 1080px)/2))!important;gap:4px}
 .cv-nav .cv-orig,.cv-sep,.cv-more{display:none!important}
@@ -402,8 +402,8 @@ html[data-theme=light] .cv-fab-dl{color:#fff;background:linear-gradient(135deg,#
 .cv-confirm{justify-self:start;align-self:start;margin-top:2px;padding:2px 8px;border-radius:999px;border:1px dashed #f59e0b;color:#f59e0b;font-size:11px}
 @media (min-width:760px){.cv-has-case.is-open .cv-case{grid-template-columns:1fr 1fr;column-gap:24px}}
 /* motion polish: scroll progress, hero entrance, staggered grids (all off under reduced motion) */
-#cv-progress{position:fixed;left:0;top:58px;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#60a5fa,#818cf8,#a78bfa);z-index:51;pointer-events:none;transition:transform .12s linear}
-@media (max-width:760px){#cv-progress{top:56px}}
+#cv-progress{position:fixed;left:0;top:62px;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#60a5fa,#818cf8,#a78bfa);z-index:51;pointer-events:none;transition:transform .12s linear}
+@media (max-width:760px){#cv-progress{top:60px}}
 @keyframes cv-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .cv-herogrid>*:first-child>*{animation:cv-rise .8s cubic-bezier(.2,.7,.2,1) both}
 .cv-herogrid>*:first-child>*:nth-child(2){animation-delay:.08s}.cv-herogrid>*:first-child>*:nth-child(3){animation-delay:.16s}.cv-herogrid>*:first-child>*:nth-child(4){animation-delay:.24s}.cv-herogrid>*:first-child>*:nth-child(5){animation-delay:.32s}.cv-herogrid>*:first-child>*:nth-child(6){animation-delay:.4s}
