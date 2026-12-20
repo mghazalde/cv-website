@@ -167,7 +167,10 @@ test('STYLE-05 Career shows six working role cards and links skill evidence @mob
   await expect(career.getByRole('heading',{name:'Years by country'})).toBeVisible();
   await page.getByRole('searchbox',{name:'Search skills'}).or(page.getByRole('textbox',{name:'Search skills'})).fill('Oracle DB');
   await page.getByRole('button',{name:'Oracle DB',exact:true}).click();
-  await page.getByRole('button',{name:'See matching career cards'}).click();
+  const oracleEvidence = page.getByRole('region',{name:'Oracle DB',exact:true});
+  await expect(oracleEvidence.getByRole('button',{name:/^Open Career card:/})).toHaveCount(1);
+  await expect(reveals).toHaveCount(0);
+  await oracleEvidence.getByRole('button',{name:'Open Career card: Senior Software Test Engineer',exact:true}).click();
   await expect(career.locator('#mg-career-role-r3')).toHaveAttribute('aria-expanded','true');
   await expect(reveals.getByText('Matching experience',{exact:true})).toBeInViewport();
   await expect(reveals).toContainText('International Turnkey Systems');
