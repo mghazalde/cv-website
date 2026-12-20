@@ -267,7 +267,7 @@ function ProjectShelf({tiles,cases,de}:{tiles:Tile[];cases:Project[];de:boolean}
   if(focusNext.current){document.getElementById(focusNext.current)?.focus({preventScroll:true});focusNext.current=null;}
  },[active]);
  const close=(id:string)=>{focusNext.current=triggerId(id);setActive(null);};
- return <section className="mg-shelf mg-project-shelf" id="mg-project-shelf" aria-labelledby={title}>
+ return <section className="mg-shelf mg-project-shelf" id="projects" aria-labelledby={title}>
   <h2 className="mg-shelf-heading" id={title}>{lead} <span>{de?'Acht Fallstudien aus Banking und Zahlungsverkehr.':'Eight case studies across banking and payments.'}</span></h2>
   <CarouselRail id="mg-project-shelf" caption={lead} de={de}>
    {tiles.map(tile=>{

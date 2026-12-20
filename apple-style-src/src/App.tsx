@@ -46,7 +46,7 @@ export function App(){
   const sync=()=>{
    const top=(nav.current?.offsetHeight||0)+32;
    const y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;
-   let id='';for(const [key] of sections){const e=document.getElementById(key);if(e&&e.getBoundingClientRect().top<=top)id=key}
+   let id='',nearest=-Infinity;for(const [key] of sections){const y=document.getElementById(key)?.getBoundingClientRect().top;if(y!==undefined&&y<=top&&y>nearest){nearest=y;id=key}}
    if(max>0&&y>=max-5)id='contact';setActive(id);if(progress.current)progress.current.style.transform=`scaleX(${max>0?Math.max(0,Math.min(1,y/max)):0})`;
   };
   sync();const onResize=()=>{sync();setMenu(false)};

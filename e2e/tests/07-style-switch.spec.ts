@@ -20,7 +20,7 @@ test('STYLE-01 open and return without sign-in; inherit settings @mobile', async
   await expect(page).toHaveURL(/\/apple-style\/$/);
   await expect(page.locator('main h1')).toHaveText(/Mohamed\s*Ghazal/);
   expect(page.frames()).toHaveLength(1);
-  await expect(page.locator('.cv-proj')).toHaveCount(8);
+  await expect(page.locator('#projects .mg-project-tile')).toHaveCount(8);
   await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
   await page.getByRole('button',{name:'Hellmodus einschalten'}).click();
   await expect(page.locator('html')).toHaveAttribute('lang','de');
@@ -56,8 +56,7 @@ test('STYLE-03 browse the Store shelves and open a matching case study @mobile',
   await expect.poll(() => highlights.evaluate(el => el.scrollLeft)).toBe(0);
   await page.locator('#mg-project-shelf-rail').getByRole('button',{name:/SIMO Payment Switch/}).click();
   await expect(page.locator('#mg-shelf-case-5-details').getByRole('heading')).toHaveText('SIMO Payment Switch');
-  await expect(page.locator('#case-5')).toHaveAttribute('aria-expanded','false');
-  await expect(page.locator('.cv-proj')).toHaveCount(8);
+  await expect(page.locator('#projects .mg-project-tile')).toHaveCount(8);
 });
 
 test('STYLE-04 all eight projects are in one row and open their own case study @mobile', async ({page}) => {
@@ -106,7 +105,6 @@ test('STYLE-04 all eight projects are in one row and open their own case study @
     await expect(details.locator('dt')).toHaveText(['Problem','Work','Tools','Result']);
     expect(await details.locator('dd').evaluateAll(xs=>xs.every(x=>x.textContent?.trim()))).toBe(true);
     expect(Math.abs(await page.evaluate(() => scrollY) - y)).toBeLessThan(4);
-    await expect(page.locator(`#case-${id}`)).toHaveAttribute('aria-expanded','false');
   }
   const open = cards.last();
   const close = details.getByRole('button',{name:'Close case study'});
@@ -207,34 +205,25 @@ test('STYLE-07 AI workflow preserves its five illustrated cards in both language
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
 
-test('STYLE-08 numbered projects reveal their full case in place @mobile', async ({page}) => {
+test('STYLE-08 Projects navigation targets the single illustrated shelf @mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/apple-style/#projects');
-  const projects = page.locator('#projects .mg-case-card');
-  await expect(projects).toHaveCount(8);
-  await expect(projects.locator('.mg-case-toggle[aria-expanded=true]')).toHaveCount(0);
-  for (let i = 0; i < 8; i++) {
-    const card = projects.nth(i);
-    const toggle = card.locator('.mg-case-toggle');
-    const panel = card.locator('.mg-case-panel');
-    const start = await card.evaluate(el => ({top: el.getBoundingClientRect().top + scrollY, left: el.getBoundingClientRect().left}));
-    await expect(toggle).toHaveAttribute('id',`case-${i+1}`);
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded','true');
-    await expect(panel).toBeVisible();
-    await expect(panel.locator('dt')).toHaveText(['Problem','Work','Tools','Result']);
-    expect(await panel.locator('dd').evaluateAll(xs => xs.every(x => x.textContent?.trim()))).toBe(true);
-    expect(await card.evaluate(el => ({top: el.getBoundingClientRect().top + scrollY, left: el.getBoundingClientRect().left}))).toEqual(start);
-    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
-    await toggle.press('Escape');
-    await expect(panel).toBeHidden();
-    await expect(toggle).toBeFocused();
-  }
-  await projects.first().locator('.mg-case-toggle').press('Space');
-  await expect(projects.first().locator('.mg-case-panel')).toBeVisible();
+  const shelf = page.getByRole('region', {name:/^Projects\. Eight case studies/});
+  await expect(shelf).toHaveAttribute('id','projects');
+  await expect(shelf.getByRole('heading')).toBeInViewport();
+  await expect(page.locator('[id="projects"]')).toHaveCount(1);
+  await expect(page.locator('.mg-case-grid, .mg-case-card')).toHaveCount(0);
+  await page.getByRole('button',{name:'Sections'}).click();
+  const menu = page.locator('#mg-section-list');
+  await menu.getByRole('link',{name:'Projects'}).click();
+  await expect(menu).toBeHidden();
+  await expect(shelf.getByRole('heading')).toBeFocused();
   await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
-  await expect(projects.first().locator('.mg-case-panel')).toBeVisible();
-  await expect(projects.first().locator('dt').last()).toHaveText('Ergebnis');
+  const germanShelf = page.getByRole('region', {name:/^Projekte\. Acht Fallstudien/});
+  const topics = page.getByRole('navigation',{name:'Nach Thema stöbern'});
+  await topics.getByRole('link',{name:'Projekte',exact:true}).click();
+  await expect(germanShelf.getByRole('heading')).toBeFocused();
+  await expect(germanShelf.locator('.mg-project-tile')).toHaveCount(8);
 });
 
 test('Toolbox and Payments covers give way to details in the same slot @mobile', async ({page}) => {
