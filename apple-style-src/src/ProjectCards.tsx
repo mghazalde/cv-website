@@ -1,6 +1,21 @@
 import { useState } from 'react';
+import { translateProjectText } from './language';
 
-type Project = { name: string; what: string; case?: [string, string | null, boolean?][] };
+export type Project = { name: string; what: string; case?: [string, string | null, boolean?][] };
+
+export function CaseBody({ project, german = false }: { project: Project; german?: boolean }) {
+  const show = (text: string) => translateProjectText(text, german);
+  return <>
+    <p className="mg-case-summary">{show(project.what)}</p>
+    {project.case && <dl className="mg-case-facts">
+      {project.case.map(([label, text, unconfirmed]) => <div key={label} className="mg-case-fact">
+        <dt className="cv-ck">{show(label)}</dt>
+        {text && <dd>{show(text)}</dd>}
+        {unconfirmed && <dd className="cv-confirm">{show('to confirm')}</dd>}
+      </div>)}
+    </dl>}
+  </>;
+}
 
 function ProjectCard({ project, number }: { project: Project; number: number }) {
   const [open, setOpen] = useState(false);
@@ -22,14 +37,7 @@ function ProjectCard({ project, number }: { project: Project; number: number }) 
     <div id={`${id}-details`} role="region" aria-labelledby={id} className="mg-case-panel" aria-hidden={!open} inert={!open}>
       <div className="mg-case-clip">
         <div className="mg-case-text">
-          <p className="mg-case-summary">{project.what}</p>
-          {project.case && <dl className="mg-case-facts">
-            {project.case.map(([label, text, unconfirmed]) => <div key={label} className="mg-case-fact">
-              <dt className="cv-ck">{label}</dt>
-              {text && <dd>{text}</dd>}
-              {unconfirmed && <dd className="cv-confirm">to confirm</dd>}
-            </div>)}
-          </dl>}
+          <CaseBody project={project} />
         </div>
       </div>
     </div>

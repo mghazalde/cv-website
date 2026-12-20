@@ -54,8 +54,9 @@ test('STYLE-03 browse the Store shelves and open a matching case study @mobile',
   await expect.poll(() => highlights.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
   await previous.click();
   await expect.poll(() => highlights.evaluate(el => el.scrollLeft)).toBe(0);
-  await page.locator('#mg-project-shelf-rail').getByRole('link',{name:/SIMO Payment Switch/}).click();
-  await expect(page.locator('#case-5')).toHaveAttribute('aria-expanded','true');
+  await page.locator('#mg-project-shelf-rail').getByRole('button',{name:/SIMO Payment Switch/}).click();
+  await expect(page.locator('#mg-project-shelf-detail').getByRole('heading')).toHaveText('SIMO Payment Switch');
+  await expect(page.locator('#case-5')).toHaveAttribute('aria-expanded','false');
   await expect(page.locator('.cv-proj')).toHaveCount(8);
 });
 
@@ -64,7 +65,7 @@ test('STYLE-04 all eight projects are in one row and open their own case study @
   await page.goto('/apple-style/');
   const shelf = page.getByRole('region', {name:/^Projects\. Eight case studies/});
   const rail = shelf.locator('#mg-project-shelf-rail');
-  const cards = rail.getByRole('link');
+  const cards = rail.getByRole('button');
   const projects = [
     [5, 'SIMO Payment Switch'], [2, 'Ria Money Transfer'], [7, 'Sybase-to-Oracle Migration'],
     [4, 'Piraeus Bank'], [1, 'Selenium-to-Playwright Migration'], [3, 'epay Green Card'],
@@ -87,17 +88,39 @@ test('STYLE-04 all eight projects are in one row and open their own case study @
     await expect.poll(() => rail.evaluate(el => el.scrollLeft)).toBeLessThan(before);
   }
   await expect(previous).toBeDisabled();
+  const details = shelf.locator('#mg-project-shelf-detail');
+  const numbered = ['Selenium-to-Playwright Migration','Ria Money Transfer','epay Green Card','Piraeus Bank Card Management System','SIMO Payment Switch','OMV Payment System','Sybase-to-Oracle Migration','RBL Bank UAT'];
   for (const [index, [id, title]] of projects.entries()) {
     const card = cards.nth(index);
-    await expect(card.locator('h3')).toHaveText(title);
-    await expect(card).toHaveAttribute('href', `#case-${id}`);
+    await expect(card.locator('.mg-project-tile-title')).toHaveText(title);
+    await expect(card).toHaveAttribute('id',`mg-shelf-case-${id}`);
+    await card.scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => scrollY);
     await card.click();
-    await expect(page.locator(`#case-${id}`)).toHaveAttribute('aria-expanded','true');
-    await expect(page.locator(`#case-${id}`)).toContainText(title);
+    await expect(card).toHaveAttribute('aria-expanded','true');
+    await expect(cards.and(rail.locator('[aria-expanded=true]'))).toHaveCount(1);
+    await expect(details.getByRole('heading')).toHaveText(numbered[id-1]);
+    await expect(details.locator('dt')).toHaveText(['Problem','Work','Tools','Result']);
+    expect(await details.locator('dd').evaluateAll(xs=>xs.every(x=>x.textContent?.trim()))).toBe(true);
+    expect(Math.abs(await page.evaluate(() => scrollY) - y)).toBeLessThan(4);
+    await expect(page.locator(`#case-${id}`)).toHaveAttribute('aria-expanded','false');
   }
+  const open = cards.last();
+  const close = details.getByRole('button',{name:'Close case study'});
+  await close.click();
+  await expect(details).toBeHidden();
+  await expect(open).toBeFocused();
+  await open.press('Space');
+  await expect(details).toBeVisible();
+  await open.press('Escape');
+  await expect(details).toBeHidden();
   await page.getByRole('button', {name:'Auf Deutsch wechseln'}).click();
   await expect(shelf).toHaveCount(0);
-  await expect(page.getByRole('region', {name:/^Projekte\. Acht Fallstudien/}).getByRole('link')).toHaveCount(8);
+  const germanShelf=page.getByRole('region', {name:/^Projekte\. Acht Fallstudien/});
+  await expect(germanShelf.locator('.mg-project-tile')).toHaveCount(8);
+  await germanShelf.locator('#mg-shelf-case-1').click();
+  await expect(germanShelf.locator('#mg-project-shelf-detail h3')).toHaveText('Selenium-zu-Playwright-Migration');
+  await expect(germanShelf.locator('#mg-project-shelf-detail dt')).toHaveText(['Ausgangslage','Arbeit','Werkzeuge','Ergebnis']);
 });
 
 test('STYLE-05 Career shows six working role cards and links skill evidence @mobile', async ({page}) => {

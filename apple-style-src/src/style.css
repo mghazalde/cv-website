@@ -284,3 +284,31 @@ html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark]
 .mg-host .mg-case-fact dd{margin:3px 0 0;color:var(--ink);font-size:14px;line-height:1.43}
 @media(max-width:720px){.mg-host .mg-case-grid{grid-template-columns:minmax(0,1fr);gap:11px}.mg-host .cv-section .mg-case-card>.mg-case-toggle{min-height:71px}}
 @media(prefers-reduced-motion:reduce){.mg-host .mg-case-grid>.mg-case-card,.mg-host .mg-case-panel,.mg-host .mg-case-card[data-open=true] .mg-case-panel,.mg-host .mg-case-text,.mg-host .mg-case-icon svg{transition:none}}
+/* The illustrated shelf stays put. Its own case study opens immediately below the rail. */
+.mg-host .mg-project-tile{border:0;padding:0;text-align:start;font:inherit;cursor:pointer;background:none;box-shadow:none;overflow:visible;transform:none;-webkit-tap-highlight-color:transparent}
+.mg-host .mg-project-tile:hover{box-shadow:none}
+.mg-host .mg-project-tile-surface{position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:inherit;color:inherit;background:linear-gradient(180deg,var(--mg-tile-upper) 0%,var(--mg-tile-upper) 58%,var(--mg-tile-lower) 58%,var(--mg-tile-lower) 100%);box-shadow:0 4px 12px #20243719;contain:paint}
+.mg-host .mg-project-tile:hover .mg-project-tile-surface{box-shadow:0 7px 18px #2024372e}
+.mg-host .mg-project-tile:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.mg-host .mg-project-tile[aria-expanded=true] .mg-project-tile-surface{outline:2px solid var(--a);outline-offset:-2px;animation:mg-shelf-card-spring .44s cubic-bezier(.2,.74,.27,1) both}
+.mg-host .mg-project-tile .mg-tile-copy{display:block}
+.mg-host .mg-project-tile .mg-tile-copy .mg-project-kicker{display:block;max-width:none;font-size:10px;letter-spacing:.065em;text-transform:uppercase;font-weight:720;margin:0 0 9px}
+.mg-host .mg-project-tile-title{display:block;margin:0 0 7px;font:710 clamp(23px,2.16vw,32px)/1.08 var(--mg-system);letter-spacing:-.041em;text-wrap:pretty}
+.mg-host .mg-project-tile .mg-tile-arrow svg{transform:rotate(90deg);transition:transform .2s ease}
+.mg-host .mg-project-tile[aria-expanded=true] .mg-tile-arrow svg{transform:rotate(-90deg)}
+.mg-host .mg-project-shelf{scroll-margin-top:64px}
+.mg-host .mg-shelf-case{margin:9px var(--mg-store-gutter) 0;overflow-wrap:anywhere}
+.mg-host .mg-shelf-case[hidden]{display:none}
+.mg-host .mg-shelf-case-paper{--case-accent:var(--a);border:1px solid var(--line);border-radius:22px;background:var(--card);box-shadow:var(--mg-shadow);overflow:hidden;animation:mg-shelf-case-in .33s cubic-bezier(.2,.66,.32,1) both}
+.mg-host .mg-shelf-case-head{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;padding:16px 16px 8px 18px}
+.mg-host .mg-shelf-case-kicker{display:block;color:var(--case-accent);font-size:11px;font-weight:740;text-transform:uppercase;letter-spacing:.11em;margin:0 0 5px}
+.mg-host .mg-shelf-case-head h3{margin:0;color:var(--ink);font:710 clamp(21px,2.25vw,30px)/1.12 var(--mg-system);letter-spacing:-.025em;text-wrap:pretty}
+.mg-host .mg-shelf-case-close{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:var(--ink);background:var(--mg-store-control);cursor:pointer;transition:background .15s ease;-webkit-tap-highlight-color:transparent}
+.mg-host .mg-shelf-case-close:hover{background:var(--mg-halo)}
+.mg-host .mg-shelf-case-close:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.mg-host .mg-shelf-case-paper .mg-case-text{transform:none;margin-inline:18px;padding-top:13px}
+.mg-host .mg-shelf-case-paper .mg-case-facts{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:14px}
+@keyframes mg-shelf-card-spring{0%{transform:translateY(0) scale(1)}20%{transform:translateY(1px) scale(.972)}55%{transform:translateY(-5px) scale(.994)}78%{transform:translateY(1px) scale(1)}100%{transform:translateY(0) scale(1)}}
+@keyframes mg-shelf-case-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){.mg-host .mg-shelf-case-paper .mg-case-facts{grid-template-columns:minmax(0,1fr);gap:10px}.mg-host .mg-shelf-case-head{padding-inline:14px 12px}.mg-host .mg-shelf-case-paper .mg-case-text{margin-inline:14px}}
+@media(prefers-reduced-motion:reduce){.mg-host .mg-project-tile[aria-expanded=true] .mg-project-tile-surface,.mg-host .mg-shelf-case-paper{animation:none}.mg-host .mg-project-tile .mg-tile-arrow svg,.mg-host .mg-shelf-case-close{transition:none}}

@@ -1,5 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { jumpTo } from './scroll';
+import { CaseBody } from './ProjectCards';
+import { translateProjectText } from './language';
+import type { Project } from './ProjectCards';
 
 type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos';
 type LinkTo = (id:string)=>(event:React.MouseEvent<HTMLAnchorElement>)=>void;
@@ -113,11 +115,11 @@ export function CarouselRail({id,caption,de,children,featuredItem}:{id:string;ca
   </div>
  </>;
 }
-function Shelf({id,lead,note,tiles,de,go,onProject}:{id:string;lead:string;note:string;tiles:Tile[];de:boolean;go:LinkTo;onProject?:(id:string)=>(e:React.MouseEvent<HTMLAnchorElement>)=>void}){
+function Shelf({id,lead,note,tiles,de,go}:{id:string;lead:string;note:string;tiles:Tile[];de:boolean;go:LinkTo}){
  return <section className="mg-shelf" aria-labelledby={id+'-title'}>
   <h2 className="mg-shelf-heading" id={id+'-title'}>{lead} <span>{note}</span></h2>
   <CarouselRail id={id} caption={lead} de={de}>
-   {tiles.map(tile=><a key={tile.id} data-color={tile.color} className="mg-tile" href={'#'+tile.id} onClick={onProject?onProject(tile.id):go(tile.id)}>
+   {tiles.map(tile=><a key={tile.id} data-color={tile.color} className="mg-tile" href={'#'+tile.id} onClick={go(tile.id)}>
     <div className="mg-tile-copy"><p>{tile.label}</p><h3>{tile.title}</h3><span>{tile.copy}</span></div>
     <div className="mg-tile-visual"><Illustration kind={tile.art}/></div><span className="mg-tile-arrow"><Chevron/></span>
    </a>)}
@@ -125,7 +127,49 @@ function Shelf({id,lead,note,tiles,de,go,onProject}:{id:string;lead:string;note:
  </section>;
 }
 
-export function Storefront({de,go}:{de:boolean;go:LinkTo}){
+function ProjectShelf({tiles,cases,de}:{tiles:Tile[];cases:Project[];de:boolean}){
+ const [active,setActive]=useState<string|null>(null);
+ const activeTile=tiles.find(tile=>tile.id===active);
+ const selected=activeTile ? cases[Number(activeTile.id.slice(5))-1] : null;
+ const lead=de?'Projekte.':'Projects.';
+ const title='mg-project-shelf-title',details='mg-project-shelf-detail';
+ const triggerId=(id:string)=>'mg-shelf-'+id;
+ const close=(restoreFocus=false)=>{
+  if (restoreFocus && active) document.getElementById(triggerId(active))?.focus({preventScroll:true});
+  setActive(null);
+ };
+ return <section className="mg-shelf mg-project-shelf" id="mg-project-shelf" aria-labelledby={title} onKeyDown={event=>{
+  if (active && event.key==='Escape') { event.preventDefault();close(true); }
+ }}>
+  <h2 className="mg-shelf-heading" id={title}>{lead} <span>{de?'Acht Fallstudien aus Banking und Zahlungsverkehr.':'Eight case studies across banking and payments.'}</span></h2>
+  <CarouselRail id="mg-project-shelf" caption={lead} de={de}>
+   {tiles.map(tile=>{
+    const expanded=tile.id===active;
+    return <button key={tile.id} id={triggerId(tile.id)} type="button" data-color={tile.color} className="mg-tile mg-project-tile" aria-expanded={expanded} aria-controls={details} onClick={()=>{
+     setActive(expanded?null:tile.id);
+    }}>
+     <span className="mg-project-tile-surface">
+      <span className="mg-tile-copy"><span className="mg-project-kicker">{tile.label}</span><strong className="mg-project-tile-title">{tile.title}</strong><span>{tile.copy}</span></span>
+      <span className="mg-tile-visual"><Illustration kind={tile.art}/></span><span className="mg-tile-arrow" aria-hidden="true"><Chevron/></span>
+     </span>
+    </button>;
+   })}
+  </CarouselRail>
+  <div className="mg-shelf-case" id={details} role="region" aria-labelledby={details+'-title'} hidden={!selected}>
+   {selected&&activeTile&&<div className="mg-shelf-case-paper" key={activeTile.id} data-color={activeTile.color}>
+    <div className="mg-shelf-case-head">
+     <div><span className="mg-shelf-case-kicker">{de?'Fallstudie':'Case study'}</span><h3 id={details+'-title'}>{translateProjectText(selected.name,de)}</h3></div>
+     <button type="button" className="mg-shelf-case-close" aria-label={de?'Fallstudie schließen':'Close case study'} onClick={()=>close(true)}>
+      <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><path d="m5.9 5.9 8.2 8.2m0-8.2-8.2 8.2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"/></svg>
+     </button>
+    </div>
+    <div className="mg-case-text"><CaseBody project={selected} german={de}/></div>
+   </div>}
+  </div>
+ </section>;
+}
+
+export function Storefront({de,go,cases}:{de:boolean;go:LinkTo;cases:Project[]}){
  const label=(en:string,ger:string)=>de?ger:en;
  const categories:[string,string,string,Art][]=[['impact','Impact','Ergebnisse','timer'],['career','Career','Karriere','book'],['skills','Skills','Skills','toolbox'],['projects','Projects','Projekte','mobile'],['tests','Live test','Live-Test','terminal'],['perf','Performance','Performance','chart'],['domain','Payments','Zahlungen','card'],['ai','AI at work','KI im Einsatz','network'],['more','Credentials','Qualifikationen','medal']];
  const top:Tile[]=[
@@ -144,7 +188,6 @@ export function Storefront({de,go}:{de:boolean;go:LinkTo}){
   {id:'case-6',art:'pos',color:'rose',label:label('POS terminals','POS-Terminals'),title:label('OMV Payment System','OMV-Zahlungssystem'),copy:label('Acceptance tests and POS pilots at fuel stations.','Abnahmetests und POS-Pilottests an Tankstellen.')},
   {id:'case-8',art:'book',color:'blue',label:label('Core banking','Kernbankensysteme'),title:'RBL Bank UAT',copy:label('Acceptance testing for core banking.','Abnahmetests für ein Kernbankensystem.')},
  ];
- const openProject=(id:string)=>(e:React.MouseEvent<HTMLAnchorElement>)=>{e.preventDefault();const btn=document.getElementById(id);if(!btn)return;if(btn.getAttribute('aria-expanded')==='false')btn.click();requestAnimationFrame(()=>jumpTo(id,true))};
  return <>
   <header className="mg-store-hero" id="mg-top"><div className="mg-store-intro">
    <div className="mg-store-title"><p>{label('QA · FINTECH · PAYMENTS','QA · FINTECH · ZAHLUNGSVERKEHR')}</p><h1>Mohamed Ghazal</h1></div>
@@ -155,6 +198,6 @@ export function Storefront({de,go}:{de:boolean;go:LinkTo}){
    <ul className="mg-category-rail">{categories.map(([id,en,ger,art])=><li key={id}><a className="mg-category" href={'#'+id} onClick={go(id)}><Illustration kind={art}/><span>{label(en,ger)}</span></a></li>)}</ul>
   </nav>
   <Shelf id="mg-feature" lead={label('Highlights.','Highlights.')} note={label('QA work, with results you can explore.','QA-Arbeit mit Ergebnissen zum Entdecken.')} tiles={top} de={de} go={go}/>
-  <Shelf id="mg-project-shelf" lead={label('Projects.','Projekte.')} note={label('Eight case studies across banking and payments.','Acht Fallstudien aus Banking und Zahlungsverkehr.')} tiles={projects} de={de} go={go} onProject={openProject}/>
+  <ProjectShelf tiles={projects} cases={cases} de={de}/>
  </>;
 }

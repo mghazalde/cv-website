@@ -196,3 +196,5 @@ function setLang(l){
 
 export function installLanguage(node){content=node;mo.observe(node,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});return ()=>{mo.disconnect();content=null}};
 export function applyLanguage(value){if(content) setLang(value)};
+
+export function translateProjectText(text, german){return german?tr(text):text;}
