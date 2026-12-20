@@ -1,6 +1,7 @@
 import React from 'react';
 import { usePreference } from './preferences';
 import { Storefront } from './Storefront';
+import { ToolAndPaymentDisclosure } from './InfoCards';
 import { PortfolioContent, PortfolioProfile, projectCases, renderHighlight } from './portfolio';
 import { installLanguage, applyLanguage } from './language';
 import { jumpTo } from './scroll';
@@ -81,7 +82,7 @@ export function App(){
      <button className="mg-reset" type="button" onClick={()=>setAppearance('system')}>{de?'Systemdarstellung verwenden':'Use system appearance'}{appearance==='system'?' ✓':''}</button>
     </div>
    </nav>
-   <main className="mg-content" ref={content}><Storefront de={de} go={go} cases={projectCases} renderHighlight={renderHighlight}/><div><PortfolioProfile/><PortfolioContent de={de}/></div></main>
+   <main className="mg-content" ref={content}><Storefront de={de} go={go} cases={projectCases} renderHighlight={renderHighlight}/><div><PortfolioProfile/><ToolAndPaymentDisclosure><PortfolioContent de={de}/></ToolAndPaymentDisclosure></div></main>
   </div>
  </div>;
 }

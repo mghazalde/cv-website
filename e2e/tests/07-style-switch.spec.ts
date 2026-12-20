@@ -267,10 +267,7 @@ test('Toolbox and Payments covers give way to details in the same slot @mobile',
   }
   await testCards(skills,'.cv-tag');
   await testCards(domain,'.mg-info-payment-copy');
-  await skills.getByRole('button',{name:'Expand all'}).click();
-  await expect(skills.locator('.mg-illustrated-detail:visible')).toHaveCount(9);
-  await skills.getByRole('button',{name:'Collapse all'}).click();
-  await expect(skills.locator('.mg-illustrated-detail:visible')).toHaveCount(0);
+  await expect(skills.getByRole('button',{name:'Expand all'})).toHaveCount(0);
   const search=skills.getByRole('searchbox',{name:'Search skills'});
   await search.fill('jenkins');
   await expect(skills.getByRole('button',{name:'Jenkins',exact:true})).toBeVisible();
@@ -282,6 +279,38 @@ test('Toolbox and Payments covers give way to details in the same slot @mobile',
   await expect(skills.getByRole('button',{name:'Web-Automatisierung'})).toBeVisible();
   await domain.getByRole('button',{name:'ISO 8583',exact:true}).click();
   await expect(domain.locator('.mg-info-payment-copy:visible')).toContainText('ISO-8583-Logs analysiert');
+});
+
+test('Only Toolbox and Domain share a single open card without moving the target @mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#projects');
+  const projects=page.locator('#projects'), skills=page.locator('#skills'), domain=page.locator('#domain');
+  const panel=page.locator('#skills .mg-illustrated-detail:visible,#domain .mg-illustrated-detail:visible');
+  await projects.getByRole('button',{name:/SIMO Payment Switch/}).click();
+  const study=projects.getByRole('region',{name:'SIMO Payment Switch',exact:true});
+  await expect(study).toBeVisible();
+  await skills.getByRole('button',{name:'Web automation',exact:true}).click();
+  await skills.getByRole('button',{name:'Manual testing',exact:true}).click();
+  await expect(panel).toHaveCount(1);
+  await expect(skills.getByRole('region',{name:'Manual testing',exact:true})).toBeVisible();
+  await skills.getByRole('button',{name:'Regression',exact:true}).click();
+  const iso=domain.getByRole('button',{name:'ISO 8583',exact:true});
+  await iso.scrollIntoViewIfNeeded();
+  const top=await iso.evaluate(el=>el.getBoundingClientRect().top);
+  await iso.click();
+  const kept=domain.getByRole('region',{name:'ISO 8583',exact:true});
+  await expect(kept).toBeVisible();
+  expect(Math.abs(await kept.evaluate(el=>el.getBoundingClientRect().top)-top)).toBeLessThan(3);
+  await expect(panel).toHaveCount(1);
+  await expect(skills.getByRole('region',{name:'Manual testing',exact:true})).toBeHidden();
+  const ach=domain.getByRole('button',{name:'ACH',exact:true});
+  await ach.click();
+  await expect(kept).toBeHidden();
+  await expect(panel).toHaveCount(1);
+  await skills.getByRole('button',{name:'Manual testing',exact:true}).click();
+  await expect(domain.getByRole('region',{name:'ACH',exact:true})).toBeHidden();
+  await expect(panel).toHaveCount(1);
+  await expect(study).toBeVisible();
 });
 
 test('Highlights replace their own covers with the interactive sections without jumping @mobile', async ({page}) => {
