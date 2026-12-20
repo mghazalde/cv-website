@@ -197,14 +197,13 @@ html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark]
 @media(max-width:360px){.mg-host .mg-brand{display:none}.mg-host .mg-nav-inner{justify-content:center}}
 @media(max-width:445px){.mg-host .mg-brand span{display:none}.mg-host .mg-nav-inner{gap:6px}}
 
-/* Career uses the same swipe and arrow pattern as the Store shelves. */
-/* Uniform blue Career covers. The revealed description stays in the same rail slot. */
+/* Career details span the section above the remaining swipeable role cards. */
 .mg-host .mg-career .mg-shelf-rail{margin-inline:calc(-1 * var(--mg-store-gutter));align-items:flex-start;padding-block:25px 14px}
 .mg-host .mg-career .mg-shelf-controls{padding-inline:0;margin-bottom:18px}
 .mg-host .mg-role-slot{--role-bg:#c1daef;--role-edge:#86b7db;--role-ink:#172133;--role-paper:#eaf4fd;--role-paper-line:#a7c4e1;--role-sub:#28496d;--role-close:#d6e8f8;--role-fold:#edf7ff;display:grid;grid-template-columns:minmax(0,1fr);flex:0 0 clamp(262px,26vw,330px);min-width:0;scroll-snap-align:start;isolation:isolate}
 .mg-host [data-theme=dark] .mg-role-slot{--role-bg:#21384d;--role-edge:#355c7c;--role-ink:#f4f7fc;--role-paper:#1a2c40;--role-paper-line:#446484;--role-sub:#b6d5f5;--role-close:#2c4661;--role-fold:#5c7e9d}
-.mg-host .mg-role-card{grid-area:1/1;align-self:start;z-index:1;min-width:0;min-height:245px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;position:relative;text-align:start;background:var(--role-bg);color:var(--role-ink);border:2px solid transparent;border-radius:21px;padding:18px 19px 24px;box-shadow:inset 0 -8px var(--role-edge),0 4px 12px #20243719;overflow-wrap:anywhere;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transform-origin:22% 14%;backface-visibility:hidden}
-.mg-host .mg-role-slot[data-match=true]:not([data-revealed=true]) .mg-role-card{border-color:var(--a)}
+.mg-host .mg-role-card{grid-area:1/1;align-self:start;z-index:1;min-width:0;min-height:245px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;position:relative;text-align:start;background:var(--role-bg);color:var(--role-ink);border:2px solid transparent;border-radius:21px;padding:18px 19px 24px;box-shadow:inset 0 -8px var(--role-edge),0 4px 12px #20243719;overflow-wrap:anywhere;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.mg-host .mg-role-slot[data-match=true] .mg-role-card{border-color:var(--a)}
 .mg-host .mg-role-card:focus-visible,.mg-host .mg-role-close:focus-visible{outline:2px solid var(--role-ink);outline-offset:-4px}
 .mg-host .mg-role-card:hover .mg-role-title{text-decoration:underline;text-underline-offset:.13em}
 .mg-host .mg-role-years{margin-bottom:2px;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.045em}
@@ -213,8 +212,8 @@ html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark]
 .mg-host .mg-role-org{margin-top:3px;font-weight:640}
 .mg-host .mg-role-match{font-size:12px;font-weight:720;padding:2px 7px;border:1px solid currentColor;border-radius:10px;margin-top:3px}
 .mg-host .mg-role-open{position:absolute;right:17px;bottom:20px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--role-close);color:var(--role-ink)}
-.mg-host .mg-role-reveal{grid-area:1/1;min-height:245px;min-width:0;overflow:hidden;border:1px solid var(--role-paper-line);border-radius:21px;background:var(--role-paper);color:var(--role-ink);box-shadow:0 4px 12px #20243719}
-.mg-host .mg-role-reveal[hidden]{display:none}
+.mg-host .mg-role-slot.mg-role-reveal{display:block;width:100%;box-sizing:border-box;min-width:0;overflow:hidden;border:1px solid var(--role-paper-line);border-radius:21px;background:var(--role-paper);color:var(--role-ink);box-shadow:0 4px 12px #20243719}
+.mg-host .mg-career .mg-role-slot[hidden]{display:none}
 .mg-host .mg-role-reveal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px 0 17px;color:var(--role-sub);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.075em}
 .mg-host .mg-role-close{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--role-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mg-host .mg-role-close:hover{background:var(--role-close)}
@@ -224,21 +223,17 @@ html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark]
 .mg-host .mg-role-reveal .cv-org{margin:0;color:var(--role-sub);font-size:13px;line-height:1.35}
 .mg-host .mg-role-reveal .cv-ul{margin:8px 0 0;padding-left:17px;color:inherit;font-size:13.5px;line-height:1.44}
 .mg-host .mg-role-reveal .cv-ul li{margin:6px 0}
-.mg-host .mg-role-card::after{content:"";position:absolute;inset:auto 0 0 auto;width:57px;height:57px;border-radius:15px 0 20px 0;background:linear-gradient(135deg,var(--role-fold),var(--role-edge));clip-path:polygon(0 0,100% 0,0 100%);opacity:0;transform:scale(.03);transform-origin:bottom right;pointer-events:none}
-.mg-host .mg-role-slot[data-revealed=true] .mg-role-card{pointer-events:none;visibility:hidden;opacity:0;animation:mg-role-paper-lift .64s cubic-bezier(.24,.68,.32,1) both}
-.mg-host .mg-role-slot[data-revealed=true] .mg-role-card::after{animation:mg-role-corner .49s ease-out both}
-.mg-host .mg-role-slot[data-revealed=true] .mg-role-reveal .cv-detail{animation:mg-role-detail-in .29s .24s ease-out both}
-@keyframes mg-role-paper-lift{
-  0%{visibility:visible;opacity:1;transform:perspective(680px) translate3d(0,0,0) rotateX(0) rotateZ(0)}
-  30%{visibility:visible;opacity:1;transform:perspective(680px) translate3d(4px,-8px,10px) rotateX(10deg) rotateZ(-2.5deg);box-shadow:inset 0 -3px var(--role-edge),6px 13px 20px #16335032}
-  62%{visibility:visible;opacity:.88;transform:perspective(680px) translate3d(21px,-19px,-15px) rotateX(27deg) rotateZ(5deg);box-shadow:inset 0 -1px var(--role-edge),5px 16px 23px #16335033}
-  99%{visibility:visible;opacity:0}
-  100%{visibility:hidden;opacity:0;transform:perspective(680px) translate3d(62px,-80px,-100px) rotateX(53deg) rotateZ(17deg)}
+@media(min-width:900px){
+ .mg-host .mg-role-reveal-bar{padding-inline:23px 13px}
+ .mg-host .mg-role-reveal .cv-detail{padding:0 23px 21px}
+ .mg-host .mg-role-reveal .cv-ul{columns:2;column-gap:42px;margin-top:12px}
+ .mg-host .mg-role-reveal .cv-ul li{break-inside:avoid;margin:0 0 8px}
 }
-@keyframes mg-role-corner{0%{opacity:0;transform:scale(.03)}28%,75%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(1.05)}}
-@keyframes mg-role-detail-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:720px){.mg-host .mg-role-slot{flex-basis:min(77vw,350px)}.mg-host .mg-role-card{min-height:202px;padding:16px 16px 20px}.mg-host .mg-role-reveal{min-height:202px}.mg-host .mg-role-open{right:15px;bottom:17px}}
-@media(prefers-reduced-motion:reduce){.mg-host .mg-role-slot[data-revealed=true] .mg-role-card,.mg-host .mg-role-slot[data-revealed=true] .mg-role-card::after,.mg-host .mg-role-slot[data-revealed=true] .mg-role-reveal .cv-detail{animation:none}}
+@media(max-width:720px){.mg-host .mg-role-slot{flex-basis:min(77vw,350px)}.mg-host .mg-role-card{min-height:202px;padding:16px 16px 20px}.mg-host .mg-role-open{right:15px;bottom:17px}}
+@media(prefers-reduced-motion:no-preference){
+ .mg-host .mg-role-reveal:not([hidden]) .cv-detail{animation:mg-role-detail-in .22s ease-out both}
+ @keyframes mg-role-detail-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+}
 
 .mg-host .mg-role-brand{display:flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:auto;box-sizing:border-box;min-height:39px;padding:5px 10px;border-radius:9px;background:#fff;box-shadow:0 1px 2px #121c3e1c}
 .mg-host .mg-role-brand[data-company=its]{background:#1d2d48}

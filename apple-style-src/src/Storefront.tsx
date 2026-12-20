@@ -206,9 +206,9 @@ export function CarouselRail({id,caption,de,children,featuredItem}:{id:string;ca
  const [edges,setEdges]=useState([true,false]);
  const sync=()=>{const r=rail.current;if(r){const next=[r.scrollLeft<=4,r.scrollLeft+r.clientWidth>=r.scrollWidth-4];setEdges(old=>old[0]===next[0]&&old[1]===next[1]?old:next)}};
  const behavior=():ScrollBehavior=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
- const offsets=(r:HTMLDivElement)=>{const cards=Array.from(r.children);const first=cards[0]?.getBoundingClientRect().left||0;return cards.map(card=>card.getBoundingClientRect().left-first)};
- useEffect(()=>{const r=rail.current;if(!r)return;sync();const ro=new ResizeObserver(sync);ro.observe(r);return()=>ro.disconnect()},[]);
- useEffect(()=>{const r=rail.current;if(!r||!featuredItem)return;const i=Array.from(r.children).findIndex(card=>card.id===featuredItem);if(i>=0)r.scrollTo({left:offsets(r)[i],behavior:behavior()})},[featuredItem]);
+ const offsets=(r:HTMLDivElement)=>{const cards=Array.from(r.children).filter(card=>!(card as HTMLElement).hidden);const first=cards[0]?.getBoundingClientRect().left||0;return cards.map(card=>card.getBoundingClientRect().left-first)};
+ useEffect(()=>{const r=rail.current;if(!r)return;sync();const ro=new ResizeObserver(sync);ro.observe(r);const shifts=new MutationObserver(sync);shifts.observe(r,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});return()=>{ro.disconnect();shifts.disconnect()}},[]);
+ useEffect(()=>{const r=rail.current;if(!r||!featuredItem)return;const i=Array.from(r.children).filter(card=>!(card as HTMLElement).hidden).findIndex(card=>card.id===featuredItem);if(i>=0)r.scrollTo({left:offsets(r)[i],behavior:behavior()})},[featuredItem]);
  const step=(n:number)=>{const r=rail.current;if(!r)return;const positions=offsets(r);const max=r.scrollWidth-r.clientWidth;const current=r.scrollLeft;const target=n>0?(positions.find(x=>x>current+5)??max):([0,...positions].reverse().find(x=>x<current-5)??0);r.scrollTo({left:Math.min(max,target),behavior:behavior()})};
  return <>
   <div className="mg-shelf-rail" ref={rail} id={id+'-rail'} onScroll={sync}>{children}</div>
@@ -342,7 +342,7 @@ function ProjectShelf({tiles,cases,de}:{tiles:Tile[];cases:Project[];de:boolean}
 
 export function Storefront({de,go,cases,renderHighlight}:{de:boolean;go:LinkTo;cases:Project[];renderHighlight:(id:string)=>React.ReactNode}){
  const label=(en:string,ger:string)=>de?ger:en;
- const categories:[string,string,string,Art][]=[['impact','Impact','Ergebnisse','timer'],['career','Career','Karriere','book'],['skills','Skills','Skills','toolbox'],['projects','Projects','Projekte','mobile'],['tests','Live test','Live-Test','terminal'],['perf','Performance','Performance','chart'],['domain','Payments','Zahlungen','card'],['ai','AI at work','KI im Einsatz','network'],['more','Credentials','Qualifikationen','medal']];
+ const categories:[string,string,string,Art][]=[['projects','Projects','Projekte','mobile'],['career','Career','Karriere','book'],['skills','Skills','Skills','toolbox'],['ai','AI at work','KI im Einsatz','network'],['domain','Payments','Zahlungen','card'],['more','Credentials','Qualifikationen','medal'],['impact','Impact','Ergebnisse','timer'],['tests','Live test','Live-Test','terminal'],['perf','Performance','Performance','chart']];
  const top:Tile[]=[
   {id:'impact',art:'timer',color:'rose',label:label('Regression migration','Regressionsmigration'),title:label('3 hours to 45 minutes','3 Stunden auf 45 Minuten'),copy:label('1,500 regression scripts moved to Playwright.','1.500 Regressionsskripte auf Playwright umgestellt.')},
   {id:'profile',art:'qa-flow',color:'blue',label:label('QA automation','QA-Automatisierung'),title:label('Inside the pipeline','Ein Blick in die Pipeline'),copy:label('API and UI regression, from pull request to report.','API- und UI-Regression, vom Pull Request bis zum Report.')},

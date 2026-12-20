@@ -131,11 +131,15 @@ test('STYLE-05 Career shows six working role cards and links skill evidence @mob
   const career = page.locator('#career');
   const cards = career.locator('#mg-career-rail .mg-role-card');
   const reveals = career.locator('.mg-role-reveal:visible');
+  const visibleCards = career.locator('#mg-career-rail .mg-role-slot:not([hidden]) .mg-role-card');
+  const order = await page.locator('.mg-content section[id]').evaluateAll(els => els.map(el => el.id).filter(id => !id.startsWith('mg-highlight-content')));
+  expect(order).toEqual(['mg-feature','projects','career','skills','ai','domain','more','profile','impact','tests','perf']);
+  expect(await career.evaluate(el => el.previousElementSibling?.id)).toBe('projects');
   await expect(cards).toHaveCount(6);
   await expect(reveals).toHaveCount(0);
   const colors = await cards.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
   expect(new Set(colors).size).toBe(1);
-  const allSameSize = async () => new Set(await cards.evaluateAll(nodes => nodes.map(node => {
+  const allSameSize = async () => new Set(await visibleCards.evaluateAll(nodes => nodes.map(node => {
     const el=node as HTMLElement; return `${el.offsetWidth}×${el.offsetHeight}`;
   }))).size;
   await expect.poll(allSameSize).toBe(1);
@@ -144,20 +148,29 @@ test('STYLE-05 Career shows six working role cards and links skill evidence @mob
     const card = cards.nth(i);
     const title = await card.locator('.mg-role-title').innerText();
     const id = (await card.getAttribute('aria-controls'))!;
-    const details = card.locator(`xpath=..`).locator(`#${id}`);
+    const details = career.locator(`#${id}`);
     await card.click();
     await expect(card).toHaveAttribute('aria-expanded','true');
     await expect(reveals).toHaveCount(1);
     await expect(details.getByRole('heading')).toHaveText(title);
     await expect(details.getByRole('listitem').first()).toBeVisible();
     await expect(card).toBeHidden();
+    await expect(visibleCards).toHaveCount(5);
+    const ids = await visibleCards.evaluateAll(nodes => nodes.map(node => node.id));
+    expect(ids).toEqual(['r6','r5','r4','r3','r2','r1'].filter((_, n) => n !== i).map(id => `mg-career-role-${id}`));
+    expect(await details.evaluate((el) => {
+      const panel = el.getBoundingClientRect();
+      const area = el.parentElement!.getBoundingClientRect();
+      const rail = el.parentElement!.querySelector('#mg-career-rail')!.getBoundingClientRect();
+      return Math.abs(panel.width - area.width) < 1 && panel.bottom <= rail.top + 1;
+    })).toBe(true);
   }
-  await expect(career.getByRole('button',{name:'Next card: Career'})).toBeDisabled();
   const lastClose = reveals.getByRole('button',{name:'Close role details'});
   await expect(lastClose).toBeFocused();
   await lastClose.press('Escape');
   await expect(reveals).toHaveCount(0);
   await expect(cards.last()).toBeFocused();
+  await expect(career.getByRole('button',{name:'Next card: Career'})).toBeDisabled();
   await cards.last().press('Enter');
   await expect(reveals).toHaveCount(1);
   await lastClose.click();
@@ -422,9 +435,9 @@ test('Toolbox skill picks keep the page still and evidence opens only its named 
   await expect(matches).toHaveCount(3);
   // Go to the last result instead of implicitly opening the first of three.
   await matches.last().click();
-  const target=career.locator('#mg-career-role-r6-slot');
+  const target=career.locator('#mg-career-detail-r6');
   await expect(career.locator('.mg-role-reveal:visible')).toHaveCount(1);
-  await expect(target.locator('#mg-career-detail-r6')).toBeVisible();
+  await expect(target).toBeVisible();
   await expect(target.getByRole('button',{name:'Close role details'})).toBeFocused();
   await expect.poll(()=>target.evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('.mg-nav')!.getBoundingClientRect().bottom-12))).toBeLessThan(3);
   await page.goto('/#skills');

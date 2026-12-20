@@ -36,39 +36,39 @@ export function CareerCards({ roles, de, detail }: { roles: Role[]; de: boolean;
     return () => observer.disconnect();
   }, [roles.length]);
   useLayoutEffect(() => {
-    if (focusNext.current) {
-      document.getElementById(focusNext.current)?.focus({ preventScroll: true });
-      focusNext.current = null;
+    const id = focusNext.current;
+    if (!id) return;
+    focusNext.current = null;
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    if (!selected) {
+      // Restore the role's place on the horizontal shelf before bringing it back into view.
+      const slot = target.parentElement;
+      const rail = slot?.parentElement;
+      const first = rail?.querySelector<HTMLElement>('.mg-role-slot:not([hidden])');
+      if (slot && rail && first) rail.scrollTo({ left: slot.getBoundingClientRect().left - first.getBoundingClientRect().left, behavior: 'instant' });
     }
-  }, [selected]);
+    const panel = selected ? target.closest<HTMLElement>('.mg-role-reveal') : target;
+    if (!panel) return;
+    const pane = panel.closest<HTMLElement>('.mg-scroll-embedded');
+    const bar = panel.closest('.mg-scroll')?.querySelector<HTMLElement>('.mg-nav')?.offsetHeight || 0;
+    const top = panel.getBoundingClientRect().top - bar - 12;
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    if (pane) pane.scrollTo({ top: pane.scrollTop + top - pane.getBoundingClientRect().top, behavior });
+    else window.scrollTo({ top: window.scrollY + top, behavior });
+  }, [selected, skill]);
   useEffect(() => {
     const onSkillRole = (event: Event) => {
       const match = (event as CustomEvent<SkillRole>).detail;
       if (!match?.roles.includes(match.roleId) || !document.getElementById(roleId(match.roleId))) return;
-      setSkill(match);
+      focusNext.current = `mg-career-close-${match.roleId}`;
+      setSkill({ ...match });
       setSelected(match.roleId);
     };
     window.addEventListener('cv-skill-role', onSkillRole);
     return () => window.removeEventListener('cv-skill-role', onSkillRole);
   }, []);
-  useLayoutEffect(() => {
-    if (!skill) return;
-    const slot = document.getElementById(`${roleId(skill.roleId)}-slot`);
-    const rail = slot?.parentElement;
-    if (!slot || !rail) return;
-    // Target each scroll container separately. scrollIntoView would also move the hosted viewer.
-    const pane = slot.closest<HTMLElement>('.mg-scroll-embedded');
-    const bar = slot.closest('.mg-scroll')?.querySelector<HTMLElement>('.mg-nav')?.offsetHeight || 0;
-    const left = slot.getBoundingClientRect().left - (rail.firstElementChild?.getBoundingClientRect().left ?? 0);
-    rail.scrollTo({ left, behavior: 'instant' });
-    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-    if (pane) {
-      pane.scrollTo({ top: pane.scrollTop + slot.getBoundingClientRect().top - pane.getBoundingClientRect().top - bar - 12, behavior });
-    } else {
-      window.scrollTo({ top: window.scrollY + slot.getBoundingClientRect().top - bar - 12, behavior });
-    }
-    document.getElementById(`mg-career-close-${skill.roleId}`)?.focus({ preventScroll: true });
-  }, [skill]);
   const openRole = (id: string) => {
     focusNext.current = `mg-career-close-${id}`;
     setSelected(id);
@@ -80,24 +80,11 @@ export function CareerCards({ roles, de, detail }: { roles: Role[]; de: boolean;
 
   return <div className="mg-career" ref={career}>
     {skill && <p className="cv-hlnote">{de ? 'Hervorgehoben: Rollen für ' : 'Highlighted: roles for '}{skill.name}</p>}
-    <CarouselRail id="mg-career" caption={de ? 'Karriere' : 'Career'} de={de} featuredItem={selected && selected !== skill?.roleId ? `${roleId(selected)}-slot` : undefined}>
-      {roles.map(role => {
-        const employer = employerByRole[role.id];
-        const open = selected === role.id;
-        const match = skill?.roles.includes(role.id) ?? false;
-        return <div key={role.id} id={`${roleId(role.id)}-slot`} className="mg-role-slot" data-revealed={open} data-match={match}>
-          <button type="button" id={roleId(role.id)} className="mg-role-card" aria-controls={detailId(role.id)} aria-expanded={open} aria-hidden={open || undefined} tabIndex={open ? -1 : undefined} onClick={() => openRole(role.id)}>
-            <span className="mg-role-copy">
-            <span className="mg-role-years">{`${role.start[0]}–${role.end?.[0] ?? (de ? 'heute' : 'present')}`}</span>
-            <span className="mg-role-title">{role.title}</span>
-            <span className="mg-role-org">{role.org}</span>
-            <span className="mg-role-place">{role.place}{', '}{role.country}</span>
-            {match && !open && <span className="mg-role-match">{de ? 'Passende Erfahrung' : 'Matching experience'}</span>}
-            </span>
-            {employer && <span className="mg-role-brand" data-company={employer} aria-hidden="true"><img src={logos[employer]} alt="" draggable={false}/></span>}
-            <span className="mg-role-open" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17" fill="none"><path d="M10 4.75v10.5M4.75 10h10.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></span>
-          </button>
-          <div className="mg-role-reveal" id={detailId(role.id)} role="region" aria-label={role.title} hidden={!open} onKeyDown={event => {
+    {roles.map(role => {
+      const open = selected === role.id;
+      const match = skill?.roles.includes(role.id) ?? false;
+      return (
+          <div key={role.id} className="mg-role-slot mg-role-reveal" id={detailId(role.id)} role="region" aria-label={role.title} hidden={!open} onKeyDown={event => {
             if (event.key === 'Escape') { event.preventDefault(); closeRole(role.id); }
           }}>
             {open && <>
@@ -110,6 +97,25 @@ export function CareerCards({ roles, de, detail }: { roles: Role[]; de: boolean;
               {detail(role)}
             </>}
           </div>
+      );
+    })}
+    <CarouselRail id="mg-career" caption={de ? 'Karriere' : 'Career'} de={de}>
+      {roles.map(role => {
+        const employer = employerByRole[role.id];
+        const open = selected === role.id;
+        const match = skill?.roles.includes(role.id) ?? false;
+        return <div key={role.id} id={`${roleId(role.id)}-slot`} className="mg-role-slot" hidden={open} data-match={match}>
+          <button type="button" id={roleId(role.id)} className="mg-role-card" aria-controls={detailId(role.id)} aria-expanded={open} aria-hidden={open || undefined} tabIndex={open ? -1 : undefined} onClick={() => openRole(role.id)}>
+            <span className="mg-role-copy">
+            <span className="mg-role-years">{`${role.start[0]}–${role.end?.[0] ?? (de ? 'heute' : 'present')}`}</span>
+            <span className="mg-role-title">{role.title}</span>
+            <span className="mg-role-org">{role.org}</span>
+            <span className="mg-role-place">{role.place}{', '}{role.country}</span>
+            {match && !open && <span className="mg-role-match">{de ? 'Passende Erfahrung' : 'Matching experience'}</span>}
+            </span>
+            {employer && <span className="mg-role-brand" data-company={employer} aria-hidden="true"><img src={logos[employer]} alt="" draggable={false}/></span>}
+            <span className="mg-role-open" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17" fill="none"><path d="M10 4.75v10.5M4.75 10h10.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></span>
+          </button>
         </div>;
       })}
     </CarouselRail>

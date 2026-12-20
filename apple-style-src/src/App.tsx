@@ -2,15 +2,15 @@ import React from 'react';
 import { usePreference } from './preferences';
 import { Storefront } from './Storefront';
 import { ToolAndPaymentDisclosure } from './InfoCards';
-import { PortfolioContent, PortfolioProfile, projectCases, renderHighlight } from './portfolio';
+import { PortfolioContent, PortfolioCareer, projectCases, renderHighlight } from './portfolio';
 import { installLanguage, applyLanguage } from './language';
 import { jumpTo } from './scroll';
 import './original-layout.css';
 
 const sections=[
- ['impact','Impact','Ergebnisse'], ['career','Career','Karriere'], ['skills','Skills','Skills'], ['ai','AI in the work','KI in der Arbeit'], ['tests','Live test','Live-Test'],
- ['perf','Performance','Performance'], ['domain','Domain','Fachgebiet'], ['projects','Projects','Projekte'],
- ['more','Credentials','Qualifikationen'], ['contact','Contact','Kontakt'],
+ ['projects','Projects','Projekte'], ['career','Career','Karriere'], ['skills','Skills','Skills'], ['ai','AI in the work','KI in der Arbeit'],
+ ['domain','Domain','Fachgebiet'], ['more','Credentials','Qualifikationen'], ['contact','Contact','Kontakt'],
+ ['impact','Impact','Ergebnisse'], ['tests','Live test','Live-Test'], ['perf','Performance','Performance'],
 ] as const;
 const icons={
  sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19m0-14-1.4 1.4M6.4 17.6 5 19 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
@@ -48,7 +48,7 @@ export function App(){
    const top=(nav.current?.offsetHeight||0)+32;
    const y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;
    let id='',nearest=-Infinity;for(const [key] of sections){const y=document.getElementById(key)?.getBoundingClientRect().top;if(y!==undefined&&y<=top&&y>nearest){nearest=y;id=key}}
-   if(max>0&&y>=max-5)id='contact';setActive(id);if(progress.current)progress.current.style.transform=`scaleX(${max>0?Math.max(0,Math.min(1,y/max)):0})`;
+   if(max>0&&y>=max-5)id='perf';setActive(id);if(progress.current)progress.current.style.transform=`scaleX(${max>0?Math.max(0,Math.min(1,y/max)):0})`;
   };
   sync();const onResize=()=>{sync();setMenu(false)};
   window.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',onResize);
@@ -82,7 +82,7 @@ export function App(){
      <button className="mg-reset" type="button" onClick={()=>setAppearance('system')}>{de?'Systemdarstellung verwenden':'Use system appearance'}{appearance==='system'?' ✓':''}</button>
     </div>
    </nav>
-   <main className="mg-content" ref={content}><Storefront de={de} go={go} cases={projectCases} renderHighlight={renderHighlight}/><div><PortfolioProfile/><ToolAndPaymentDisclosure><PortfolioContent de={de}/></ToolAndPaymentDisclosure></div></main>
+   <main className="mg-content" ref={content}><Storefront de={de} go={go} cases={projectCases} renderHighlight={renderHighlight}/><PortfolioCareer de={de}/><div><ToolAndPaymentDisclosure><PortfolioContent de={de}/></ToolAndPaymentDisclosure></div></main>
   </div>
  </div>;
 }
