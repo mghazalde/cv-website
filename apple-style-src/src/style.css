@@ -95,10 +95,105 @@
 .mg-host .cv-proj.is-open .cv-pd.cv-case{display:grid}
 .mg-host .cv-root[lang=de] .cv-proj{hyphens:auto;overflow-wrap:break-word}
 .mg-host .cv-tests .cv-term{padding:12px;border-radius:12px}
+
+/* Storefront layout. The artwork is original SVG; no Apple assets or brand marks are used. */
+.mg-host .cv-root{--mg-store-gutter:max(24px,calc((100% - 1120px)/2));--mg-store-tone:#213b63;--mg-store-note:#646873;--mg-store-mast:linear-gradient(180deg,#eaf5ef 0%,#f0f4f5 55%,#f5f5f7 100%);--mg-store-control:#e4e5e9}
+.mg-host .cv-root[data-theme=dark]{--bg:#111214;--mg-store-tone:#d6e6ff;--mg-store-note:#b0b5be;--mg-store-mast:linear-gradient(180deg,#182c2c,#18232b 61%,#111214);--mg-store-control:#2b2d34}
+.mg-host .mg-nav{border-bottom:0;background:var(--mg-nav-bg);box-shadow:0 1px 0 #80808a16;font-weight:500}
+.mg-host .mg-nav-inner{min-height:48px;max-width:1180px;padding-block:1px}
+.mg-host .mg-nav-quick>a{font-size:12px;padding:12px 13px}
+.mg-host .mg-brand{font-size:13px;font-weight:700}
+.mg-host .mg-brand img{width:28px;height:28px;border-radius:7px;box-shadow:none}
+.mg-host .mg-pdf{background:none}
+.mg-host .mg-store-hero{background:var(--mg-store-mast);scroll-margin-top:52px}
+.mg-host .mg-store-intro{min-height:221px;padding:31px var(--mg-store-gutter) 20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(84px,.55fr) minmax(0,.85fr);gap:20px;align-items:center}
+.mg-host .mg-store-title p{font-weight:720;font-size:11px;letter-spacing:.09em;margin:0 0 8px;color:var(--mg-store-tone)}
+.mg-host .mg-store-title h1{font:740 clamp(37px,5.3vw,68px)/.99 var(--mg-system);letter-spacing:-.065em;color:var(--mg-store-tone);margin:0;text-wrap:balance}
+.mg-host .mg-store-aside{justify-self:end;text-align:right}
+.mg-host .mg-store-aside p{font:690 clamp(15px,1.82vw,24px)/1.19 var(--mg-system);letter-spacing:-.035em;color:var(--mg-store-tone);margin:0}
+.mg-host .mg-store-aside a,.mg-host .mg-all-projects a{display:inline-flex;min-height:44px;align-items:center;gap:4px;color:var(--a);font-size:14px;font-weight:580;text-decoration:none}
+.mg-host .mg-store-aside a:hover,.mg-host .mg-all-projects a:hover{text-decoration:underline;text-underline-offset:3px}
+.mg-host .mg-store-emblem{justify-self:center;width:min(155px,100%);line-height:0}
+.mg-host .mg-store-emblem svg{width:100%;height:auto;overflow:visible}
+.mg-host .mg-category-rail{box-sizing:border-box;display:flex;justify-content:space-between;gap:17px;list-style:none;max-width:none;padding:4px var(--mg-store-gutter) 17px;margin:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--mg-store-control) transparent;scroll-padding-inline:var(--mg-store-gutter);scroll-snap-type:x proximity}
+.mg-host .mg-category-rail li{flex:1 0 max(78px,calc((100vw - 400px)/12));max-width:105px;scroll-snap-align:start}
+.mg-host .mg-category{display:flex;min-height:82px;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;text-align:center;text-decoration:none;color:var(--ink);font-weight:650;font-size:13px;line-height:1.23;border-radius:8px}
+.mg-host .mg-category:hover span{text-decoration:underline;text-underline-offset:3px}
+.mg-host .mg-category svg{width:86px;max-width:100%;height:65px}
+.mg-host .mg-shelf{padding-top:30px;min-width:0}
+.mg-host .mg-shelf+.mg-shelf{padding-top:30px}
+.mg-host .mg-shelf-heading{margin:0 var(--mg-store-gutter) 12px;color:var(--mg-store-tone);font:700 clamp(22px,2.4vw,32px)/1.14 var(--mg-system);letter-spacing:-.037em;text-wrap:pretty}
+.mg-host .mg-shelf-heading span{color:var(--mg-store-note)}
+.mg-host .mg-shelf-rail{display:flex;align-items:stretch;gap:17px;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-padding-inline-start:var(--mg-store-gutter);padding:8px var(--mg-store-gutter) 14px;scrollbar-width:none}
+.mg-host .mg-shelf-rail::-webkit-scrollbar{display:none}
+.mg-host .mg-tile{--mg-tile-ink:#172133;display:block;position:relative;flex:0 0 clamp(278px,28.3vw,384px);min-width:0;height:clamp(354px,34vw,435px);isolation:isolate;text-decoration:none;color:var(--mg-tile-ink);border-radius:23px;overflow:hidden;box-shadow:0 4px 12px #20243719;scroll-snap-align:start;transition:box-shadow .18s ease;background:linear-gradient(180deg,var(--mg-tile-upper) 0%,var(--mg-tile-upper) 58%,var(--mg-tile-lower) 58%,var(--mg-tile-lower) 100%)}
+.mg-host .mg-tile:hover{box-shadow:0 7px 18px #2024372e}
+.mg-host .mg-tile[data-color=rose]{--mg-tile-upper:#f6c6db;--mg-tile-lower:#ec96bd}
+.mg-host .mg-tile[data-color=blue]{--mg-tile-upper:#c1daef;--mg-tile-lower:#86b7db}
+.mg-host .mg-tile[data-color=lilac]{--mg-tile-upper:#d7c9f0;--mg-tile-lower:#ad95d5}
+.mg-host .mg-tile[data-color=yellow]{--mg-tile-upper:#fbe9ad;--mg-tile-lower:#efcb70}
+.mg-host .mg-tile[data-color=mint]{--mg-tile-upper:#cde8d9;--mg-tile-lower:#94c7b1}
+.mg-host [data-theme=dark] .mg-tile{--mg-tile-ink:#f7f3fc;box-shadow:0 4px 12px #0005}
+.mg-host [data-theme=dark] .mg-tile[data-color=rose]{--mg-tile-upper:#53364c;--mg-tile-lower:#814568}
+.mg-host [data-theme=dark] .mg-tile[data-color=blue]{--mg-tile-upper:#21384d;--mg-tile-lower:#355c7c}
+.mg-host [data-theme=dark] .mg-tile[data-color=lilac]{--mg-tile-upper:#3d3554;--mg-tile-lower:#594776}
+.mg-host [data-theme=dark] .mg-tile[data-color=yellow]{--mg-tile-upper:#4e4226;--mg-tile-lower:#766339}
+.mg-host [data-theme=dark] .mg-tile[data-color=mint]{--mg-tile-upper:#24483c;--mg-tile-lower:#356e5d}
+.mg-host .mg-tile-copy{position:relative;z-index:1;padding:24px 25px 0}
+.mg-host .mg-tile-copy p{font-size:10px;letter-spacing:.065em;text-transform:uppercase;font-weight:720;margin:0 0 9px}
+.mg-host .mg-tile-copy h3{margin:0 0 7px;font:710 clamp(23px,2.16vw,32px)/1.08 var(--mg-system);letter-spacing:-.041em;text-wrap:pretty}
+.mg-host .mg-tile-copy>span{display:block;font-size:14px;line-height:1.33;max-width:28ch;text-wrap:pretty}
+.mg-host .mg-tile-visual{position:absolute;left:0;right:0;bottom:-3%;height:62%;display:grid;place-items:center;pointer-events:none}
+.mg-host .mg-tile-visual svg{width:96%;height:100%;overflow:visible}
+.mg-host .mg-tile-arrow{display:grid;place-items:center;position:absolute;right:14px;bottom:14px;width:36px;height:36px;border-radius:50%;background:#f8f8fb;color:#292c34;box-shadow:0 3px 7px #161d2b1b}
+.mg-host .mg-shelf-controls{display:flex;justify-content:flex-end;gap:8px;padding-inline:var(--mg-store-gutter);margin-top:2px}
+.mg-host .mg-shelf-controls button{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;color:var(--ink);background:var(--mg-store-control)}
+.mg-host .mg-shelf-controls button:hover:not(:disabled){filter:brightness(.94)}
+.mg-host .mg-shelf-controls button:disabled{opacity:.40;cursor:default}
+.mg-host .mg-all-projects{margin:0 var(--mg-store-gutter);min-height:44px}
+.mg-host .mg-profile .cv-herogrid{align-items:center;margin:0;max-width:none}
+.mg-host .mg-profile .cv-pipe{background:var(--card);width:100%;max-width:none;border:0;border-radius:22px;box-shadow:var(--mg-shadow);margin:0}
+.mg-host .mg-profile .cv-lead{margin-bottom:8px}
+.mg-host .mg-profile-links{display:flex;gap:15px;flex-wrap:wrap}
+.mg-host .mg-profile-links a{display:flex;align-items:center;min-height:44px}
+.mg-host .mg-profile .cv-stats{max-width:none}
+.mg-host .cv-section,.mg-host .cv-footer{max-width:none;padding-inline:var(--mg-store-gutter)}
+.mg-host .cv-section .cv-h2{font-size:clamp(25px,3.3vw,44px);letter-spacing:-.05em;color:var(--mg-store-tone);text-wrap:pretty}
+.mg-host .cv-section :is(.cv-card,.cv-proj),.mg-host .cv-stat{border-color:transparent;box-shadow:0 2px 7px #3036470e}
+.mg-host .cv-section .cv-proj:hover,.mg-host .cv-section .cv-proj.is-open{border-color:var(--a)}
+.mg-host .cv-proj{scroll-margin-top:64px}
+.mg-host .mg-tile:focus-visible{outline-offset:-4px}
+@media(max-width:1000px){.mg-host .mg-category-rail{justify-content:flex-start}}
+@media(max-width:720px){
+ .mg-host .cv-root{--mg-store-gutter:20px}
+ .mg-host .mg-store-intro{min-height:169px;padding-top:23px;padding-bottom:12px;grid-template-columns:minmax(0,1fr) 82px;column-gap:9px;row-gap:6px;align-items:center}
+ .mg-host .mg-store-title p{margin-bottom:6px;font-size:9px}
+ .mg-host .mg-store-title h1{font-size:clamp(36px,9.2vw,50px);text-wrap:initial}
+ .mg-host .mg-store-emblem{grid-column:2;grid-row:1 / 3;align-self:center}
+ .mg-host .mg-store-aside{grid-row:2;justify-self:start;text-align:left}
+ .mg-host .mg-store-aside p{font-size:15px;line-height:1.2}
+ .mg-host .mg-store-aside p br{display:initial}
+ .mg-host .mg-store-aside a{font-size:13px}
+ .mg-host .mg-category-rail{gap:12px;padding-top:4px;padding-bottom:12px}
+ .mg-host .mg-category-rail li{flex-basis:76px}
+ .mg-host .mg-category{min-height:72px;font-size:12px}
+ .mg-host .mg-category svg{height:52px}
+ .mg-host .mg-shelf{padding-top:23px}
+ .mg-host .mg-shelf-rail{gap:12px}
+ .mg-host .mg-shelf-heading{margin-bottom:8px}
+ .mg-host .mg-tile{flex-basis:min(77vw,350px);height:clamp(335px,89vw,402px);border-radius:20px}
+ .mg-host .mg-tile-copy{padding:21px 20px 0}
+ .mg-host .mg-tile-copy>span{font-size:13px}
+ .mg-host .mg-tile-arrow{right:12px;bottom:12px}
+ .mg-host .mg-shelf-controls{margin-top:0}
+}
+@media(max-width:350px){.mg-host .cv-root{--mg-store-gutter:16px}.mg-host .mg-store-intro{grid-template-columns:minmax(0,1fr) 62px}.mg-host .mg-store-title h1{font-size:34px}.mg-host .mg-tile-copy{padding-inline:17px}.mg-host .mg-shelf-heading{font-size:21px}}
+.mg-host .cv-root{padding-top:0}
+.mg-host .mg-profile .cv-pipen{color:var(--ink)}
+.mg-host .mg-profile .cv-pipelist li.is-run .cv-pipen{color:var(--a)}
+
 html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark] body{background:#0c0e12}html{scroll-padding-top:74px}#root,.mg-host{min-height:100%}
 .mg-host .mg-style-return{position:relative}
 .mg-host .mg-style-return[data-tip]::after{content:attr(data-tip);position:absolute;z-index:5;right:0;top:calc(100% + 8px);padding:6px 10px;border-radius:8px;white-space:nowrap;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--mg-shadow);pointer-events:none;opacity:0;visibility:hidden}
 .mg-host .mg-style-return:hover::after,.mg-host .mg-style-return:focus-visible::after{opacity:1;visibility:visible}
 @media(max-width:445px){.mg-host .mg-brand span{display:none}.mg-host .mg-nav-inner{gap:6px}}
-
-.mg-host .cv-root{padding-top:0}

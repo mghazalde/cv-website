@@ -1,0 +1,140 @@
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { jumpTo } from './scroll';
+
+type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail';
+type LinkTo = (id:string)=>(event:React.MouseEvent<HTMLAnchorElement>)=>void;
+type Tile = {id:string; art:Art; color:string; label:string; title:string; copy:string};
+function Chevron({left=false}:{left?:boolean}) { return <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={left?'m12 5-5 5 5 5':'m8 5 5 5-5 5'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round"/></svg> }
+function Illustration({kind}:{kind:Art}) {
+ const uid=useId().replace(/[^a-z\d_-]/gi,''); const paint=(k:string)=>`url(#${uid}-${k})`;
+ const ink='#1d284b', cloud='#eff8ff', dark='#12192d';
+ const panel=(x:number,y:number,w:number,h:number,r=14)=> <rect x={x} y={y} width={w} height={h} rx={r} fill={paint('face')} stroke="#fff" strokeOpacity=".62"/>;
+ return <svg viewBox="0 0 320 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="mg-illustration">
+  <defs>
+   <linearGradient id={`${uid}-face`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset=".41" stopColor="#eaf0ff"/><stop offset="1" stopColor="#aebce3"/></linearGradient>
+   <linearGradient id={`${uid}-dark`} x1="0" y1="0" x2=".95" y2="1"><stop stopColor="#404b68"/><stop offset=".49" stopColor="#222b45"/><stop offset="1" stopColor="#101425"/></linearGradient>
+   <linearGradient id={`${uid}-glass`} x1="0" y1="0" x2=".8" y2="1"><stop stopColor="#d8e6ff" stopOpacity=".8"/><stop offset=".56" stopColor="#3c55a6" stopOpacity=".24"/><stop offset="1" stopColor="#03091e" stopOpacity=".32"/></linearGradient>
+   <linearGradient id={`${uid}-tone`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#a8bbff"/><stop offset="1" stopColor="#4155bd"/></linearGradient>
+   <radialGradient id={`${uid}-ground`}><stop stopColor="#342745" stopOpacity=".34"/><stop offset="1" stopColor="#342745" stopOpacity="0"/></radialGradient>
+   <filter id={`${uid}-shadow`} x="-30%" y="-30%" width="170%" height="175%"><feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#202446" floodOpacity=".32"/></filter>
+  </defs>
+  <ellipse cx="164" cy="224" rx="144" ry="24" fill={paint('ground')}/>
+  <g filter={paint('shadow')}>
+   {kind==='timer'&&<g transform="translate(159 139) rotate(-13)">
+    <rect x="-13" y="-116" width="26" height="26" rx="5" fill={paint('dark')}/><rect x="-22" y="-118" width="44" height="17" rx="5" fill={paint('face')} stroke="#5e627e"/>
+    <rect x="67" y="-69" width="27" height="14" rx="5" transform="rotate(-13 67 -69)" fill={paint('face')} stroke="#565872"/>
+    <circle r="93" fill={paint('dark')}/><circle r="90" fill={paint('face')} stroke="#fff" strokeOpacity=".96"/><circle r="80" fill={paint('dark')} stroke="#4f5a80" strokeWidth="2"/>
+    <circle r="69" stroke="#e6edff" strokeWidth="3" strokeDasharray="1.5 7.5" opacity=".6"/>
+    <path d="M0-69A69 69 0 1 1-69 0" stroke="#ffb3d7" strokeWidth="6" strokeLinecap="round"/>
+    <path d="M-43-46Q0-62 43-45M-57-25Q0-48 58-22" stroke="#fff" strokeOpacity=".12" strokeWidth="2"/>
+    <text x="0" y="17" textAnchor="middle" fill="#fff" fontSize="58" letterSpacing="-4" fontWeight="710" fontFamily="system-ui,sans-serif">45</text>
+    <text x="0" y="37" textAnchor="middle" fill="#ffd7eb" fontSize="11" letterSpacing="2.5" fontWeight="650" fontFamily="system-ui,sans-serif">MIN</text>
+   </g>}
+   {kind==='pipeline'&&<g transform="translate(27 34) rotate(-8 132 90)">
+    <rect x="20" y="14" width="228" height="161" rx="21" fill={paint('dark')}/>{panel(10,3,248,168,21)}
+    <path d="M11 46h246" stroke="#8294bc" strokeOpacity=".55"/><circle cx="27" cy="25" r="4" fill="#ffabaf"/><circle cx="40" cy="25" r="4" fill="#efcb6f"/><circle cx="53" cy="25" r="4" fill="#71cfac"/>
+    <path d="M61 81h146M61 129h146" stroke="#546993" strokeOpacity=".26" strokeWidth="4" strokeLinecap="round"/>
+    <path d="M61 81h146M61 129h101" stroke="#617fe6" strokeWidth="4" strokeLinecap="round"/>
+    {[61,109,158,207].map((x,i)=><circle key={i} cx={x} cy="81" r="8" fill={i===3?'#61c8a1':'#606ad5'} stroke="#f5f7ff" strokeWidth="3"/>)}
+    {[61,109,158,207].map((x,i)=><circle key={i} cx={x} cy="129" r="8" fill={i===3?'#a3acd2':'#606ad5'} stroke="#f5f7ff" strokeWidth="3"/>)}
+    <circle cx="231" cy="163" r="32" fill="#2762b1"/><circle cx="231" cy="159" r="30" fill={paint('tone')} stroke="#edf1ff" strokeWidth="2"/><path d="m217 159 9 9 18-18" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+   </g>}
+   {kind==='terminal'&&<g transform="translate(22 42) rotate(-8 134 84)">
+    <rect x="7" y="10" width="254" height="166" rx="21" fill={paint('dark')} stroke="#3c446b" strokeWidth="3"/>
+    <rect x="5" y="4" width="254" height="166" rx="21" fill={paint('dark')} stroke="#b7c9ff" strokeWidth="2"/>
+    <path d="M6 44h252" stroke="#7984a7" strokeOpacity=".5"/><circle cx="25" cy="24" r="4" fill="#ff9baf"/><circle cx="39" cy="24" r="4" fill="#f6ce7d"/><circle cx="53" cy="24" r="4" fill="#81debe"/>
+    <path d="m29 70 8 7-8 7m15 0h16" stroke="#a6fac7" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M71 76h100m-141 33h143m-143 21h89" stroke="#b9c6f5" strokeWidth="4" strokeLinecap="round" opacity=".54"/>
+    <path d="m208 102 6 6 13-13m-19 32 6 6 13-13" stroke="#93ebc2" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+   </g>}
+   {kind==='chart'&&<g transform="translate(24 43) rotate(-8 132 87)">
+    <rect x="8" y="11" width="255" height="166" rx="21" fill={paint('dark')}/>{panel(6,3,255,166,20)}
+    <path d="M25 40h96M25 51h57" stroke="#5f7095" strokeOpacity=".55" strokeWidth="4" strokeLinecap="round"/>
+    {[71,93,115,137].map(y=><path key={y} d={`M27 ${y}h209`} stroke="#7788a7" strokeOpacity=".23"/>)}
+    <path d="m29 131 26-20 26 11 25-32 26 20 24-17 26 8 24-21 27 14" stroke="#6463d8" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round"/>
+    <circle cx="206" cy="80" r="6" fill="#6a62d8" stroke="#fff" strokeWidth="2"/>
+   </g>}
+   {kind==='card'&&<g transform="translate(27 48)">
+    <g transform="translate(40 1) rotate(12 100 70)"><rect x="0" y="0" width="220" height="142" rx="19" fill={paint('dark')}/><path d="M0 26h220v24H0z" fill="#636d91"/></g>
+    <g transform="translate(0 35) rotate(-13 105 65)"><rect x="0" y="0" width="220" height="142" rx="19" fill={paint('tone')} stroke="#d1deff" strokeWidth="2"/><path d="M12 132Q89 30 216 28v96q0 16-17 16H18Z" fill={paint('glass')}/><rect x="25" y="31" width="43" height="33" rx="7" fill="#f6dfab" stroke="#8a7447"/><path d="M26 42h41m-41 10h41M44 31v33m12-33v33" stroke="#af8e54" strokeWidth="1.3"/><path d="M25 109h67" stroke="#e9edff" strokeWidth="4" strokeLinecap="round"/><circle cx="177" cy="112" r="13" fill="#e4eaff" opacity=".82"/><circle cx="191" cy="112" r="13" fill="#e4eaff" opacity=".56"/></g>
+   </g>}
+   {kind==='mobile'&&<g transform="translate(66 14)">
+    <g transform="translate(75 4) rotate(14 53 102)"><rect x="0" y="0" width="105" height="205" rx="23" fill={paint('dark')} stroke="#b0bfed" strokeWidth="3"/><rect x="8" y="8" width="89" height="189" rx="16" fill={paint('glass')}/></g>
+    <g transform="rotate(-12 54 106)"><rect x="0" y="0" width="111" height="212" rx="24" fill={paint('dark')} stroke="#dce5ff" strokeWidth="3"/><rect x="8" y="8" width="95" height="195" rx="17" fill={paint('face')}/><rect x="39" y="13" width="33" height="7" rx="3.5" fill="#2e3758"/><circle cx="56" cy="98" r="29" fill={paint('tone')}/><path d="m42 98 9 9 18-18" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><path d="M25 149h62M32 161h48" stroke="#6274ae" strokeWidth="4" strokeLinecap="round" opacity=".64"/></g>
+   </g>}
+   {kind==='database'&&<g transform="translate(73 26) rotate(-9 83 91)">
+    <path d="M0 39v119c0 21 37 40 85 40s85-19 85-40V39" fill={paint('dark')} stroke="#6c80b9" strokeWidth="2"/>
+    <path d="M1 80c0 20 38 38 84 38 47 0 85-18 85-38M1 119c0 20 38 38 84 38 47 0 85-18 85-38" stroke="#b4c6fc" strokeOpacity=".78" strokeWidth="3"/>
+    <ellipse cx="85" cy="39" rx="85" ry="39" fill={paint('face')} stroke="#fff" strokeWidth="2"/><ellipse cx="85" cy="39" rx="55" ry="23" stroke="#7b8bc3" strokeWidth="2"/><ellipse cx="85" cy="39" rx="24" ry="10" fill="#8fa2e6"/>
+   </g>}
+   {kind==='book'&&<g transform="translate(30 38) rotate(-8 135 90)">
+    <path d="M134 26Q74 0 8 26v146q68-24 126 1c40-17 86-21 127-1V26Q197 1 134 26Z" fill={paint('dark')}/><path d="M134 18Q70-9 12 15v144q63-22 122 2 63-25 123-2V15Q199-8 134 18Z" fill={paint('face')} stroke="#fff" strokeWidth="2"/><path d="M134 21v137" stroke="#7588b7" strokeWidth="2"/><path d="M30 48q45-9 84 4M30 72q45-9 84 4M30 96q45-9 84 4m39-50q41-13 83-3m-83 26q41-13 83-3m-83 26q41-13 83-3" stroke="#697cab" strokeWidth="5" strokeLinecap="round" opacity=".72"/>
+   </g>}
+   {kind==='toolbox'&&<g transform="translate(33 31) rotate(-8 127 90)">
+    <rect x="84" y="12" width="82" height="66" rx="22" stroke={paint('dark')} strokeWidth="12"/>{panel(3,53,243,133,24)}<path d="M4 105h241v60q0 20-20 20H25Q4 185 4 165Z" fill={paint('tone')}/><rect x="107" y="90" width="40" height="36" rx="8" fill={paint('dark')} stroke="#e3e9ff" strokeWidth="2"/><path d="M126 101v11" stroke="#e3e9ff" strokeWidth="3" strokeLinecap="round"/>
+   </g>}
+   {kind==='medal'&&<g transform="translate(76 20) rotate(-8 85 90)">
+    <path d="m39 90-20 113 42-26 32 31 15-96m18-28 28 119-41-26-31 30-20-94" fill={paint('tone')}/><circle cx="85" cy="79" r="73" fill={paint('dark')}/><circle cx="85" cy="74" r="71" fill={paint('face')} stroke="#fff" strokeWidth="2"/><circle cx="85" cy="74" r="57" fill={paint('tone')} stroke="#c9d8ff" strokeWidth="3"/><path d="m59 75 17 17 34-35" stroke="#f6faff" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/>
+   </g>}
+   {kind==='network'&&<g transform="translate(40 43) rotate(-8 120 82)">
+    <path d="M42 92 114 29l76 45-40 67L42 92m72-63 36 112" stroke="#6e87d3" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+    {[ [42,92],[114,29],[190,74],[150,141] ].map(([x,y])=><g key={x}><circle cx={x} cy={y} r="28" fill={paint('tone')}/><circle cx={x} cy={y-4} r="24" fill={paint('face')} stroke="#fff" strokeWidth="2"/><circle cx={x} cy={y-4} r="10" fill="#6a83d5"/></g>)}
+   </g>}
+   {kind==='mail'&&<g transform="translate(37 52) rotate(-9 120 70)">
+    <rect x="2" y="8" width="242" height="144" rx="20" fill={paint('dark')}/>{panel(2,0,242,144,20)}<path d="m15 20 98 72q12 9 24 0l95-72m-217 109 75-61m142 61-74-61" stroke="#7e92c6" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round"/>
+   </g>}
+  </g>
+ </svg>;
+}
+
+function Shelf({id,lead,note,tiles,de,go,onProject}:{id:string;lead:string;note:string;tiles:Tile[];de:boolean;go:LinkTo;onProject?:(id:string)=>(e:React.MouseEvent<HTMLAnchorElement>)=>void}){
+ const rail=useRef<HTMLDivElement>(null);
+ const [edges,setEdges]=useState([true,false]);
+ const sync=()=>{const r=rail.current;if(r){const next=[r.scrollLeft<=4,r.scrollLeft+r.clientWidth>=r.scrollWidth-4];setEdges(old=>old[0]===next[0]&&old[1]===next[1]?old:next)}};
+ useEffect(()=>{const r=rail.current;if(!r)return;sync();const ro=new ResizeObserver(sync);ro.observe(r);return()=>ro.disconnect()},[]);
+ const step=(n:number)=>{const r=rail.current;if(!r)return;const cards=Array.from(r.querySelectorAll('a'));const first=cards[0]?.getBoundingClientRect().left||0;const offsets=cards.map(c=>c.getBoundingClientRect().left-first);const max=r.scrollWidth-r.clientWidth;const current=r.scrollLeft;const target=n>0?(offsets.find(x=>x>current+5)??max):([0,...offsets].reverse().find(x=>x<current-5)??0);r.scrollTo({left:Math.min(max,target),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+ return <section className="mg-shelf" aria-labelledby={id+'-title'}>
+  <h2 className="mg-shelf-heading" id={id+'-title'}>{lead} <span>{note}</span></h2>
+  <div className="mg-shelf-rail" ref={rail} id={id+'-rail'} onScroll={sync}>
+   {tiles.map(tile=><a key={tile.id} data-color={tile.color} className="mg-tile" href={'#'+tile.id} onClick={onProject?onProject(tile.id):go(tile.id)}>
+    <div className="mg-tile-copy"><p>{tile.label}</p><h3>{tile.title}</h3><span>{tile.copy}</span></div>
+    <div className="mg-tile-visual"><Illustration kind={tile.art}/></div><span className="mg-tile-arrow"><Chevron/></span>
+   </a>)}
+  </div>
+  <div className="mg-shelf-controls">
+   <button type="button" aria-label={de?'Vorige Karte: '+lead:'Previous card: '+lead} aria-controls={id+'-rail'} disabled={edges[0]} onClick={()=>step(-1)}><Chevron left/></button>
+   <button type="button" aria-label={de?'Nächste Karte: '+lead:'Next card: '+lead} aria-controls={id+'-rail'} disabled={edges[1]} onClick={()=>step(1)}><Chevron/></button>
+  </div>
+ </section>;
+}
+
+export function Storefront({de,go}:{de:boolean;go:LinkTo}){
+ const label=(en:string,ger:string)=>de?ger:en;
+ const categories:[string,string,string,Art][]=[['impact','Impact','Ergebnisse','timer'],['career','Career','Karriere','book'],['skills','Skills','Skills','toolbox'],['projects','Projects','Projekte','mobile'],['tests','Live test','Live-Test','terminal'],['perf','Performance','Performance','chart'],['domain','Payments','Zahlungen','card'],['ai','AI at work','KI im Einsatz','network'],['more','Credentials','Qualifikationen','medal']];
+ const top:Tile[]=[
+  {id:'impact',art:'timer',color:'rose',label:label('Regression migration','Regressionsmigration'),title:label('3 hours to 45 minutes','3 Stunden auf 45 Minuten'),copy:label('1,500 regression scripts moved to Playwright.','1.500 Regressionsskripte auf Playwright umgestellt.')},
+  {id:'profile',art:'pipeline',color:'blue',label:label('QA automation','QA-Automatisierung'),title:label('Inside the pipeline','Ein Blick in die Pipeline'),copy:label('API and UI regression, from pull request to report.','API- und UI-Regression, vom Pull Request bis zum Report.')},
+  {id:'tests',art:'terminal',color:'lilac',label:label('Try it here','Hier ausprobieren'),title:label('The live test','Der Live-Test'),copy:label('Run 10 real checks right in your browser.','10 echte Prüfungen direkt im Browser ausführen.')},
+  {id:'perf',art:'chart',color:'yellow',label:label('Performance','Performance'),title:label('Measured with JMeter','Mit JMeter gemessen'),copy:label('See load test results from GitHub Actions.','Lasttestergebnisse aus GitHub Actions ansehen.')},
+ ];
+ const projects:Tile[]=[
+  {id:'case-5',art:'card',color:'mint',label:label('Payments','Zahlungsverkehr'),title:'SIMO Payment Switch',copy:label('Read the payment-switch case study.','Fallstudie zum Payment Switch lesen.')},
+  {id:'case-2',art:'mobile',color:'rose',label:label('Mobile testing','Mobile Testing'),title:'Ria Money Transfer',copy:label('Manual testing and Appium automation.','Manuelles Testen und Automatisierung mit Appium.')},
+  {id:'case-7',art:'database',color:'blue',label:label('Data migration','Datenmigration'),title:label('Sybase-to-Oracle Migration','Sybase-zu-Oracle-Migration'),copy:label('Data validation and regression testing.','Datenvalidierung und Regressionstests.')},
+  {id:'case-4',art:'card',color:'lilac',label:label('Card management','Kartenmanagement'),title:label('Piraeus Bank','Piraeus Bank'),copy:label('UAT for a card management system.','UAT für ein Kartenmanagement-System.')},
+ ];
+ const openProject=(id:string)=>(e:React.MouseEvent<HTMLAnchorElement>)=>{e.preventDefault();const btn=document.getElementById(id);if(!btn)return;if(btn.getAttribute('aria-expanded')==='false')btn.click();requestAnimationFrame(()=>jumpTo(id,true))};
+ return <>
+  <header className="mg-store-hero" id="mg-top"><div className="mg-store-intro">
+   <div className="mg-store-title"><p>{label('QA · FINTECH · PAYMENTS','QA · FINTECH · ZAHLUNGSVERKEHR')}</p><h1>Mohamed Ghazal</h1></div>
+   <div className="mg-store-emblem" aria-hidden="true"><svg viewBox="0 0 160 130" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mg-emblem-front" x1=".1" y1="0" x2="1" y2="1"><stop stopColor="#c5e9fc"/><stop offset=".55" stopColor="#4b91de"/><stop offset="1" stopColor="#244a9f"/></linearGradient><linearGradient id="mg-emblem-back" x2="1" y2="1"><stop stopColor="#e2f5ff"/><stop offset="1" stopColor="#688ec9"/></linearGradient></defs><ellipse cx="80" cy="111" rx="47" ry="9" fill="#314e83" opacity=".14"/><g transform="rotate(-13 80 65)"><path d="M48 32h69a11 11 0 0 1 11 11v45a11 11 0 0 1-11 11H48a11 11 0 0 1-11-11V43a11 11 0 0 1 11-11Z" transform="rotate(24 80 65)" fill="url(#mg-emblem-back)" stroke="#f9fdff" strokeWidth="1.5"/><rect x="29" y="32" width="96" height="70" rx="15" fill="#2458a7"/><rect x="29" y="28" width="96" height="70" rx="15" fill="url(#mg-emblem-front)" stroke="#eefaff" strokeWidth="1.6"/><path d="M36 80 115 40m-69 52 73-35" stroke="#fff" strokeOpacity=".2" strokeWidth="2"/><path d="m54 63 15 15 30-30" stroke="#fff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/></g></svg></div>
+   <div className="mg-store-aside"><p>Senior QA Engineer.<br/> Test Automation Lead.</p><a href="#contact" onClick={go('contact')}>{label('Get in touch','Kontakt aufnehmen')} <span aria-hidden="true">↗</span></a></div>
+  </div></header>
+  <nav className="mg-category-wrap" aria-label={label('Browse by topic','Nach Thema stöbern')}>
+   <ul className="mg-category-rail">{categories.map(([id,en,ger,art])=><li key={id}><a className="mg-category" href={'#'+id} onClick={go(id)}><Illustration kind={art}/><span>{label(en,ger)}</span></a></li>)}</ul>
+  </nav>
+  <Shelf id="mg-feature" lead={label('Highlights.','Highlights.')} note={label('QA work, with results you can explore.','QA-Arbeit mit Ergebnissen zum Entdecken.')} tiles={top} de={de} go={go}/>
+  <Shelf id="mg-project-shelf" lead={label('Selected projects.','Ausgewählte Projekte.')} note={label('Across banking and payments.','Aus Banking und Zahlungsverkehr.')} tiles={projects} de={de} go={go} onProject={openProject}/>
+  <div className="mg-all-projects"><a href="#projects" onClick={go('projects')}>{label('Explore all eight projects','Alle acht Projekte ansehen')} <Chevron/></a></div>
+ </>;
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { usePreference } from './preferences';
-import { PortfolioContent } from './portfolio';
+import { Storefront } from './Storefront';
+import { PortfolioContent, PortfolioProfile } from './portfolio';
 import { installLanguage, applyLanguage } from './language';
 import { jumpTo } from './scroll';
 import './original-layout.css';
@@ -66,7 +67,7 @@ export function App(){
    <nav className="mg-nav" ref={nav} aria-label={de?'Portfolio-Navigation':'Portfolio navigation'}>
     <div className="mg-nav-inner">
      <a className="mg-brand" href="#mg-top" onClick={go('mg-top')} aria-label={de?'Portfolio-Startseite':'Portfolio home'}><img src="/apple-touch-icon.png" alt="" width="33" height="33"/><span>Portfolio</span></a>
-     <div className="mg-nav-quick">{sections.filter(([id])=>['impact','career','skills','projects'].includes(id)).map(([id,en,ger])=><a key={id} aria-current={active===id?'location':undefined} href={'#'+id} onClick={go(id)}>{de?ger:en}</a>)}</div>
+     <div className="mg-nav-quick">{sections.filter(([id])=>['impact','career','skills','projects','contact'].includes(id)).map(([id,en,ger])=><a key={id} aria-current={active===id?'location':undefined} href={'#'+id} onClick={go(id)}>{de?ger:en}</a>)}</div>
      <div className="mg-tools">
       <button ref={menuButton} className="mg-icon-control mg-picker" type="button" aria-label={de?'Abschnitte':'Sections'} aria-expanded={menu} aria-controls="mg-section-list" onClick={()=>setMenu(!menu)}><Icon name={menu?'close':'grid'}/></button>
       <button className="mg-icon-control" type="button" aria-label={de?'Switch to English':'Auf Deutsch wechseln'} onClick={()=>setLanguage(de?'en':'de')}><span className="mg-lang">{de?'EN':'DE'}</span></button>
@@ -81,7 +82,7 @@ export function App(){
      <button className="mg-reset" type="button" onClick={()=>setAppearance('system')}>{de?'Systemdarstellung verwenden':'Use system appearance'}{appearance==='system'?' ✓':''}</button>
     </div>
    </nav>
-   <main ref={content} className="mg-content"><PortfolioContent/></main>
+   <main className="mg-content"><Storefront de={de} go={go}/><div ref={content}><PortfolioProfile/><PortfolioContent/></div></main>
   </div>
  </div>;
 }

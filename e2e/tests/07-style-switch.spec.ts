@@ -39,3 +39,21 @@ test('STYLE-02 direct anonymous route has no horizontal overflow @mobile', async
   await expect(page.getByRole('link',{name:'Original Style',exact:true})).toHaveAttribute('href','/');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth + 1));
 });
+
+test('STYLE-03 browse the Store shelves and open a matching case study @mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/apple-style/');
+  await expect(page.getByRole('navigation',{name:'Browse by topic'}).getByRole('link')).toHaveCount(9);
+  const highlights = page.locator('#mg-feature-rail');
+  const next = page.getByRole('button',{name:'Next card: Highlights.'});
+  const previous = page.getByRole('button',{name:'Previous card: Highlights.'});
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeEnabled();
+  await next.click();
+  await expect.poll(() => highlights.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await previous.click();
+  await expect.poll(() => highlights.evaluate(el => el.scrollLeft)).toBe(0);
+  await page.locator('#mg-project-shelf-rail').getByRole('link',{name:/SIMO Payment Switch/}).click();
+  await expect(page.locator('#case-5')).toHaveAttribute('aria-expanded','true');
+  await expect(page.locator('.cv-proj')).toHaveCount(8);
+});
