@@ -1,7 +1,8 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { CaseBody } from './ProjectCards';
 import { translateProjectText } from './language';
 import type { Project } from './ProjectCards';
+import { ProjectMotion, projectMotion } from './ProjectMotion';
 
 type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos';
 type LinkTo = (id:string)=>(event:React.MouseEvent<HTMLAnchorElement>)=>void;
@@ -129,43 +130,49 @@ function Shelf({id,lead,note,tiles,de,go}:{id:string;lead:string;note:string;til
 
 function ProjectShelf({tiles,cases,de}:{tiles:Tile[];cases:Project[];de:boolean}){
  const [active,setActive]=useState<string|null>(null);
- const activeTile=tiles.find(tile=>tile.id===active);
- const selected=activeTile ? cases[Number(activeTile.id.slice(5))-1] : null;
+ const focusNext=useRef<string|null>(null);
  const lead=de?'Projekte.':'Projects.';
- const title='mg-project-shelf-title',details='mg-project-shelf-detail';
+ const title='mg-project-shelf-title';
  const triggerId=(id:string)=>'mg-shelf-'+id;
- const close=(restoreFocus=false)=>{
-  if (restoreFocus && active) document.getElementById(triggerId(active))?.focus({preventScroll:true});
-  setActive(null);
- };
- return <section className="mg-shelf mg-project-shelf" id="mg-project-shelf" aria-labelledby={title} onKeyDown={event=>{
-  if (active && event.key==='Escape') { event.preventDefault();close(true); }
- }}>
+ useLayoutEffect(()=>{
+  if(focusNext.current){document.getElementById(focusNext.current)?.focus({preventScroll:true});focusNext.current=null;}
+ },[active]);
+ const close=(id:string)=>{focusNext.current=triggerId(id);setActive(null);};
+ return <section className="mg-shelf mg-project-shelf" id="mg-project-shelf" aria-labelledby={title}>
   <h2 className="mg-shelf-heading" id={title}>{lead} <span>{de?'Acht Fallstudien aus Banking und Zahlungsverkehr.':'Eight case studies across banking and payments.'}</span></h2>
   <CarouselRail id="mg-project-shelf" caption={lead} de={de}>
    {tiles.map(tile=>{
     const expanded=tile.id===active;
-    return <button key={tile.id} id={triggerId(tile.id)} type="button" data-color={tile.color} className="mg-tile mg-project-tile" aria-expanded={expanded} aria-controls={details} onClick={()=>{
-     setActive(expanded?null:tile.id);
+    const project=cases[Number(tile.id.slice(5))-1];
+    const effect=projectMotion(tile.id);
+    const id=triggerId(tile.id);
+    return <div key={tile.id} className="mg-project-slot" data-open={expanded} data-effect={effect} onKeyDown={event=>{
+     if(expanded&&event.key==='Escape'){event.preventDefault();close(tile.id);}
     }}>
-     <span className="mg-project-tile-surface">
-      <span className="mg-tile-copy"><span className="mg-project-kicker">{tile.label}</span><strong className="mg-project-tile-title">{tile.title}</strong><span>{tile.copy}</span></span>
-      <span className="mg-tile-visual"><Illustration kind={tile.art}/></span><span className="mg-tile-arrow" aria-hidden="true"><Chevron/></span>
-     </span>
-    </button>;
+     <button id={id} type="button" data-color={tile.color} className="mg-tile mg-project-tile" aria-expanded={expanded} aria-controls={id+'-details'} aria-hidden={expanded||undefined} tabIndex={expanded?-1:undefined} onClick={()=>{
+      focusNext.current=id+'-close';setActive(tile.id);
+     }}>
+      <span className="mg-project-tile-surface">
+       <span className="mg-tile-copy"><span className="mg-project-kicker">{tile.label}</span><strong className="mg-project-tile-title">{tile.title}</strong><span>{tile.copy}</span></span>
+       <span className="mg-tile-visual"><Illustration kind={tile.art}/></span>
+       {expanded&&<ProjectMotion effect={effect}/>}
+       <span className="mg-tile-arrow" aria-hidden="true"><Chevron/></span>
+      </span>
+     </button>
+     <div className="mg-project-slot-details" id={id+'-details'} role="region" aria-labelledby={id+'-heading'} hidden={!expanded}>
+      {expanded&&<div className="mg-project-case-paper">
+       <div className="mg-project-case-head">
+        <div><span className="mg-project-case-kicker">{de?'Fallstudie':'Case study'}</span><h3 id={id+'-heading'}>{translateProjectText(project.name,de)}</h3></div>
+        <button id={id+'-close'} type="button" className="mg-project-case-close" aria-label={de?'Fallstudie schließen':'Close case study'} onClick={()=>close(tile.id)}>
+         <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><path d="m5.9 5.9 8.2 8.2m0-8.2-8.2 8.2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"/></svg>
+        </button>
+       </div>
+       <div className="mg-case-text"><CaseBody project={project} german={de}/></div>
+      </div>}
+     </div>
+    </div>;
    })}
   </CarouselRail>
-  <div className="mg-shelf-case" id={details} role="region" aria-labelledby={details+'-title'} hidden={!selected}>
-   {selected&&activeTile&&<div className="mg-shelf-case-paper" key={activeTile.id} data-color={activeTile.color}>
-    <div className="mg-shelf-case-head">
-     <div><span className="mg-shelf-case-kicker">{de?'Fallstudie':'Case study'}</span><h3 id={details+'-title'}>{translateProjectText(selected.name,de)}</h3></div>
-     <button type="button" className="mg-shelf-case-close" aria-label={de?'Fallstudie schließen':'Close case study'} onClick={()=>close(true)}>
-      <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><path d="m5.9 5.9 8.2 8.2m0-8.2-8.2 8.2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"/></svg>
-     </button>
-    </div>
-    <div className="mg-case-text"><CaseBody project={selected} german={de}/></div>
-   </div>}
-  </div>
  </section>;
 }
 
