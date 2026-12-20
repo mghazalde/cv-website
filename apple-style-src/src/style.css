@@ -449,3 +449,5 @@ html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark]
 .mg-host .mg-payment-mark .cv-logo-dc,.mg-host .mg-payment-detail-mark .cv-logo-dc{color:#075987}
 .mg-host .mg-illustrated-slot:has(.mg-payment-mark) :is(.mg-project-tile-title,.mg-highlight-head h3){text-transform:uppercase}
 .mg-host .mg-info-payment-copy{margin:4px 0;font-size:1rem;line-height:1.55;color:var(--ink2)}
+
+.mg-host :is(#mg-highlight-profile-details,#mg-highlight-tests-details) .mg-highlight-body{overflow-anchor:none}
