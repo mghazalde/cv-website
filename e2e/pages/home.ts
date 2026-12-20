@@ -12,14 +12,14 @@ export class HomePage extends BasePage {
   readonly firstButton = this.locate('.cv-btn').first();
   readonly downloadLinks = this.locate('a[download]');
 
-  /** Open the site and wait until the hero heading is on screen. */
+  /** Open Classic Portfolio and wait until the hero heading is on screen. */
   async open() {
-    await this.page.goto('/');
+    await this.page.goto('/classic/');
     await expect(this.heading).toBeVisible();
   }
-  /** Plain navigation to the home page, returning the response (no waiting for the hero). */
+  /** Plain navigation to Classic Portfolio, returning the response (no waiting for the hero). */
   async load(): Promise<Response | null> {
-    return this.page.goto('/');
+    return this.page.goto('/classic/');
   }
   async reload() {
     await this.page.reload();

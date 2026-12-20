@@ -1,32 +1,33 @@
 import { test, expect } from '@playwright/test';
 
-test('STYLE-01 open and return without sign-in; inherit settings @mobile', async ({page}, info) => {
+test('STYLE-01 Interactive is the homepage and the named switch preserves preferences @mobile', async ({page}, info) => {
   const unrelated: string[] = [];
   page.on('request', request => {
     if (/\binstinct\.com\b/.test(request.url())) unrelated.push(request.url());
   });
   await page.goto('/');
-  const control = page.getByRole('link', {name: 'Apple Style', exact: true});
-  await expect(page.locator('#cv-theme + .cv-style-link')).toBeVisible();
-  if (info.project.name === 'desktop') {
-    await control.hover();
-    await expect.poll(() => control.evaluate(el => getComputedStyle(el,'::after').visibility)).toBe('visible');
-    expect(await control.evaluate(el => getComputedStyle(el,'::after').content)).toBe('"Apple Style"');
-    await control.focus();
-    await page.keyboard.press('Enter');
-  } else {
-    await control.tap();
-  }
-  await expect(page).toHaveURL(/\/apple-style\/$/);
-  await expect(page.locator('main h1')).toHaveText(/Mohamed\s*Ghazal/);
-  expect(page.frames()).toHaveLength(1);
+  await expect(page.locator('.mg-store-title h1')).toHaveText('Mohamed Ghazal');
   await expect(page.locator('#projects .mg-project-tile')).toHaveCount(8);
+  await expect(page.locator('.mg-case-grid, .mg-case-card')).toHaveCount(0);
+  expect(page.frames()).toHaveLength(1);
   await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
   await page.getByRole('button',{name:'Hellmodus einschalten'}).click();
-  await expect(page.locator('html')).toHaveAttribute('lang','de');
   await expect(page.getByRole('link',{name:'Lebenslauf herunterladen (PDF)'})).toHaveAttribute('href','/Mohamed_Ghazal_CV_DE.pdf');
-  await page.getByRole('link',{name:'Originalansicht',exact:true}).click();
-  await expect(control).toBeVisible();
+  const classic = page.getByRole('link', {name: 'Classic Portfolio', exact: true});
+  await expect(classic).toHaveAttribute('href','/classic/');
+  if (info.project.name === 'desktop') {
+    await classic.focus();
+    await page.keyboard.press('Enter');
+  } else {
+    await classic.tap();
+  }
+  await expect(page).toHaveURL(/\/classic\/$/);
+  await expect(page.locator('h1.cv-h1')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang','de');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await page.getByRole('link',{name:'Interactive Portfolio',exact:true}).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(classic).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang','de');
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   expect(unrelated).toEqual([]);
@@ -36,13 +37,13 @@ test('STYLE-02 direct anonymous route has no horizontal overflow @mobile', async
   const response = await page.goto('/apple-style/');
   expect(response?.status()).toBe(200);
   await expect(page.locator('main h1')).toHaveText(/Mohamed\s*Ghazal/);
-  await expect(page.getByRole('link',{name:'Original Style',exact:true})).toHaveAttribute('href','/');
+  await expect(page.getByRole('link',{name:'Classic Portfolio',exact:true})).toHaveAttribute('href','/classic/');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth + 1));
 });
 
 test('STYLE-03 browse the Store shelves and open a matching case study @mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/apple-style/');
+  await page.goto('/');
   await expect(page.locator('.mg-store-emblem path[data-mark=mg]')).toBeVisible();
   await expect(page.getByRole('navigation',{name:'Browse by topic'}).getByRole('link')).toHaveCount(9);
   const highlights = page.locator('#mg-feature-rail');
@@ -61,7 +62,7 @@ test('STYLE-03 browse the Store shelves and open a matching case study @mobile',
 
 test('STYLE-04 all eight projects are in one row and open their own case study @mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/apple-style/');
+  await page.goto('/');
   const shelf = page.getByRole('region', {name:/^Projects\. Eight case studies/});
   const rail = shelf.locator('#mg-project-shelf-rail');
   const cards = rail.locator('.mg-project-tile');
@@ -126,7 +127,7 @@ test('STYLE-04 all eight projects are in one row and open their own case study @
 
 test('STYLE-05 Career shows six working role cards and links skill evidence @mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/apple-style/');
+  await page.goto('/');
   const career = page.locator('#career');
   const cards = career.locator('#mg-career-rail .mg-role-card');
   const reveals = career.locator('.mg-role-reveal:visible');
@@ -180,7 +181,7 @@ test('STYLE-05 Career shows six working role cards and links skill evidence @mob
 });
 
 test('STYLE-06 Career cards show locally bundled employer marks @mobile', async ({page}) => {
-  await page.goto('/apple-style/#career');
+  await page.goto('/#career');
   const logos = page.locator('#mg-career-rail .mg-role-brand');
   await expect(logos).toHaveCount(6);
   expect(await logos.evaluateAll(nodes => nodes.map(el => el.getAttribute('data-company')))).toEqual(['epay','epay','its','its','its','aboul-fotouh']);
@@ -194,7 +195,7 @@ test('STYLE-06 Career cards show locally bundled employer marks @mobile', async 
 });
 
 test('STYLE-07 AI workflow preserves its five illustrated cards in both languages @mobile', async ({page}) => {
-  await page.goto('/apple-style/#ai');
+  await page.goto('/#ai');
   const tiles = page.locator('#ai .mg-ai-card');
   await expect(tiles.locator('h3')).toHaveText(['Draft','Review before merge','Triage','Guidelines','Guardrails']);
   await expect(tiles.locator('svg[aria-hidden=true]')).toHaveCount(5);
@@ -207,7 +208,7 @@ test('STYLE-07 AI workflow preserves its five illustrated cards in both language
 
 test('STYLE-08 Projects navigation targets the single illustrated shelf @mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/apple-style/#projects');
+  await page.goto('/#projects');
   const shelf = page.getByRole('region', {name:/^Projects\. Eight case studies/});
   await expect(shelf).toHaveAttribute('id','projects');
   await expect(shelf.getByRole('heading')).toBeInViewport();
@@ -228,7 +229,7 @@ test('STYLE-08 Projects navigation targets the single illustrated shelf @mobile'
 
 test('Toolbox and Payments covers give way to details in the same slot @mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/apple-style/#skills');
+  await page.goto('/#skills');
   const skills=page.locator('#skills'), domain=page.locator('#domain');
   await expect(skills.locator('.mg-illustrated-cover')).toHaveCount(9);
   await expect(skills.locator('.mg-illustrated-cover .mg-illustration')).toHaveCount(9);
@@ -284,7 +285,7 @@ test('Toolbox and Payments covers give way to details in the same slot @mobile',
 
 test('Highlights replace their own covers with the interactive sections without jumping @mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/apple-style/#mg-feature');
+  await page.goto('/#mg-feature');
   const shelf=page.locator('#mg-feature');
   const cards=shelf.locator('.mg-highlight-cover');
   await expect(cards).toHaveCount(4);
@@ -325,7 +326,7 @@ test('Highlights replace their own covers with the interactive sections without 
 
 test('Pipeline playback and live test auto-follow only inside their open Highlight @mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.goto('/apple-style/#mg-feature');
+  await page.goto('/#mg-feature');
   const snapshot=()=>page.evaluate(()=>[window.scrollY,document.querySelector('#mg-feature-rail')!.scrollLeft]);
   const pipeline=page.locator('#mg-highlight-profile-details');
   const pipeBody=pipeline.locator('.mg-highlight-body');
@@ -371,7 +372,7 @@ test('Pipeline playback and live test auto-follow only inside their open Highlig
 
 test('Toolbox skill picks keep the page still and evidence opens only its named Career role @mobile', async ({page}, info) => {
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/apple-style/#skills');
+  await page.goto('/#skills');
   const toolbox=page.locator('#skills'), rail=toolbox.locator('#mg-toolbox-rail'), career=page.locator('#career');
   const manual=toolbox.locator('#mg-skill-group-2').locator('..');
   await toolbox.getByRole('button',{name:'Next card: Toolbox'}).click();
@@ -396,7 +397,7 @@ test('Toolbox skill picks keep the page still and evidence opens only its named 
   await expect(target.locator('#mg-career-detail-r6')).toBeVisible();
   await expect(target.getByRole('button',{name:'Close role details'})).toBeFocused();
   await expect.poll(()=>target.evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('.mg-nav')!.getBoundingClientRect().bottom-12))).toBeLessThan(3);
-  await page.goto('/apple-style/#skills');
+  await page.goto('/#skills');
   await page.reload();
   await expect(career.locator('.mg-role-reveal:visible')).toHaveCount(0);
   await expect(toolbox.locator('.cv-tag[aria-pressed=true]')).toHaveCount(0);

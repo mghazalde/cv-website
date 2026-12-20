@@ -61,18 +61,17 @@ export function App(){
   document.addEventListener('click',click);document.addEventListener('keydown',key);return()=>{document.removeEventListener('click',click);document.removeEventListener('keydown',key)};
  },[menu]);
  const go=(id:string)=>(event:React.MouseEvent<HTMLAnchorElement>)=>{event.preventDefault();setMenu(false);jumpTo(id,true)};
- const originalLabel=de?'Originalansicht':'Original Style';
- return <div className="mg-host">
+  return <div className="mg-host">
   <div className="cv-root mg-scroll" ref={pane} data-theme={theme} lang={language}>
    <nav className="mg-nav" ref={nav} aria-label={de?'Portfolio-Navigation':'Portfolio navigation'}>
     <div className="mg-nav-inner">
-     <a className="mg-brand" href="#mg-top" onClick={go('mg-top')} aria-label={de?'Portfolio-Startseite':'Portfolio home'}><img src="/apple-touch-icon.png" alt="" width="33" height="33"/><span>Portfolio</span></a>
+     <a className="mg-brand" href="#mg-top" onClick={go('mg-top')} aria-label={de?'Interactive Portfolio: Startseite':'Interactive Portfolio: Home'}><img src="/apple-touch-icon.png" alt="" width="33" height="33"/><span>Interactive Portfolio</span></a>
      <div className="mg-nav-quick">{sections.filter(([id])=>['impact','career','skills','projects','contact'].includes(id)).map(([id,en,ger])=><a key={id} aria-current={active===id?'location':undefined} href={'#'+id} onClick={go(id)}>{de?ger:en}</a>)}</div>
      <div className="mg-tools">
       <button ref={menuButton} className="mg-icon-control mg-picker" type="button" aria-label={de?'Abschnitte':'Sections'} aria-expanded={menu} aria-controls="mg-section-list" onClick={()=>setMenu(!menu)}><Icon name={menu?'close':'grid'}/></button>
       <button className="mg-icon-control" type="button" aria-label={de?'Switch to English':'Auf Deutsch wechseln'} onClick={()=>setLanguage(de?'en':'de')}><span className="mg-lang">{de?'EN':'DE'}</span></button>
       <button className="mg-icon-control" type="button" aria-label={theme==='light'?(de?'Dunkelmodus einschalten':'Switch to dark mode'):(de?'Hellmodus einschalten':'Switch to light mode')} onClick={()=>setAppearance(theme==='light'?'dark':'light')}><Icon name={theme==='light'?'moon':'sun'}/></button>
-      <a className="mg-icon-control mg-style-return" href="/" aria-label={originalLabel} data-tip={originalLabel}><Icon name="original"/></a>
+      <a className="mg-icon-control mg-view-switch" href="/classic/">Classic Portfolio</a>
       <a className="mg-icon-control mg-pdf" href={pdf} target="_blank" rel="noopener noreferrer" aria-label={cvLabel} title={cvLabel}><Icon name="pdf"/><span>CV</span></a>
      </div>
     </div>
