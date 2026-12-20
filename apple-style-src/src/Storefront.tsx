@@ -4,11 +4,11 @@ import { translateProjectText } from './language';
 import type { Project } from './ProjectCards';
 import { ProjectMotion, projectMotion } from './ProjectMotion';
 
-type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos';
+type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos'|'checklist'|'api'|'code'|'ai';
 type LinkTo = (id:string)=>(event:React.MouseEvent<HTMLAnchorElement>)=>void;
 type Tile = {id:string; art:Art; color:string; label:string; title:string; copy:string};
 export function Chevron({left=false}:{left?:boolean}) { return <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={left?'m12 5-5 5 5 5':'m8 5 5 5-5 5'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round"/></svg> }
-function Illustration({kind}:{kind:Art}) {
+export function Illustration({kind}:{kind:Art}) {
  const uid=useId().replace(/[^a-z\d_-]/gi,''); const paint=(k:string)=>`url(#${uid}-${k})`;
  const ink='#1d284b', cloud='#eff8ff', dark='#12192d';
  const panel=(x:number,y:number,w:number,h:number,r=14)=> <rect x={x} y={y} width={w} height={h} rx={r} fill={paint('face')} stroke="#fff" strokeOpacity=".62"/>;
@@ -41,6 +41,29 @@ function Illustration({kind}:{kind:Art}) {
     {[61,109,158,207].map((x,i)=><circle key={i} cx={x} cy="81" r="8" fill={i===3?'#61c8a1':'#606ad5'} stroke="#f5f7ff" strokeWidth="3"/>)}
     {[61,109,158,207].map((x,i)=><circle key={i} cx={x} cy="129" r="8" fill={i===3?'#a3acd2':'#606ad5'} stroke="#f5f7ff" strokeWidth="3"/>)}
     <circle cx="231" cy="163" r="32" fill="#2762b1"/><circle cx="231" cy="159" r="30" fill={paint('tone')} stroke="#edf1ff" strokeWidth="2"/><path d="m217 159 9 9 18-18" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+   </g>}
+   {kind==='checklist'&&<g transform="translate(80 15) rotate(-8 82 104)">
+    <rect x="5" y="11" width="157" height="205" rx="18" fill={paint('dark')}/>{panel(0,4,157,205,17)}
+    <path d="M47 0h64v24H47z" fill={paint('tone')} stroke="#e3ebff" strokeWidth="2"/>
+    {[55,92,129,166].map((y,i)=><g key={y}><rect x="19" y={y} width="19" height="19" rx="5" fill={i<3?'#90ddbd':'#c5d0eb'}/>{i<3&&<path d={`m23 ${y+9} 4 4 7-8`} stroke="#245447" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/>}<path d={`M53 ${y+9}h${i===1?61:77}`} stroke="#7286af" strokeWidth="5" strokeLinecap="round"/></g>)}
+   </g>}
+   {kind==='api'&&<g transform="translate(27 34) rotate(-8 130 90)">
+    {panel(0,28,97,134,19)}{panel(160,28,97,134,19)}
+    <rect x="12" y="46" width="73" height="94" rx="11" fill={paint('dark')}/><rect x="172" y="46" width="73" height="94" rx="11" fill={paint('dark')}/>
+    <path d="M80 73h99l-16-13m16 56H80l16 13" stroke="#dabdff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M28 64h31M28 85h23M193 105h33m-33 19h23" stroke="#8ca1e3" strokeWidth="4" strokeLinecap="round"/>
+    <circle cx="123" cy="73" r="10" fill="#c2f2df" stroke="#edefff" strokeWidth="3"/><circle cx="138" cy="116" r="10" fill="#f9bddb" stroke="#edefff" strokeWidth="3"/>
+   </g>}
+   {kind==='code'&&<g transform="translate(23 52) rotate(-9 133 82)">
+    {panel(8,3,251,160,22)}<path d="M10 43h248" stroke="#9aa9d4" strokeWidth="2"/>
+    {[31,43,55].map((x,i)=><circle key={x} cx={x} cy="25" r="4" fill={['#ec8fa9','#e5bd59','#77d0b0'][i]}/>)}
+    <path d="m94 66-32 27 32 28m87-55 32 27-32 28m-28-66-30 76" stroke="#545bc0" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round"/>
+   </g>}
+   {kind==='ai'&&<g transform="translate(28 34) rotate(-8 130 91)">
+    <rect x="1" y="34" width="216" height="150" rx="19" fill={paint('dark')} stroke="#9eafe0" strokeWidth="3"/>
+    <path d="M3 68h212m-185 26h86m-86 23h63m-63 22h110" stroke="#a0aed4" strokeWidth="5" strokeLinecap="round"/>
+    <path d="m181 0 11 34 35 11-35 11-11 35-11-35-35-11 35-11Zm55 68 6 17 18 6-18 6-6 18-6-18-18-6 18-6Z" fill={paint('face')} stroke="#fff0fa" strokeWidth="2"/>
+    <path d="m178 20 6 19 20 6-20 6-6 20-6-20-20-6 20-6Z" fill="#d98bbe"/>
    </g>}
    {kind==='terminal'&&<g transform="translate(22 42) rotate(-8 134 84)">
     <rect x="7" y="10" width="254" height="166" rx="21" fill={paint('dark')} stroke="#3c446b" strokeWidth="3"/>
@@ -177,7 +200,7 @@ function HighlightShelf({tiles,de,renderSection}:{tiles:Tile[];de:boolean;render
      </button>
      <div className="mg-project-slot-details mg-highlight-details" id={id+'-details'} role="region" aria-labelledby={id+'-title'} hidden={!expanded}>
       {expanded&&<>
-       <header className="mg-highlight-head"><h3 id={id+'-title'}>{tile.label}</h3><button id={id+'-close'} type="button" className="mg-project-case-close" aria-label={de?'Abschnitt schließen':'Close section'} onClick={()=>close(id)}>
+       <header className="mg-highlight-head"><h3 id={id+'-title'}>{de&&tile.id==='impact'?'Migration':tile.label}</h3><button id={id+'-close'} type="button" className="mg-project-case-close" aria-label={de?'Abschnitt schließen':'Close section'} onClick={()=>close(id)}>
         <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><path d="m5.9 5.9 8.2 8.2m0-8.2-8.2 8.2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"/></svg>
        </button></header>
        <div className="mg-highlight-body" role="group" aria-label={de?'Abschnittsinhalt':'Section content'} tabIndex={0}>{renderSection(tile.id)}</div>

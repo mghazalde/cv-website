@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { CarouselRail, Illustration, Chevron } from './Storefront';
 
 type Tone = 'blue'|'mint'|'violet'|'rose'|'amber';
 type Effect = 'scan'|'tap'|'flow'|'stack'|'pulse'|'spark'|'swipe'|'page';
@@ -52,6 +53,35 @@ function InfoCard({id,title,look,brand,open,change,de,children}:{id:string;title
  </article>;
 }
 
+const skillArt = {
+ 'Web automation':['terminal','blue'],'Manual testing':['checklist','mint'],'Mobile':['mobile','lilac'],'API':['api','rose'],
+ 'Database':['database','blue'],'CI/CD and tools':['pipeline','mint'],'Languages':['code','lilac'],
+ 'Performance and monitoring':['chart','yellow'],'AI coding tools':['ai','rose'],
+} as const;
+function ToolboxSlot({id,title,open,change,de,children}:{id:string;title:string;open:boolean;change:(open:boolean)=>void;de:boolean;children:ReactNode}){
+ const [art,color]=skillArt[title as keyof typeof skillArt];
+ const [,tone,effect]=toolbox[title];
+ const next=useRef<'cover'|'close'|null>(null),cover=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null);
+ useLayoutEffect(()=>{if(next.current)(next.current==='cover'?cover.current:close.current)?.focus({preventScroll:true});next.current=null;},[open]);
+ const dismiss=()=>{next.current='cover';change(false);};
+ return <article className="mg-toolbox-slot" data-tone={tone} data-effect={effect} data-open={open} onKeyDown={event=>{
+  if(open&&event.key==='Escape'){event.preventDefault();dismiss();}
+ }}>
+  <button ref={cover} id={id} type="button" data-color={color} className="mg-tile mg-project-tile mg-toolbox-cover" aria-expanded={open} aria-controls={id+'-details'} aria-hidden={open||undefined} tabIndex={open?-1:undefined} onClick={()=>{next.current='close';change(true);}}>
+   <span className="mg-project-tile-surface">
+    <span className="mg-tile-copy"><span className="mg-project-kicker">{de?'Werkzeugkasten':'Toolbox'}</span><strong className="mg-project-tile-title">{title}</strong></span>
+    <span className="mg-tile-visual"><Illustration kind={art}/></span>
+    <span className="mg-toolbox-trace" aria-hidden="true"/>
+    <span className="mg-tile-arrow" aria-hidden="true"><Chevron/></span>
+   </span>
+  </button>
+  <div className="mg-project-slot-details mg-toolbox-detail" id={id+'-details'} role="region" aria-labelledby={id+'-label'} hidden={!open}>
+   <header className="mg-highlight-head"><h3 id={id+'-label'}>{title}</h3><button ref={close} type="button" className="mg-project-case-close" aria-label={de?'Details schließen':'Close details'} onClick={dismiss}><svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5.9 5.9 8.2 8.2m0-8.2-8.2 8.2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"/></svg></button></header>
+   <div className="mg-highlight-body" role="group" aria-label={de?'Tools und Nachweise':'Tools and evidence'} tabIndex={0}>{children}</div>
+  </div>
+ </article>;
+}
+
 type SkillGroup = {group:string;items:string[];cap?:string};
 export function ToolboxCards({groups,selected,pick,proof,de}:{groups:SkillGroup[];selected:string|null;pick:(skill:string)=>void;proof:(skill:string)=>ReactNode;de:boolean}){
  const [search,setSearch]=useState('');
@@ -67,17 +97,16 @@ export function ToolboxCards({groups,selected,pick,proof,de}:{groups:SkillGroup[
  };
  return <div className="mg-toolbox-cards">
   <div className="mg-toolbox-controls">
-   <input type="search" className="cv-input" placeholder={de?'Tool suchen, z. B. Jenkins':'Find a tool, e.g. Jenkins'} value={search} onChange={e=>{setSearch(e.target.value);setClosedSearch(new Set());}} aria-label="Search skills"/>
+   <input type="search" className="cv-input" placeholder={de?'Tool suchen':'Search tools'} value={search} onChange={e=>{setSearch(e.target.value);setClosedSearch(new Set());}} aria-label="Search skills"/>
    <button type="button" className="mg-info-all" onClick={allShown} disabled={!shown.length}>{de?(all?'Alle schließen':'Alle öffnen'):(all?'Collapse all':'Expand all')}</button>
   </div>
-  <div className="mg-info-grid mg-skill-cards" id="mg-skill-cards">
-   {shown.map(({group,index,items})=><InfoCard key={group.group} id={`mg-skill-group-${index+1}`} title={group.group} look={toolbox[group.group]} de={de} open={q?!closedSearch.has(group.group):opened.has(group.group)} change={open=>setOpen(group.group,open)}>
+  {shown.length?<CarouselRail key={q} id="mg-toolbox" caption={de?'Werkzeugkasten':'Toolbox'} de={de}>
+   {shown.map(({group,index,items})=><ToolboxSlot key={group.group} id={`mg-skill-group-${index+1}`} title={group.group} de={de} open={q?!closedSearch.has(group.group):opened.has(group.group)} change={open=>setOpen(group.group,open)}>
     <div className="cv-tags">{items.map(item=><button key={item} type="button" className={'cv-tag'+(q?' is-hit':'')+(selected===item?' is-on':'')} aria-pressed={selected===item} onClick={()=>pick(item)}>{item}</button>)}</div>
     {group.cap&&!q&&<p className="cv-muted cv-gcap">{group.cap}</p>}
     {selected&&items.includes(selected)&&proof(selected)}
-   </InfoCard>)}
-   {!shown.length&&<p className="cv-muted">Nothing on the CV matches that search.</p>}
-  </div>
+   </ToolboxSlot>)}
+  </CarouselRail>:<p className="cv-muted">Nothing on the CV matches that search.</p>}
  </div>;
 }
 
