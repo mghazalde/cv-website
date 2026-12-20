@@ -105,28 +105,42 @@ test('STYLE-05 Career shows six working role cards and links skill evidence @mob
   await page.goto('/apple-style/');
   const career = page.locator('#career');
   const cards = career.locator('#mg-career-rail .mg-role-card');
-  const detail = career.locator('#mg-career-detail');
+  const reveals = career.locator('.mg-role-reveal:visible');
   await expect(cards).toHaveCount(6);
-  await expect(cards.first()).toHaveAttribute('aria-pressed','true');
-  await expect(detail.getByRole('heading')).toHaveText('Test Automation Team Lead');
+  await expect(reveals).toHaveCount(0);
+  const colors = await cards.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
+  expect(new Set(colors).size).toBe(1);
   await expect(career.getByRole('button',{name:'Previous card: Career'})).toBeDisabled();
   for (let i = 0; i < 6; i++) {
     const card = cards.nth(i);
     const title = await card.locator('.mg-role-title').innerText();
+    const id = (await card.getAttribute('aria-controls'))!;
+    const details = card.locator(`xpath=..`).locator(`#${id}`);
     await card.click();
-    await expect(card).toHaveAttribute('aria-pressed','true');
-    await expect(detail.getByRole('heading')).toHaveText(title);
-    await expect(detail.getByRole('listitem').first()).toBeVisible();
+    await expect(card).toHaveAttribute('aria-expanded','true');
+    await expect(reveals).toHaveCount(1);
+    await expect(details.getByRole('heading')).toHaveText(title);
+    await expect(details.getByRole('listitem').first()).toBeVisible();
+    await expect(card).toBeHidden();
   }
   await expect(career.getByRole('button',{name:'Next card: Career'})).toBeDisabled();
+  const lastClose = reveals.getByRole('button',{name:'Close role details'});
+  await expect(lastClose).toBeFocused();
+  await lastClose.press('Escape');
+  await expect(reveals).toHaveCount(0);
+  await expect(cards.last()).toBeFocused();
+  await cards.last().press('Enter');
+  await expect(reveals).toHaveCount(1);
+  await lastClose.click();
+  await expect(reveals).toHaveCount(0);
   await expect(career.getByRole('heading',{name:'Time by focus'})).toBeVisible();
   await expect(career.getByRole('heading',{name:'Years by country'})).toBeVisible();
   await page.getByRole('searchbox',{name:'Search skills'}).or(page.getByRole('textbox',{name:'Search skills'})).fill('Oracle DB');
   await page.getByRole('button',{name:'Oracle DB',exact:true}).click();
   await page.getByRole('button',{name:'See matching career cards'}).click();
-  await expect(career.locator('#mg-career-role-r3')).toHaveAttribute('aria-pressed','true');
-  await expect(career.getByText('Matching experience',{exact:true})).toBeInViewport();
-  await expect(detail).toContainText('International Turnkey Systems');
+  await expect(career.locator('#mg-career-role-r3')).toHaveAttribute('aria-expanded','true');
+  await expect(reveals.getByText('Matching experience',{exact:true})).toBeInViewport();
+  await expect(reveals).toContainText('International Turnkey Systems');
   await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
   await expect(career.getByRole('button',{name:'Nächste Karte: Karriere'})).toBeVisible();
   await expect(cards.first().locator('.mg-role-years')).toHaveText(/2022–heute/);
@@ -157,4 +171,34 @@ test('STYLE-07 AI workflow preserves its five illustrated cards in both language
   await expect(tiles.locator('h3')).toHaveText(['Entwurf','Review vor dem Merge','Fehleranalyse','Richtlinien','Leitplanken']);
   await expect(tiles.last().locator('p')).toContainText('ohne menschliches Review');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
+test('STYLE-08 numbered projects reveal their full case in place @mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/apple-style/#projects');
+  const projects = page.locator('#projects .mg-case-card');
+  await expect(projects).toHaveCount(8);
+  await expect(projects.locator('.mg-case-toggle[aria-expanded=true]')).toHaveCount(0);
+  for (let i = 0; i < 8; i++) {
+    const card = projects.nth(i);
+    const toggle = card.locator('.mg-case-toggle');
+    const panel = card.locator('.mg-case-panel');
+    const start = await card.evaluate(el => ({top: el.getBoundingClientRect().top + scrollY, left: el.getBoundingClientRect().left}));
+    await expect(toggle).toHaveAttribute('id',`case-${i+1}`);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded','true');
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('dt')).toHaveText(['Problem','Work','Tools','Result']);
+    expect(await panel.locator('dd').evaluateAll(xs => xs.every(x => x.textContent?.trim()))).toBe(true);
+    expect(await card.evaluate(el => ({top: el.getBoundingClientRect().top + scrollY, left: el.getBoundingClientRect().left}))).toEqual(start);
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+    await toggle.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+  }
+  await projects.first().locator('.mg-case-toggle').press('Space');
+  await expect(projects.first().locator('.mg-case-panel')).toBeVisible();
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  await expect(projects.first().locator('.mg-case-panel')).toBeVisible();
+  await expect(projects.first().locator('dt').last()).toHaveText('Ergebnis');
 });
