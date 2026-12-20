@@ -458,6 +458,10 @@ test('The Languages and Contact card sits above the footer, and Contact links st
   await expect(final.getByRole('heading',{name:'Languages'})).toBeVisible();
   await expect(final.getByRole('heading',{name:'Contact'})).toBeInViewport();
   expect(await final.evaluate(el=>[el.previousElementSibling?.id,el.nextElementSibling?.tagName])).toEqual(['perf','FOOTER']);
+  const contactCard = await final.locator('.cv-card').boundingBox();
+  const performanceCard = await page.locator('#perf .cv-pcard').boundingBox();
+  expect(Math.abs(contactCard!.x - performanceCard!.x)).toBeLessThan(1);
+  expect(Math.abs(contactCard!.width - performanceCard!.width)).toBeLessThan(1);
   await expect(final.getByRole('link',{name:'Send an email'})).toHaveAttribute('href',/^mailto:/);
   await expect(final.getByRole('link',{name:'LinkedIn profile'})).toHaveAttribute('href',/^https:\/\/www\.linkedin\.com\//);
   await expect(final.getByRole('link',{name:'GitHub profile'})).toHaveAttribute('href',/^https:\/\/github\.com\//);
