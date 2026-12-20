@@ -46,20 +46,20 @@ export class NavBar extends BasePage {
   async progressScale(): Promise<number> {
     return this.progress.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
   }
-  /** Left edge of the first icon, right edge of the theme icon, and the hero grid edges they should line up with. */
+  /** Left edge of the first icon, right edge of the Apple Style icon, and the hero grid edges they should line up with. */
   async alignmentEdges() {
     return this.page.evaluate(() => {
       const left = document.querySelector('.cv-navic[data-id=impact] svg')!.getBoundingClientRect().left;
-      const right = document.querySelector('#cv-theme button svg')!.getBoundingClientRect().right;
+      const right = document.querySelector('.cv-style-link svg')!.getBoundingClientRect().right;
       const h = document.querySelector('.cv-herogrid')!.getBoundingClientRect();
       return { left, right, hl: h.left, hr: h.right };
     });
   }
-  /** Bounding boxes of the burger, the language button and the theme button. */
+  /** Bounding boxes of the burger, language, theme and Apple Style controls. */
   async phoneRects() {
     return this.page.evaluate(() => {
       const b = (s: string) => document.querySelector(s)!.getBoundingClientRect();
-      return { burger: b('.cv-burger'), lang: b('#cv-lang button'), theme: b('#cv-theme button') };
+      return { burger: b('.cv-burger'), lang: b('#cv-lang button'), theme: b('#cv-theme button'), style: b('.cv-style-link') };
     });
   }
 }

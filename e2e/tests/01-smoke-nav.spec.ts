@@ -128,7 +128,7 @@ test.describe('Navigation bar', () => {
     await expect(icons.nth(3)).toHaveCSS('background-image', /gradient/);
   });
 
-  test('NAV-ALIGN header content lines up with the page content, language and theme end at the right edge', async ({ site }) => {
+  test('NAV-ALIGN header content lines up with the page content, the control group ends at the right edge', async ({ site }) => {
     await site.nav.setViewport(1280, 800);
     await site.open();
     await site.home.waitForNavScript();
@@ -163,15 +163,16 @@ test.describe('Navigation bar', () => {
     await expect(fab).toHaveAttribute('data-tip', /Lebenslauf/);
   });
 
-  test('NAV-MOB On the phone, language and theme sit at the right edge, menu at the left', async ({ site }) => {
+  test('NAV-MOB On the phone, language, theme and Apple Style sit at the right edge, menu at the left', async ({ site }) => {
     await site.nav.setViewport(390, 800);
     await site.open();
     await expect(site.nav.burger).toBeVisible();
     await expect(site.controls.themeBtn).toBeVisible();
     const r = await site.nav.phoneRects();
     expect(r.burger.left).toBeLessThan(24);
-    expect(390 - r.theme.right).toBeLessThan(20);
+    expect(390 - r.style.right).toBeLessThan(20);
     expect(r.lang.right).toBeLessThanOrEqual(r.theme.left + 1);
+    expect(r.theme.right).toBeLessThanOrEqual(r.style.left + 1);
     expect(r.lang.left).toBeGreaterThan(r.burger.right + 60);
   });
 

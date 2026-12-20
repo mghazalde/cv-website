@@ -1,0 +1,41 @@
+import { test, expect } from '@playwright/test';
+
+test('STYLE-01 open and return without sign-in; inherit settings @mobile', async ({page}, info) => {
+  const unrelated: string[] = [];
+  page.on('request', request => {
+    if (/\binstinct\.com\b/.test(request.url())) unrelated.push(request.url());
+  });
+  await page.goto('/');
+  const control = page.getByRole('link', {name: 'Apple Style', exact: true});
+  await expect(page.locator('#cv-theme + .cv-style-link')).toBeVisible();
+  if (info.project.name === 'desktop') {
+    await control.hover();
+    await expect.poll(() => control.evaluate(el => getComputedStyle(el,'::after').visibility)).toBe('visible');
+    expect(await control.evaluate(el => getComputedStyle(el,'::after').content)).toBe('"Apple Style"');
+    await control.focus();
+    await page.keyboard.press('Enter');
+  } else {
+    await control.tap();
+  }
+  await expect(page).toHaveURL(/\/apple-style\/$/);
+  await expect(page.locator('main h1')).toHaveText(/Mohamed\s*Ghazal/);
+  expect(page.frames()).toHaveLength(1);
+  await expect(page.locator('.cv-proj')).toHaveCount(8);
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  await page.getByRole('button',{name:'Hellmodus einschalten'}).click();
+  await expect(page.locator('html')).toHaveAttribute('lang','de');
+  await expect(page.getByRole('link',{name:'Lebenslauf herunterladen (PDF)'})).toHaveAttribute('href','/Mohamed_Ghazal_CV_DE.pdf');
+  await page.getByRole('link',{name:'Originalansicht',exact:true}).click();
+  await expect(control).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang','de');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  expect(unrelated).toEqual([]);
+});
+
+test('STYLE-02 direct anonymous route has no horizontal overflow @mobile', async ({page}) => {
+  const response = await page.goto('/apple-style/');
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('main h1')).toHaveText(/Mohamed\s*Ghazal/);
+  await expect(page.getByRole('link',{name:'Original Style',exact:true})).toHaveAttribute('href','/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth + 1));
+});
