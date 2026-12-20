@@ -376,3 +376,36 @@ test('Pipeline playback and live test auto-follow only inside their open Highlig
   await expect.poll(()=>testPanel.locator('.cv-tb').count(),{timeout:4500}).toBeGreaterThan(2);
   expect(await testBody.evaluate(e=>e.scrollTop)).toBe(20);
 });
+
+test('Toolbox skill picks keep the page still and evidence opens only its named Career role @mobile', async ({page}, info) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/apple-style/#skills');
+  const toolbox=page.locator('#skills'), rail=toolbox.locator('#mg-toolbox-rail'), career=page.locator('#career');
+  const manual=toolbox.locator('#mg-skill-group-2').locator('..');
+  await toolbox.getByRole('button',{name:'Next card: Toolbox'}).click();
+  await expect.poll(()=>rail.evaluate(el=>el.scrollLeft)).toBeGreaterThan(200);
+  await manual.getByRole('button',{name:'Manual testing',exact:true}).click();
+  const regression=manual.getByRole('button',{name:'Regression',exact:true});
+  await regression.scrollIntoViewIfNeeded();
+  const position=()=>toolbox.evaluate(el=>({y:scrollY,rail:el.querySelector('#mg-toolbox-rail')!.scrollLeft,top:el.getBoundingClientRect().top,career:document.querySelector('#career')!.getBoundingClientRect().height,hash:location.hash}));
+  const at=await position();
+  if(info.project.name==='mobile')await regression.tap();else await regression.click();
+  await expect(regression).toHaveAttribute('aria-pressed','true');
+  await expect(career.locator('.mg-role-reveal:visible')).toHaveCount(0);
+  const after=await position();
+  expect({...after,rail:at.rail}).toEqual(at);
+  expect(Math.abs(after.rail-at.rail)).toBeLessThan(4);
+  const matches=manual.getByRole('region',{name:'Regression',exact:true}).getByRole('button',{name:/^Open Career card:/});
+  await expect(matches).toHaveCount(3);
+  // Go to the last result instead of implicitly opening the first of three.
+  await matches.last().click();
+  const target=career.locator('#mg-career-role-r6-slot');
+  await expect(career.locator('.mg-role-reveal:visible')).toHaveCount(1);
+  await expect(target.locator('#mg-career-detail-r6')).toBeVisible();
+  await expect(target.getByRole('button',{name:'Close role details'})).toBeFocused();
+  await expect.poll(()=>target.evaluate(el=>Math.abs(el.getBoundingClientRect().top-document.querySelector('.mg-nav')!.getBoundingClientRect().bottom-12))).toBeLessThan(3);
+  await page.goto('/apple-style/#skills');
+  await page.reload();
+  await expect(career.locator('.mg-role-reveal:visible')).toHaveCount(0);
+  await expect(toolbox.locator('.cv-tag[aria-pressed=true]')).toHaveCount(0);
+});

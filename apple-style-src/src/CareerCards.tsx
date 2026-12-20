@@ -6,7 +6,7 @@ import its from './brand/its.png';
 import epay from './brand/epay.png';
 
 type Role = { id: string; title: string; org: string; start: number[]; end?: number[]; tag: string; place: string; country: string };
-type SkillRoles = { name: string | null; roles: string[] };
+type SkillRole = { name: string; roles: string[]; roleId: string };
 
 const logos = { 'aboul-fotouh': aboulFotouh, its, epay } as const;
 // Match the employer, not the dealer manufacturer or the client named on the card.
@@ -18,7 +18,7 @@ const detailId = (id: string) => `mg-career-detail-${id}`;
 
 export function CareerCards({ roles, de, detail }: { roles: Role[]; de: boolean; detail: (role: Role) => ReactNode }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const [skill, setSkill] = useState<SkillRoles>({ name: null, roles: [] });
+  const [skill, setSkill] = useState<SkillRole | null>(null);
   const focusNext = useRef<string | null>(null);
   const career = useRef<HTMLDivElement>(null);
   // Match the tallest intrinsic cover copy, independent of the reveal panel's height.
@@ -42,14 +42,33 @@ export function CareerCards({ roles, de, detail }: { roles: Role[]; de: boolean;
     }
   }, [selected]);
   useEffect(() => {
-    const onSkill = (event: Event) => {
-      const match = (event as CustomEvent<SkillRoles>).detail;
+    const onSkillRole = (event: Event) => {
+      const match = (event as CustomEvent<SkillRole>).detail;
+      if (!match?.roles.includes(match.roleId) || !document.getElementById(roleId(match.roleId))) return;
       setSkill(match);
-      if (match.roles.length) setSelected(match.roles[0]);
+      setSelected(match.roleId);
     };
-    window.addEventListener('cv-skill', onSkill);
-    return () => window.removeEventListener('cv-skill', onSkill);
+    window.addEventListener('cv-skill-role', onSkillRole);
+    return () => window.removeEventListener('cv-skill-role', onSkillRole);
   }, []);
+  useLayoutEffect(() => {
+    if (!skill) return;
+    const slot = document.getElementById(`${roleId(skill.roleId)}-slot`);
+    const rail = slot?.parentElement;
+    if (!slot || !rail) return;
+    // Target each scroll container separately. scrollIntoView would also move the hosted viewer.
+    const pane = slot.closest<HTMLElement>('.mg-scroll-embedded');
+    const bar = slot.closest('.mg-scroll')?.querySelector<HTMLElement>('.mg-nav')?.offsetHeight || 0;
+    const left = slot.getBoundingClientRect().left - (rail.firstElementChild?.getBoundingClientRect().left ?? 0);
+    rail.scrollTo({ left, behavior: 'instant' });
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    if (pane) {
+      pane.scrollTo({ top: pane.scrollTop + slot.getBoundingClientRect().top - pane.getBoundingClientRect().top - bar - 12, behavior });
+    } else {
+      window.scrollTo({ top: window.scrollY + slot.getBoundingClientRect().top - bar - 12, behavior });
+    }
+    document.getElementById(`mg-career-close-${skill.roleId}`)?.focus({ preventScroll: true });
+  }, [skill]);
   const openRole = (id: string) => {
     focusNext.current = `mg-career-close-${id}`;
     setSelected(id);
@@ -60,12 +79,12 @@ export function CareerCards({ roles, de, detail }: { roles: Role[]; de: boolean;
   };
 
   return <div className="mg-career" ref={career}>
-    {skill.roles.length > 0 && <p className="cv-hlnote">{de ? 'Hervorgehoben: Rollen für ' : 'Highlighted: roles for '}{skill.name}</p>}
-    <CarouselRail id="mg-career" caption={de ? 'Karriere' : 'Career'} de={de} featuredItem={selected ? `${roleId(selected)}-slot` : undefined}>
+    {skill && <p className="cv-hlnote">{de ? 'Hervorgehoben: Rollen für ' : 'Highlighted: roles for '}{skill.name}</p>}
+    <CarouselRail id="mg-career" caption={de ? 'Karriere' : 'Career'} de={de} featuredItem={selected && selected !== skill?.roleId ? `${roleId(selected)}-slot` : undefined}>
       {roles.map(role => {
         const employer = employerByRole[role.id];
         const open = selected === role.id;
-        const match = skill.roles.includes(role.id);
+        const match = skill?.roles.includes(role.id) ?? false;
         return <div key={role.id} id={`${roleId(role.id)}-slot`} className="mg-role-slot" data-revealed={open} data-match={match}>
           <button type="button" id={roleId(role.id)} className="mg-role-card" aria-controls={detailId(role.id)} aria-expanded={open} aria-hidden={open || undefined} tabIndex={open ? -1 : undefined} onClick={() => openRole(role.id)}>
             <span className="mg-role-copy">

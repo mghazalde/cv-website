@@ -451,3 +451,8 @@ html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark]
 .mg-host .mg-info-payment-copy{margin:4px 0;font-size:1rem;line-height:1.55;color:var(--ink2)}
 
 .mg-host :is(#mg-highlight-profile-details,#mg-highlight-tests-details) .mg-highlight-body{overflow-anchor:none}
+
+/* Skill picks stay in their panel; only an explicit proof action moves to Career. */
+.mg-host .mg-toolbox-cards .mg-highlight-body{overflow-anchor:none}
+.mg-host .mg-toolbox-cards .mg-skill-role-link{min-height:44px;margin-top:6px;padding:0 12px;font-weight:600;text-align:left}
+.mg-host .mg-toolbox-cards .mg-skill-role-link:hover{background:var(--mg-halo)}
