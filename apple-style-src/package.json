@@ -2,7 +2,7 @@
   "name": "cv-website-apple-style",
   "private": true,
   "type": "module",
-  "scripts": {"build":"esbuild src/main.tsx --bundle --minify --legal-comments=eof --jsx=automatic --target=es2020 --outfile=../site/apple-style/assets/portfolio.js"},
+  "scripts": {"build":"node build-career-spec.mjs && esbuild src/main.tsx --bundle --minify --legal-comments=eof --jsx=automatic --target=es2020 --outfile=../site/apple-style/assets/portfolio.js"},
   "dependencies":{"react":"19.1.1","react-dom":"19.1.1"},
   "devDependencies":{"esbuild":"0.28.1"}
 }

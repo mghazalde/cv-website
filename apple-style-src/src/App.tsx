@@ -82,7 +82,7 @@ export function App(){
      <button className="mg-reset" type="button" onClick={()=>setAppearance('system')}>{de?'Systemdarstellung verwenden':'Use system appearance'}{appearance==='system'?' ✓':''}</button>
     </div>
    </nav>
-   <main className="mg-content"><Storefront de={de} go={go}/><div ref={content}><PortfolioProfile/><PortfolioContent/></div></main>
+   <main className="mg-content"><Storefront de={de} go={go}/><div ref={content}><PortfolioProfile/><PortfolioContent de={de}/></div></main>
   </div>
  </div>;
 }

@@ -57,3 +57,77 @@ test('STYLE-03 browse the Store shelves and open a matching case study @mobile',
   await expect(page.locator('#case-5')).toHaveAttribute('aria-expanded','true');
   await expect(page.locator('.cv-proj')).toHaveCount(8);
 });
+
+test('STYLE-04 all eight projects are in one row and open their own case study @mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/apple-style/');
+  const shelf = page.getByRole('region', {name:/^Projects\. Eight case studies/});
+  const rail = shelf.locator('#mg-project-shelf-rail');
+  const cards = rail.getByRole('link');
+  const projects = [
+    [5, 'SIMO Payment Switch'], [2, 'Ria Money Transfer'], [7, 'Sybase-to-Oracle Migration'],
+    [4, 'Piraeus Bank'], [1, 'Selenium-to-Playwright Migration'], [3, 'epay Green Card'],
+    [6, 'OMV Payment System'], [8, 'RBL Bank UAT'],
+  ] as const;
+  await expect(cards).toHaveCount(projects.length);
+  const previous = shelf.getByRole('button', {name:'Previous card: Projects.'});
+  const next = shelf.getByRole('button', {name:'Next card: Projects.'});
+  await expect(previous).toBeDisabled();
+  for (let i = 0; i < projects.length && await next.isEnabled(); i++) {
+    const before = await rail.evaluate(el => el.scrollLeft);
+    await next.click();
+    await expect.poll(() => rail.evaluate(el => el.scrollLeft)).toBeGreaterThan(before);
+  }
+  await expect(next).toBeDisabled();
+  await expect(cards.last()).toBeInViewport({ratio:0.85});
+  for (let i = 0; i < projects.length && await previous.isEnabled(); i++) {
+    const before = await rail.evaluate(el => el.scrollLeft);
+    await previous.click();
+    await expect.poll(() => rail.evaluate(el => el.scrollLeft)).toBeLessThan(before);
+  }
+  await expect(previous).toBeDisabled();
+  for (const [index, [id, title]] of projects.entries()) {
+    const card = cards.nth(index);
+    await expect(card.locator('h3')).toHaveText(title);
+    await expect(card).toHaveAttribute('href', `#case-${id}`);
+    await card.click();
+    await expect(page.locator(`#case-${id}`)).toHaveAttribute('aria-expanded','true');
+    await expect(page.locator(`#case-${id}`)).toContainText(title);
+  }
+  await page.getByRole('button', {name:'Auf Deutsch wechseln'}).click();
+  await expect(shelf).toHaveCount(0);
+  await expect(page.getByRole('region', {name:/^Projekte\. Acht Fallstudien/}).getByRole('link')).toHaveCount(8);
+});
+
+test('STYLE-05 Career shows six working role cards and links skill evidence @mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/apple-style/');
+  const career = page.locator('#career');
+  const cards = career.locator('#mg-career-rail .mg-role-card');
+  const detail = career.locator('#mg-career-detail');
+  await expect(cards).toHaveCount(6);
+  await expect(cards.first()).toHaveAttribute('aria-pressed','true');
+  await expect(detail.getByRole('heading')).toHaveText('Test Automation Team Lead');
+  await expect(career.getByRole('button',{name:'Previous card: Career'})).toBeDisabled();
+  for (let i = 0; i < 6; i++) {
+    const card = cards.nth(i);
+    const title = await card.locator('.mg-role-title').innerText();
+    await card.click();
+    await expect(card).toHaveAttribute('aria-pressed','true');
+    await expect(detail.getByRole('heading')).toHaveText(title);
+    await expect(detail.getByRole('listitem').first()).toBeVisible();
+  }
+  await expect(career.getByRole('button',{name:'Next card: Career'})).toBeDisabled();
+  await expect(career.getByRole('heading',{name:'Time by focus'})).toBeVisible();
+  await expect(career.getByRole('heading',{name:'Years by country'})).toBeVisible();
+  await page.getByRole('searchbox',{name:'Search skills'}).or(page.getByRole('textbox',{name:'Search skills'})).fill('Oracle DB');
+  await page.getByRole('button',{name:'Oracle DB',exact:true}).click();
+  await page.getByRole('button',{name:'See matching career cards'}).click();
+  await expect(career.locator('#mg-career-role-r3')).toHaveAttribute('aria-pressed','true');
+  await expect(career.getByText('Matching experience',{exact:true})).toBeInViewport();
+  await expect(detail).toContainText('International Turnkey Systems');
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  await expect(career.getByRole('button',{name:'Nächste Karte: Karriere'})).toBeVisible();
+  await expect(cards.first().locator('.mg-role-years')).toHaveText(/2022–heute/);
+  await expect(career.getByText('Passende Erfahrung',{exact:true})).toBeVisible();
+});

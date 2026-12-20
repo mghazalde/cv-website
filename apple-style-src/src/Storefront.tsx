@@ -1,10 +1,10 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { jumpTo } from './scroll';
 
-type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail';
+type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos';
 type LinkTo = (id:string)=>(event:React.MouseEvent<HTMLAnchorElement>)=>void;
 type Tile = {id:string; art:Art; color:string; label:string; title:string; copy:string};
-function Chevron({left=false}:{left?:boolean}) { return <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={left?'m12 5-5 5 5 5':'m8 5 5 5-5 5'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round"/></svg> }
+export function Chevron({left=false}:{left?:boolean}) { return <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={left?'m12 5-5 5 5 5':'m8 5 5 5-5 5'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round"/></svg> }
 function Illustration({kind}:{kind:Art}) {
  const uid=useId().replace(/[^a-z\d_-]/gi,''); const paint=(k:string)=>`url(#${uid}-${k})`;
  const ink='#1d284b', cloud='#eff8ff', dark='#12192d';
@@ -58,6 +58,15 @@ function Illustration({kind}:{kind:Art}) {
     <g transform="translate(40 1) rotate(12 100 70)"><rect x="0" y="0" width="220" height="142" rx="19" fill={paint('dark')}/><path d="M0 26h220v24H0z" fill="#636d91"/></g>
     <g transform="translate(0 35) rotate(-13 105 65)"><rect x="0" y="0" width="220" height="142" rx="19" fill={paint('tone')} stroke="#d1deff" strokeWidth="2"/><path d="M12 132Q89 30 216 28v96q0 16-17 16H18Z" fill={paint('glass')}/><rect x="25" y="31" width="43" height="33" rx="7" fill="#f6dfab" stroke="#8a7447"/><path d="M26 42h41m-41 10h41M44 31v33m12-33v33" stroke="#af8e54" strokeWidth="1.3"/><path d="M25 109h67" stroke="#e9edff" strokeWidth="4" strokeLinecap="round"/><circle cx="177" cy="112" r="13" fill="#e4eaff" opacity=".82"/><circle cx="191" cy="112" r="13" fill="#e4eaff" opacity=".56"/></g>
    </g>}
+   {kind==='pos'&&<g transform="translate(91 14) rotate(-11 70 104)">
+    <rect x="6" y="8" width="139" height="200" rx="24" fill={paint('dark')} stroke="#374675" strokeWidth="3"/>{panel(0,0,137,197,23)}
+    <path d="M0 25Q0 0 25 0h87q25 0 25 25v64H0Z" fill={paint('dark')}/>
+    <rect x="13" y="17" width="111" height="59" rx="11" fill={paint('tone')} stroke="#bbc9fe" strokeWidth="2"/>
+    <path d="m56 46 8 8 17-17" stroke={cloud} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+    {[104,123,142].map(y=>[24,56,88].map(x=><rect key={`${x}-${y}`} x={x} y={y} width="25" height="12" rx="3" fill="#586689"/>))}
+    <rect x="24" y="162" width="25" height="14" rx="3" fill="#d97088"/><rect x="56" y="162" width="25" height="14" rx="3" fill="#cb9c53"/><rect x="88" y="162" width="25" height="14" rx="3" fill="#479f82"/>
+    <path d="M45 189h47" stroke={ink} strokeWidth="4" strokeLinecap="round"/>
+   </g>}
    {kind==='mobile'&&<g transform="translate(66 14)">
     <g transform="translate(75 4) rotate(14 53 102)"><rect x="0" y="0" width="105" height="205" rx="23" fill={paint('dark')} stroke="#b0bfed" strokeWidth="3"/><rect x="8" y="8" width="89" height="189" rx="16" fill={paint('glass')}/></g>
     <g transform="rotate(-12 54 106)"><rect x="0" y="0" width="111" height="212" rx="24" fill={paint('dark')} stroke="#dce5ff" strokeWidth="3"/><rect x="8" y="8" width="95" height="195" rx="17" fill={paint('face')}/><rect x="39" y="13" width="33" height="7" rx="3.5" fill="#2e3758"/><circle cx="56" cy="98" r="29" fill={paint('tone')}/><path d="m42 98 9 9 18-18" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><path d="M25 149h62M32 161h48" stroke="#6274ae" strokeWidth="4" strokeLinecap="round" opacity=".64"/></g>
@@ -87,24 +96,32 @@ function Illustration({kind}:{kind:Art}) {
  </svg>;
 }
 
-function Shelf({id,lead,note,tiles,de,go,onProject}:{id:string;lead:string;note:string;tiles:Tile[];de:boolean;go:LinkTo;onProject?:(id:string)=>(e:React.MouseEvent<HTMLAnchorElement>)=>void}){
+export function CarouselRail({id,caption,de,children,featuredItem}:{id:string;caption:string;de:boolean;children:React.ReactNode;featuredItem?:string}){
  const rail=useRef<HTMLDivElement>(null);
  const [edges,setEdges]=useState([true,false]);
  const sync=()=>{const r=rail.current;if(r){const next=[r.scrollLeft<=4,r.scrollLeft+r.clientWidth>=r.scrollWidth-4];setEdges(old=>old[0]===next[0]&&old[1]===next[1]?old:next)}};
+ const behavior=():ScrollBehavior=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+ const offsets=(r:HTMLDivElement)=>{const cards=Array.from(r.children);const first=cards[0]?.getBoundingClientRect().left||0;return cards.map(card=>card.getBoundingClientRect().left-first)};
  useEffect(()=>{const r=rail.current;if(!r)return;sync();const ro=new ResizeObserver(sync);ro.observe(r);return()=>ro.disconnect()},[]);
- const step=(n:number)=>{const r=rail.current;if(!r)return;const cards=Array.from(r.querySelectorAll('a'));const first=cards[0]?.getBoundingClientRect().left||0;const offsets=cards.map(c=>c.getBoundingClientRect().left-first);const max=r.scrollWidth-r.clientWidth;const current=r.scrollLeft;const target=n>0?(offsets.find(x=>x>current+5)??max):([0,...offsets].reverse().find(x=>x<current-5)??0);r.scrollTo({left:Math.min(max,target),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+ useEffect(()=>{const r=rail.current;if(!r||!featuredItem)return;const i=Array.from(r.children).findIndex(card=>card.id===featuredItem);if(i>=0)r.scrollTo({left:offsets(r)[i],behavior:behavior()})},[featuredItem]);
+ const step=(n:number)=>{const r=rail.current;if(!r)return;const positions=offsets(r);const max=r.scrollWidth-r.clientWidth;const current=r.scrollLeft;const target=n>0?(positions.find(x=>x>current+5)??max):([0,...positions].reverse().find(x=>x<current-5)??0);r.scrollTo({left:Math.min(max,target),behavior:behavior()})};
+ return <>
+  <div className="mg-shelf-rail" ref={rail} id={id+'-rail'} onScroll={sync}>{children}</div>
+  <div className="mg-shelf-controls">
+   <button type="button" aria-label={de?'Vorige Karte: '+caption:'Previous card: '+caption} aria-controls={id+'-rail'} disabled={edges[0]} onClick={()=>step(-1)}><Chevron left/></button>
+   <button type="button" aria-label={de?'Nächste Karte: '+caption:'Next card: '+caption} aria-controls={id+'-rail'} disabled={edges[1]} onClick={()=>step(1)}><Chevron/></button>
+  </div>
+ </>;
+}
+function Shelf({id,lead,note,tiles,de,go,onProject}:{id:string;lead:string;note:string;tiles:Tile[];de:boolean;go:LinkTo;onProject?:(id:string)=>(e:React.MouseEvent<HTMLAnchorElement>)=>void}){
  return <section className="mg-shelf" aria-labelledby={id+'-title'}>
   <h2 className="mg-shelf-heading" id={id+'-title'}>{lead} <span>{note}</span></h2>
-  <div className="mg-shelf-rail" ref={rail} id={id+'-rail'} onScroll={sync}>
+  <CarouselRail id={id} caption={lead} de={de}>
    {tiles.map(tile=><a key={tile.id} data-color={tile.color} className="mg-tile" href={'#'+tile.id} onClick={onProject?onProject(tile.id):go(tile.id)}>
     <div className="mg-tile-copy"><p>{tile.label}</p><h3>{tile.title}</h3><span>{tile.copy}</span></div>
     <div className="mg-tile-visual"><Illustration kind={tile.art}/></div><span className="mg-tile-arrow"><Chevron/></span>
    </a>)}
-  </div>
-  <div className="mg-shelf-controls">
-   <button type="button" aria-label={de?'Vorige Karte: '+lead:'Previous card: '+lead} aria-controls={id+'-rail'} disabled={edges[0]} onClick={()=>step(-1)}><Chevron left/></button>
-   <button type="button" aria-label={de?'Nächste Karte: '+lead:'Next card: '+lead} aria-controls={id+'-rail'} disabled={edges[1]} onClick={()=>step(1)}><Chevron/></button>
-  </div>
+  </CarouselRail>
  </section>;
 }
 
@@ -122,6 +139,10 @@ export function Storefront({de,go}:{de:boolean;go:LinkTo}){
   {id:'case-2',art:'mobile',color:'rose',label:label('Mobile testing','Mobile Testing'),title:'Ria Money Transfer',copy:label('Manual testing and Appium automation.','Manuelles Testen und Automatisierung mit Appium.')},
   {id:'case-7',art:'database',color:'blue',label:label('Data migration','Datenmigration'),title:label('Sybase-to-Oracle Migration','Sybase-zu-Oracle-Migration'),copy:label('Data validation and regression testing.','Datenvalidierung und Regressionstests.')},
   {id:'case-4',art:'card',color:'lilac',label:label('Card management','Kartenmanagement'),title:label('Piraeus Bank','Piraeus Bank'),copy:label('UAT for a card management system.','UAT für ein Kartenmanagement-System.')},
+  {id:'case-1',art:'pipeline',color:'yellow',label:label('Test automation','Testautomatisierung'),title:label('Selenium-to-Playwright Migration','Migration von Selenium zu Playwright'),copy:label('1,500 regression scripts moved to Playwright.','1.500 Regressionsskripte auf Playwright umgestellt.')},
+  {id:'case-3',art:'mobile',color:'mint',label:label('Mobile testing','Mobile Testing'),title:'epay Green Card',copy:label('Mobile testing and Appium automation.','Mobile Tests und Automatisierung mit Appium.')},
+  {id:'case-6',art:'pos',color:'rose',label:label('POS terminals','POS-Terminals'),title:label('OMV Payment System','OMV-Zahlungssystem'),copy:label('Acceptance tests and POS pilots at fuel stations.','Abnahmetests und POS-Pilottests an Tankstellen.')},
+  {id:'case-8',art:'book',color:'blue',label:label('Core banking','Kernbankensysteme'),title:'RBL Bank UAT',copy:label('Acceptance testing for core banking.','Abnahmetests für ein Kernbankensystem.')},
  ];
  const openProject=(id:string)=>(e:React.MouseEvent<HTMLAnchorElement>)=>{e.preventDefault();const btn=document.getElementById(id);if(!btn)return;if(btn.getAttribute('aria-expanded')==='false')btn.click();requestAnimationFrame(()=>jumpTo(id,true))};
  return <>
@@ -134,7 +155,6 @@ export function Storefront({de,go}:{de:boolean;go:LinkTo}){
    <ul className="mg-category-rail">{categories.map(([id,en,ger,art])=><li key={id}><a className="mg-category" href={'#'+id} onClick={go(id)}><Illustration kind={art}/><span>{label(en,ger)}</span></a></li>)}</ul>
   </nav>
   <Shelf id="mg-feature" lead={label('Highlights.','Highlights.')} note={label('QA work, with results you can explore.','QA-Arbeit mit Ergebnissen zum Entdecken.')} tiles={top} de={de} go={go}/>
-  <Shelf id="mg-project-shelf" lead={label('Selected projects.','Ausgewählte Projekte.')} note={label('Across banking and payments.','Aus Banking und Zahlungsverkehr.')} tiles={projects} de={de} go={go} onProject={openProject}/>
-  <div className="mg-all-projects"><a href="#projects" onClick={go('projects')}>{label('Explore all eight projects','Alle acht Projekte ansehen')} <Chevron/></a></div>
+  <Shelf id="mg-project-shelf" lead={label('Projects.','Projekte.')} note={label('Eight case studies across banking and payments.','Acht Fallstudien aus Banking und Zahlungsverkehr.')} tiles={projects} de={de} go={go} onProject={openProject}/>
  </>;
 }
