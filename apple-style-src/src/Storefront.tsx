@@ -4,7 +4,7 @@ import { translateProjectText } from './language';
 import type { Project } from './ProjectCards';
 import { ProjectMotion, projectMotion } from './ProjectMotion';
 
-type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos'|'checklist'|'api'|'code'|'ai';
+type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos'|'checklist'|'api'|'code'|'ai'|'bank'|'wire'|'store'|'atm'|'log';
 type LinkTo = (id:string)=>(event:React.MouseEvent<HTMLAnchorElement>)=>void;
 type Tile = {id:string; art:Art; color:string; label:string; title:string; copy:string};
 export function Chevron({left=false}:{left?:boolean}) { return <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={left?'m12 5-5 5 5 5':'m8 5 5 5-5 5'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round"/></svg> }
@@ -64,6 +64,38 @@ export function Illustration({kind}:{kind:Art}) {
     <path d="M3 68h212m-185 26h86m-86 23h63m-63 22h110" stroke="#a0aed4" strokeWidth="5" strokeLinecap="round"/>
     <path d="m181 0 11 34 35 11-35 11-11 35-11-35-35-11 35-11Zm55 68 6 17 18 6-18 6-6 18-6-18-18-6 18-6Z" fill={paint('face')} stroke="#fff0fa" strokeWidth="2"/>
     <path d="m178 20 6 19 20 6-20 6-6 20-6-20-20-6 20-6Z" fill="#d98bbe"/>
+   </g>}
+   {kind==='bank'&&<g transform="translate(29 25) rotate(-8 128 101)">
+    <path d="M7 66 130 9l122 57v14H7Z" fill={paint('face')} stroke="#e8edff" strokeWidth="3"/>
+    <circle cx="130" cy="51" r="11" fill={paint('tone')}/>
+    <path d="M26 76h208v20H26zM25 177h210v18H25zM10 195h240v12H10z" fill={paint('tone')} stroke="#afc3ef" strokeWidth="2"/>
+    {[42,91,143,195].map(x=><rect key={x} x={x} y="96" width="22" height="82" rx="5" fill={paint('face')} stroke="#b2c3ed" strokeWidth="2"/>)}
+   </g>}
+   {kind==='wire'&&<g transform="translate(21 29) rotate(-7 140 95)">
+    <path d="M17 162c45 28 153 21 188-22s-22-72-59-51" stroke="#cddfff" strokeWidth="5" strokeDasharray="6 10"/>
+    <path d="M16 89 261 8 195 178l-51-51-73-17-18 25-5-36Z" fill={paint('face')} stroke="#eef2ff" strokeWidth="2.5"/>
+    <path d="m49 99 206-87-111 115-20 33-5-41Z" fill={paint('tone')} stroke="#abbef3" strokeWidth="2"/>
+    <path d="m124 159 22-31-27-9Z" fill="#525ba1"/>
+   </g>}
+   {kind==='store'&&<g transform="translate(35 44) rotate(-8 126 83)">
+    <rect x="23" y="66" width="203" height="106" rx="13" fill={paint('face')} stroke="#f5f3ff" strokeWidth="3"/>
+    <path d="M32 10h184l26 47v18H6V57Z" fill={paint('tone')} stroke="#f0eeff" strokeWidth="3"/>
+    <path d="M12 60h224M52 16l-11 44m45-45-6 45m44-45v45m41-45 7 45m34-45 12 45" stroke="#dce6ff" strokeWidth="4"/>
+    <rect x="42" y="94" width="89" height="48" rx="5" fill={paint('dark')}/><rect x="157" y="92" width="42" height="80" rx="5" fill={paint('tone')}/>
+    <circle cx="189" cy="132" r="4" fill="#e3eaff"/>
+   </g>}
+   {kind==='atm'&&<g transform="translate(67 15) rotate(-8 92 105)">
+    <rect x="13" y="11" width="166" height="213" rx="21" fill={paint('dark')}/>{panel(5,2,167,207,20)}
+    <rect x="21" y="24" width="132" height="70" rx="9" fill={paint('dark')}/>
+    <path d="M57 48h60m-60 17h42" stroke="#9ff1c9" strokeWidth="4" strokeLinecap="round"/>
+    <rect x="31" y="113" width="54" height="27" rx="7" fill={paint('tone')}/><path d="M108 126h30M31 160h111" stroke="#4b557b" strokeWidth="8" strokeLinecap="round"/>
+    <path d="M50 160h75v12l-9 18H38l12-18Z" fill="#a9e3bb" stroke="#557a65" strokeWidth="2"/><path d="M61 172h50" stroke="#517663" strokeWidth="3"/>
+   </g>}
+   {kind==='log'&&<g transform="translate(69 19) rotate(-9 95 101)">
+    <path d="M20 8h106l42 41v146q0 12-12 12H20q-13 0-13-12V21Q7 8 20 8Z" fill={paint('face')} stroke="#edf1ff" strokeWidth="2.5"/>
+    <path d="M124 9v43h43" fill={paint('tone')} stroke="#8fa0d4" strokeWidth="2.5"/>
+    <path d="M30 72h96m-96 25h109m-109 25h75m-75 25h95" stroke="#8091b8" strokeWidth="5" strokeLinecap="round"/>
+    <circle cx="134" cy="148" r="32" fill="#7dace0" fillOpacity=".65" stroke="#4e66ac" strokeWidth="7"/><path d="m158 173 27 27" stroke="#4e66ac" strokeWidth="12" strokeLinecap="round"/>
    </g>}
    {kind==='terminal'&&<g transform="translate(22 42) rotate(-8 134 84)">
     <rect x="7" y="10" width="254" height="166" rx="21" fill={paint('dark')} stroke="#3c446b" strokeWidth="3"/>

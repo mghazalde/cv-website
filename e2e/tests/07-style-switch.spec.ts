@@ -238,9 +238,9 @@ test('Toolbox and Payments covers give way to details in the same slot @mobile',
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/apple-style/#skills');
   const skills=page.locator('#skills'), domain=page.locator('#domain');
-  await expect(skills.locator('.mg-toolbox-cover')).toHaveCount(9);
-  await expect(skills.locator('.mg-toolbox-cover .mg-illustration')).toHaveCount(9);
-  const dimensions=await page.locator('#mg-toolbox-rail .mg-tile,#mg-project-shelf-rail .mg-tile').evaluateAll(nodes=>new Set(nodes.map(node=>{
+  await expect(skills.locator('.mg-illustrated-cover')).toHaveCount(9);
+  await expect(skills.locator('.mg-illustrated-cover .mg-illustration')).toHaveCount(9);
+  const dimensions=await page.locator('#mg-toolbox-rail .mg-tile,#mg-payment-rail .mg-tile,#mg-project-shelf-rail .mg-tile').evaluateAll(nodes=>new Set(nodes.map(node=>{
     const el=node as HTMLElement;return `${el.offsetWidth}×${el.offsetHeight}`;
   })).size);
   expect(dimensions).toBe(1);
@@ -249,11 +249,16 @@ test('Toolbox and Payments covers give way to details in the same slot @mobile',
   await skills.getByRole('button',{name:'Previous card: Toolbox'}).click();
   await expect.poll(()=>skills.locator('#mg-toolbox-rail').evaluate(rail=>rail.scrollLeft)).toBe(0);
 
-  await expect(domain.locator('.mg-info-cover')).toHaveCount(14);
-  await expect(domain.locator('.mg-info-cover .cv-logo')).toHaveCount(4);
+  await expect(domain.locator('.mg-illustrated-cover')).toHaveCount(14);
+  await expect(domain.locator('.mg-illustrated-cover .cv-logo')).toHaveCount(4);
+  await expect(domain.locator('.mg-illustrated-cover .mg-illustration')).toHaveCount(14);
+  await domain.getByRole('button',{name:'Next card: Payments'}).click();
+  await expect.poll(()=>domain.locator('#mg-payment-rail').evaluate(rail=>rail.scrollLeft)).toBeGreaterThan(0);
+  await domain.getByRole('button',{name:'Previous card: Payments'}).click();
+  await expect.poll(()=>domain.locator('#mg-payment-rail').evaluate(rail=>rail.scrollLeft)).toBe(0);
   async function testCards(section: typeof skills, summary: string) {
-    for (const card of await section.locator('.mg-info-card,.mg-toolbox-slot').all()) {
-      const cover=card.locator('.mg-info-cover,.mg-toolbox-cover'), details=card.locator('.mg-info-detail,.mg-toolbox-detail');
+    for (const card of await section.locator('.mg-illustrated-slot').all()) {
+      const cover=card.locator('.mg-illustrated-cover'), details=card.locator('.mg-illustrated-detail');
       await cover.click();
       await expect(cover).toBeHidden();
       await expect(details).toBeVisible();
@@ -269,16 +274,16 @@ test('Toolbox and Payments covers give way to details in the same slot @mobile',
   await testCards(skills,'.cv-tag');
   await testCards(domain,'.mg-info-payment-copy');
   await skills.getByRole('button',{name:'Expand all'}).click();
-  await expect(skills.locator('.mg-toolbox-detail:visible')).toHaveCount(9);
+  await expect(skills.locator('.mg-illustrated-detail:visible')).toHaveCount(9);
   await skills.getByRole('button',{name:'Collapse all'}).click();
-  await expect(skills.locator('.mg-toolbox-detail:visible')).toHaveCount(0);
+  await expect(skills.locator('.mg-illustrated-detail:visible')).toHaveCount(0);
   const search=skills.getByRole('searchbox',{name:'Search skills'});
   await search.fill('jenkins');
   await expect(skills.getByRole('button',{name:'Jenkins',exact:true})).toBeVisible();
   await search.fill('!no match!');
   await expect(skills.getByText('Nothing on the CV matches that search.')).toBeVisible();
   await search.clear();
-  await expect(skills.locator('.mg-toolbox-cover:visible')).toHaveCount(9);
+  await expect(skills.locator('.mg-illustrated-cover:visible')).toHaveCount(9);
   await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
   await expect(skills.getByRole('button',{name:'Web-Automatisierung'})).toBeVisible();
   await domain.getByRole('button',{name:'ISO 8583',exact:true}).click();
