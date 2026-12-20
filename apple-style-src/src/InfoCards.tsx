@@ -30,7 +30,7 @@ type Effect='scan'|'tap'|'flow'|'stack'|'pulse'|'spark'|'swipe'|'page';
 type Look=readonly [art:Art,color:string,effect:Effect];
 const skillArt:Record<string,Look>={
  'Web automation':['terminal','blue','scan'],'Manual testing':['checklist','mint','tap'],'Mobile':['mobile','lilac','tap'],'API':['api','rose','flow'],
- 'Database':['database','blue','stack'],'CI/CD and tools':['pipeline','mint','flow'],'Languages':['code','lilac','page'],
+ 'Database':['database','blue','stack'],'CI/CD and tools':['cicd','mint','flow'],'Languages':['code','lilac','page'],
  'Performance and monitoring':['chart','yellow','pulse'],'AI coding tools':['ai','rose','spark'],
 };
 const paymentArt:Record<string,Look>={

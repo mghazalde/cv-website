@@ -4,7 +4,7 @@ import { translateProjectText } from './language';
 import type { Project } from './ProjectCards';
 import { ProjectMotion, projectMotion } from './ProjectMotion';
 
-type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos'|'checklist'|'api'|'code'|'ai'|'bank'|'wire'|'store'|'atm'|'log'|'qa-flow';
+type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos'|'checklist'|'api'|'code'|'ai'|'bank'|'wire'|'store'|'atm'|'log'|'qa-flow'|'cicd';
 type LinkTo = (id:string)=>(event:React.MouseEvent<HTMLAnchorElement>)=>void;
 type Tile = {id:string; art:Art; color:string; label:string; title:string; copy:string};
 export function Chevron({left=false}:{left?:boolean}) { return <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={left?'m12 5-5 5 5 5':'m8 5 5 5-5 5'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round"/></svg> }
@@ -44,6 +44,23 @@ export function Illustration({kind}:{kind:Art}) {
     <path d="m32 103 24-13 24 13v15l-24 14-24-14Z" fill="#7badf0" stroke="#eef6ff" strokeWidth="2"/><path d="m33 104 23 13 23-13m-23 13v14" stroke="#e6f5ff" strokeWidth="2"/>
     <path d="m74 148 24-13 24 13v15l-24 14-24-14Z" fill="#9d84e5" stroke="#f1ebff" strokeWidth="2"/><path d="m75 149 23 13 23-13m-23 13v14" stroke="#ece2ff" strokeWidth="2"/>
     <path d="m208 127 21-12 25 13v16l-23 13-23-13Z" fill="#71bbaf" stroke="#e6ffef" strokeWidth="2"/><path d="m209 129 22 12 22-12m-22 12v15" stroke="#e2fff1" strokeWidth="2"/>
+   </g>}
+   {kind==='cicd'&&<g data-illustration="cicd-cycle" transform="translate(0 6)">
+    {/* A continuous build, test and deploy loop instead of a collection of dashboard dots. */}
+    <path d="M47 102h228a33 33 0 0 1 33 33v20a33 33 0 0 1-33 33H45a33 33 0 0 1-33-33v-20a33 33 0 0 1 35-33Z" fill="#2d5365"/>
+    <path d="M46 99h228a32 32 0 0 1 32 32v22a32 32 0 0 1-32 32H46a32 32 0 0 1-32-32v-22a32 32 0 0 1 32-32Z" fill="#75b7b4" stroke="#e8fff4" strokeWidth="2.6"/>
+    <path d="M56 119h209a22 22 0 0 1 0 44H56a22 22 0 0 1 0-44Z" fill="#278086" opacity=".36"/>
+    <path d="M50 133h228m-6 0-9-7m9 7-9 7M263 174H59m0 0 9-7m-9 7 9 7" stroke="#d6fff0" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="m105 128 8 6-8 6m104-12 8 6-8 6" stroke="#f3fff9" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="57" cy="125" r="39" fill="#263c60"/><circle cx="57" cy="119" r="39" fill={paint('face')} stroke="#fff" strokeWidth="2.5"/>
+    <path d="M45 133v-29m24 3c0 15-14 11-23 19" stroke="#385b83" strokeWidth="3.6" strokeLinecap="round"/>
+    <circle cx="45" cy="100" r="5.5" fill="#5678c9" stroke="#eef5ff" strokeWidth="1.7"/><circle cx="69" cy="103" r="5.5" fill="#5678c9" stroke="#eef5ff" strokeWidth="1.7"/><circle cx="45" cy="136" r="5.5" fill="#5678c9" stroke="#eef5ff" strokeWidth="1.7"/>
+    <circle cx="160" cy="106" r="42" fill="#31564f"/><circle cx="160" cy="99" r="42" fill="#e0f5df" stroke="#f6fff2" strokeWidth="2.5"/>
+    <path d="m154 76-3 8-8 2-6 11 5 6-1 9 9 6 7-4 8 4 9-6-1-9 5-6-6-11-8-2-3-8Z" fill="#279171"/>
+    <circle cx="157" cy="98" r="12" fill="#f0fff2"/><path d="m152 98 4 4 7-8" stroke="#2f7b62" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/>
+    <circle cx="263" cy="125" r="39" fill="#263c60"/><circle cx="263" cy="119" r="39" fill={paint('face')} stroke="#fff" strokeWidth="2.5"/>
+    <path d="M244 129a10 10 0 0 1 1-19 15 15 0 0 1 27-5 13 13 0 1 1 6 24Z" fill="#6385d2"/>
+    <path d="M263 137v-24m0 0-6 6m6-6 6 6" stroke="#f5fcff" strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round"/>
    </g>}
    {kind==='pipeline'&&<g transform="translate(27 34) rotate(-8 132 90)">
     <rect x="20" y="14" width="228" height="161" rx="21" fill={paint('dark')}/>{panel(10,3,248,168,21)}
