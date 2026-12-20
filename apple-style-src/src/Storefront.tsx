@@ -96,7 +96,7 @@ export function Illustration({kind}:{kind:Art}) {
     <rect x="42" y="94" width="89" height="48" rx="5" fill={paint('dark')}/><rect x="157" y="92" width="42" height="80" rx="5" fill={paint('tone')}/>
     <circle cx="189" cy="132" r="4" fill="#e3eaff"/>
    </g>}
-   {kind==='atm'&&<g data-illustration="atm-kiosk" transform="translate(73 9)">
+   {kind==='atm'&&<g data-illustration="atm-kiosk" transform="translate(77 3) scale(.95)">
     {/* Freestanding cabinet and the visible right-hand side. */}
     <path d="M145 13 172 29v161q0 17-13 22l-26 12V28Z" fill={paint('dark')} stroke="#8493b9" strokeWidth="1.4"/>
     <path d="M2 24Q2 8 19 8h119q16 0 16 16v185q0 12-12 12H14Q2 221 2 209Z" fill={paint('face')} stroke="#f8fbff" strokeWidth="2.4"/>
