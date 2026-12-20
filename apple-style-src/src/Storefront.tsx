@@ -4,7 +4,7 @@ import { translateProjectText } from './language';
 import type { Project } from './ProjectCards';
 import { ProjectMotion, projectMotion } from './ProjectMotion';
 
-type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos'|'checklist'|'api'|'code'|'ai'|'bank'|'wire'|'store'|'atm'|'log';
+type Art = 'timer'|'pipeline'|'terminal'|'chart'|'card'|'mobile'|'database'|'book'|'toolbox'|'medal'|'network'|'mail'|'pos'|'checklist'|'api'|'code'|'ai'|'bank'|'wire'|'store'|'atm'|'log'|'qa-flow';
 type LinkTo = (id:string)=>(event:React.MouseEvent<HTMLAnchorElement>)=>void;
 type Tile = {id:string; art:Art; color:string; label:string; title:string; copy:string};
 export function Chevron({left=false}:{left?:boolean}) { return <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d={left?'m12 5-5 5 5 5':'m8 5 5 5-5 5'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round"/></svg> }
@@ -32,6 +32,18 @@ export function Illustration({kind}:{kind:Art}) {
     <path d="M-43-46Q0-62 43-45M-57-25Q0-48 58-22" stroke="#fff" strokeOpacity=".12" strokeWidth="2"/>
     <text x="0" y="17" textAnchor="middle" fill="#fff" fontSize="58" letterSpacing="-4" fontWeight="710" fontFamily="system-ui,sans-serif">45</text>
     <text x="0" y="37" textAnchor="middle" fill="#ffd7eb" fontSize="11" letterSpacing="2.5" fontWeight="650" fontFamily="system-ui,sans-serif">MIN</text>
+   </g>}
+   {kind==='qa-flow'&&<g transform="translate(12 12)">
+    <path d="M26 109 146 174l121-65 22 13v18l-143 80L4 143v-19Z" fill={paint('dark')} stroke="#8a9fca" strokeWidth="2"/>
+    <path d="m4 122 142-77 143 77-143 80Z" fill={paint('face')} stroke="#f0f5ff" strokeWidth="3"/>
+    <path d="M28 122 98 84l35 19m-44 53 49-28m76-51-15 31m60 21-69 38-37-20" stroke="#7b90c5" strokeWidth="5" strokeLinecap="round"/>
+    <path d="m102 75 47-26 48 26v45l-48 27-47-27Z" fill={paint('dark')} stroke="#687eb4" strokeWidth="3"/>
+    <path d="m102 75 47-26 48 26-48 27Z" fill={paint('tone')} stroke="#e3ecff" strokeWidth="2"/>
+    <path d="M149 104v41" stroke="#adbcf1" strokeOpacity=".7" strokeWidth="2"/>
+    <path d="m122 76 17 10 33-18" stroke="#a5ffda" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="m32 103 24-13 24 13v15l-24 14-24-14Z" fill="#7badf0" stroke="#eef6ff" strokeWidth="2"/><path d="m33 104 23 13 23-13m-23 13v14" stroke="#e6f5ff" strokeWidth="2"/>
+    <path d="m74 148 24-13 24 13v15l-24 14-24-14Z" fill="#9d84e5" stroke="#f1ebff" strokeWidth="2"/><path d="m75 149 23 13 23-13m-23 13v14" stroke="#ece2ff" strokeWidth="2"/>
+    <path d="m208 127 21-12 25 13v16l-23 13-23-13Z" fill="#71bbaf" stroke="#e6ffef" strokeWidth="2"/><path d="m209 129 22 12 22-12m-22 12v15" stroke="#e2fff1" strokeWidth="2"/>
    </g>}
    {kind==='pipeline'&&<g transform="translate(27 34) rotate(-8 132 90)">
     <rect x="20" y="14" width="228" height="161" rx="21" fill={paint('dark')}/>{panel(10,3,248,168,21)}
@@ -181,12 +193,13 @@ function HighlightMotion({effect}:{effect:string}){
   <circle r="7" fill="#ff9ac9"/>
   <path d="M-8-66v-7H8v7" stroke="#f0e8ff" strokeWidth="4"/>
  </g>}
- {effect==='pipeline'&&<g>
-  <rect x="22" y="30" width="236" height="100" rx="20" fill="#1c2d4c" stroke="#cce9ff" strokeWidth="3"/>
-  <path d="M55 80h171" stroke="#557aac" strokeWidth="5"/>
-  <path className="mg-hl-track" d="M55 80h171" pathLength="100" stroke="#a9e4ff" strokeWidth="5"/>
-  {[56,112,168,224].map((x,i)=><g key={x}><circle cx={x} cy="80" r="13" fill="#2b4a72" stroke="#b2d3ff" strokeWidth="3"/><circle className="mg-hl-node" style={{animationDelay:`${100+i*100}ms`}} cx={x} cy="80" r="9" fill={i===3?'#90f7bb':'#a9e4ff'}/></g>)}
-  <path className="mg-hl-tick" d="m220 80 3 3 5-6" stroke="#1b3f39" strokeWidth="2.5"/>
+ {effect==='qa-flow'&&<g>
+  <path d="m28 82 111-62 113 62v16l-113 63-111-63Z" fill="#182740" stroke="#d2e9fc" strokeWidth="3"/>
+  <path d="m28 81 111-62 113 62-113 63Z" fill="#355d8c" stroke="#bcdcfd" strokeWidth="2"/>
+  <path className="mg-hl-track" d="m50 82 41-23 49 26m-57 18 57-18 58 21 31-18" pathLength="100" stroke="#acdaff" strokeWidth="5"/>
+  <path d="m112 71 27-15 27 15v17l-27 15-27-15Z" fill="#253854" stroke="#d2e9fc" strokeWidth="2"/>
+  <path className="mg-hl-tick" d="m128 72 9 5 15-8" stroke="#9effd2" strokeWidth="3"/>
+  <path className="mg-hl-node" style={{animationDelay:'420ms'}} d="m190 104 11-6 12 7-11 7Z" fill="#a0f8d0" stroke="#e5fff2" strokeWidth="2"/>
  </g>}
  {effect==='terminal'&&<g>
   <rect x="28" y="23" width="224" height="115" rx="17" fill="#1c2238" stroke="#e3d4ff" strokeWidth="3"/>
@@ -297,7 +310,7 @@ export function Storefront({de,go,cases,renderHighlight}:{de:boolean;go:LinkTo;c
  const categories:[string,string,string,Art][]=[['impact','Impact','Ergebnisse','timer'],['career','Career','Karriere','book'],['skills','Skills','Skills','toolbox'],['projects','Projects','Projekte','mobile'],['tests','Live test','Live-Test','terminal'],['perf','Performance','Performance','chart'],['domain','Payments','Zahlungen','card'],['ai','AI at work','KI im Einsatz','network'],['more','Credentials','Qualifikationen','medal']];
  const top:Tile[]=[
   {id:'impact',art:'timer',color:'rose',label:label('Regression migration','Regressionsmigration'),title:label('3 hours to 45 minutes','3 Stunden auf 45 Minuten'),copy:label('1,500 regression scripts moved to Playwright.','1.500 Regressionsskripte auf Playwright umgestellt.')},
-  {id:'profile',art:'pipeline',color:'blue',label:label('QA automation','QA-Automatisierung'),title:label('Inside the pipeline','Ein Blick in die Pipeline'),copy:label('API and UI regression, from pull request to report.','API- und UI-Regression, vom Pull Request bis zum Report.')},
+  {id:'profile',art:'qa-flow',color:'blue',label:label('QA automation','QA-Automatisierung'),title:label('Inside the pipeline','Ein Blick in die Pipeline'),copy:label('API and UI regression, from pull request to report.','API- und UI-Regression, vom Pull Request bis zum Report.')},
   {id:'tests',art:'terminal',color:'lilac',label:label('Try it here','Hier ausprobieren'),title:label('The live test','Der Live-Test'),copy:label('Run 10 real checks right in your browser.','10 echte Prüfungen direkt im Browser ausführen.')},
   {id:'perf',art:'chart',color:'yellow',label:label('Performance','Performance'),title:label('Measured with JMeter','Mit JMeter gemessen'),copy:label('See load test results from GitHub Actions.','Lasttestergebnisse aus GitHub Actions ansehen.')},
  ];

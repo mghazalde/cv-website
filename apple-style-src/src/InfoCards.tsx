@@ -24,9 +24,9 @@ function IllustratedSlot({id,title,look,section,brand,open,change,de,children}:{
  return <article className="mg-illustrated-slot" data-group={section} data-effect={effect} data-open={open} onKeyDown={event=>{
   if(open&&event.key==='Escape'){event.preventDefault();dismiss();}
  }}>
-  <button ref={cover} id={id} type="button" data-color={color} className="mg-tile mg-project-tile mg-illustrated-cover" aria-expanded={open} aria-controls={id+'-details'} aria-hidden={open||undefined} tabIndex={open?-1:undefined} onClick={()=>{next.current='close';change(true);}}>
+  <button ref={cover} id={id} type="button" data-color={color} className="mg-tile mg-project-tile mg-illustrated-cover" aria-expanded={open} aria-labelledby={id+'-cover-title'} aria-controls={id+'-details'} aria-hidden={open||undefined} tabIndex={open?-1:undefined} onClick={()=>{next.current='close';change(true);}}>
    <span className="mg-project-tile-surface">
-    <span className="mg-tile-copy"><span className="mg-project-kicker">{section==='domain'?(de?'Zahlungsverkehr':'Payments'):(de?'Werkzeugkasten':'Toolbox')}</span><strong className="mg-project-tile-title">{title}</strong></span>
+    <span className="mg-tile-copy"><span className="mg-project-kicker">{section==='domain'?(de?'Zahlungsverkehr':'Payments'):(de?'Werkzeugkasten':'Toolbox')}</span><strong id={id+'-cover-title'} className="mg-project-tile-title">{title}</strong></span>
     <span className="mg-tile-visual"><Illustration kind={art}/>{brand&&<span className="mg-payment-mark" aria-hidden="true">{brand}</span>}</span>
     <span className="mg-illustrated-trace" aria-hidden="true"/>
     <span className="mg-tile-arrow" aria-hidden="true"><Chevron/></span>
