@@ -31,9 +31,11 @@ export function CareerCards({ roles, de, detail }: { roles: Role[]; de: boolean;
       root.style.setProperty('--mg-role-copy-height', `${tallest}px`);
     };
     sync();
-    const observer = new ResizeObserver(sync);
+    let frame = 0;
+    // Measure outside ResizeObserver delivery so updating the shelf cannot resize its ancestors in that delivery.
+    const observer = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(sync); });
     copies.forEach(copy => observer.observe(copy));
-    return () => observer.disconnect();
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); };
   }, [roles.length]);
   useLayoutEffect(() => {
     const id = focusNext.current;

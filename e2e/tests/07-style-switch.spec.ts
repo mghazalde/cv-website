@@ -133,7 +133,7 @@ test('STYLE-05 Career shows six working role cards and links skill evidence @mob
   const reveals = career.locator('.mg-role-reveal:visible');
   const visibleCards = career.locator('#mg-career-rail .mg-role-slot:not([hidden]) .mg-role-card');
   const order = await page.locator('.mg-content section[id]').evaluateAll(els => els.map(el => el.id).filter(id => !id.startsWith('mg-highlight-content')));
-  expect(order).toEqual(['mg-feature','projects','career','skills','ai','domain','more','profile','impact','tests','perf']);
+  expect(order).toEqual(['mg-feature','projects','career','skills','ai','domain','more','profile','impact','tests','perf','languages-contact']);
   expect(await career.evaluate(el => el.previousElementSibling?.id)).toBe('projects');
   await expect(cards).toHaveCount(6);
   await expect(reveals).toHaveCount(0);
@@ -444,4 +444,34 @@ test('Toolbox skill picks keep the page still and evidence opens only its named 
   await page.reload();
   await expect(career.locator('.mg-role-reveal:visible')).toHaveCount(0);
   await expect(toolbox.locator('.cv-tag[aria-pressed=true]')).toHaveCount(0);
+});
+
+
+test('The Languages and Contact card sits above the footer, and Contact links still jump to it @mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#contact');
+  const final = page.locator('#languages-contact');
+  const creds = page.locator('#more');
+  await expect(creds.getByRole('heading',{name:'Certifications and education'})).toBeVisible();
+  await expect(creds.getByRole('heading',{name:'Recognition',exact:true})).toBeVisible();
+  await expect(creds.getByRole('heading',{name:'Languages'})).toHaveCount(0);
+  await expect(final.getByRole('heading',{name:'Languages'})).toBeVisible();
+  await expect(final.getByRole('heading',{name:'Contact'})).toBeInViewport();
+  expect(await final.evaluate(el=>[el.previousElementSibling?.id,el.nextElementSibling?.tagName])).toEqual(['perf','FOOTER']);
+  await expect(final.getByRole('link',{name:'Send an email'})).toHaveAttribute('href',/^mailto:/);
+  await expect(final.getByRole('link',{name:'LinkedIn profile'})).toHaveAttribute('href',/^https:\/\/www\.linkedin\.com\//);
+  await expect(final.getByRole('link',{name:'GitHub profile'})).toHaveAttribute('href',/^https:\/\/github\.com\//);
+  await expect(final.getByRole('link',{name:'Download CV (PDF)'})).toHaveAttribute('href','/Mohamed_Ghazal_CV.pdf');
+  const contactCTA = page.getByRole('link',{name:'Get in touch'});
+  await expect(contactCTA).toHaveAttribute('href','#contact');
+  const bounds=await contactCTA.boundingBox();
+  expect(bounds!.height).toBeGreaterThanOrEqual(50);
+  expect(bounds!.width).toBeGreaterThanOrEqual(136);
+  await contactCTA.click();
+  await expect(final.getByRole('heading',{name:'Contact'})).toBeFocused();
+  await expect(final.getByRole('heading',{name:'Languages'})).toBeInViewport();
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  await page.getByRole('link',{name:'Kontakt aufnehmen',exact:true}).click();
+  await expect(final.getByRole('heading',{name:'Sprachen'})).toBeInViewport();
+  await expect(final.getByRole('heading',{name:'Kontakt'})).toBeFocused();
 });

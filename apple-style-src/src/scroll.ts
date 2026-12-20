@@ -1,6 +1,7 @@
 export function jumpTo(id:string,moveFocus=false){
  const target=document.getElementById(id==='mg-project-shelf'?'projects':id);if(!target)return;
  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
- target.scrollIntoView({behavior,block:'start'});
+ const position=id==='contact'?target.closest('.mg-contact-section')||target:target;
+ position.scrollIntoView({behavior,block:'start'});
  if(moveFocus){const focus=target.querySelector<HTMLElement>('h1,h2')||target;if(!focus.hasAttribute('tabindex'))focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true})}
 }
