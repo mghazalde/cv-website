@@ -274,3 +274,44 @@ test('Toolbox and Payments covers give way to details in the same slot @mobile',
   await domain.getByRole('button',{name:'ISO 8583',exact:true}).click();
   await expect(domain.locator('.mg-info-payment-copy:visible')).toContainText('ISO-8583-Logs analysiert');
 });
+
+test('Highlights replace their own covers with the interactive sections without jumping @mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/apple-style/#mg-feature');
+  const shelf=page.locator('#mg-feature');
+  const cards=shelf.locator('.mg-highlight-cover');
+  await expect(cards).toHaveCount(4);
+  const ids=['impact','profile','tests','perf'];
+  const titles=['1,500 regression scripts, three hours down to 45 minutes','QA in practice','Real checks, run in your browser','Load test results, measured with JMeter'];
+  for (const [i,kind] of ids.entries()) {
+    const cover=shelf.locator(`#mg-highlight-${kind}`);
+    const detail=shelf.locator(`#mg-highlight-${kind}-details`);
+    await cover.scrollIntoViewIfNeeded();
+    const before=await page.evaluate(()=>window.scrollY);
+    await cover.click();
+    await expect(cover).toBeHidden();
+    await expect(detail.getByRole('heading',{name:titles[i],exact:true})).toBeVisible();
+    await expect(shelf.locator('.mg-highlight-details:visible')).toHaveCount(1);
+    await expect(page.locator(`#${kind}`)).toHaveCount(1);
+    expect(await page.evaluate(start=>Math.abs(window.scrollY-start),before)).toBeLessThan(4);
+    expect(await detail.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement!.getBoundingClientRect();return Math.abs(a.top-b.top)<1&&Math.abs(a.width-b.width)<1})).toBe(true);
+    const close=detail.getByRole('button',{name:'Close section'});
+    await expect(close).toBeFocused();
+    if(kind==='impact'){
+      await detail.getByRole('button',{name:'Run both suites'}).click();
+      await expect(detail.getByRole('button',{name:'Run again'})).toBeVisible();
+    }
+    if(kind==='tests'){
+      await detail.getByRole('button',{name:'Run tests'}).click();
+      await expect(detail.getByRole('button',{name:'Running...'})).toBeDisabled();
+      expect(await page.evaluate(start=>Math.abs(window.scrollY-start),before)).toBeLessThan(4);
+    }
+    await close.press('Escape');
+    await expect(cover).toBeFocused();
+    await expect(detail).toBeHidden();
+  }
+  const categories=page.getByRole('navigation',{name:'Browse by topic'});
+  await categories.getByRole('link',{name:'Impact',exact:true}).click();
+  await expect(page.locator('#impact h2')).toBeFocused();
+  await expect(shelf.locator('.mg-highlight-details:visible')).toHaveCount(0);
+});

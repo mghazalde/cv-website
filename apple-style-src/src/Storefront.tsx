@@ -116,14 +116,75 @@ export function CarouselRail({id,caption,de,children,featuredItem}:{id:string;ca
   </div>
  </>;
 }
-function Shelf({id,lead,note,tiles,de,go}:{id:string;lead:string;note:string;tiles:Tile[];de:boolean;go:LinkTo}){
- return <section className="mg-shelf" aria-labelledby={id+'-title'}>
-  <h2 className="mg-shelf-heading" id={id+'-title'}>{lead} <span>{note}</span></h2>
-  <CarouselRail id={id} caption={lead} de={de}>
-   {tiles.map(tile=><a key={tile.id} data-color={tile.color} className="mg-tile" href={'#'+tile.id} onClick={go(tile.id)}>
-    <div className="mg-tile-copy"><p>{tile.label}</p><h3>{tile.title}</h3><span>{tile.copy}</span></div>
-    <div className="mg-tile-visual"><Illustration kind={tile.art}/></div><span className="mg-tile-arrow"><Chevron/></span>
-   </a>)}
+function HighlightMotion({effect}:{effect:string}){
+ return <svg className="mg-hl-motion" viewBox="0 0 280 158" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+ {effect==='timer'&&<g transform="translate(140 83)">
+  <circle r="63" fill="#1c233e" fillOpacity=".9" stroke="#f0e8ff" strokeWidth="5"/>
+  <circle r="50" stroke="#e8c4df" strokeWidth="2" strokeDasharray="2 8"/>
+  <path className="mg-hl-timer-ring" d="M0-53A53 53 0 1 1-.1-53" pathLength="100" stroke="#ff9ac9" strokeWidth="5" transform="rotate(1)"/>
+  <path className="mg-hl-needle" d="M0 13V-42" stroke="#fff0fa" strokeWidth="6"/>
+  <circle r="7" fill="#ff9ac9"/>
+  <path d="M-8-66v-7H8v7" stroke="#f0e8ff" strokeWidth="4"/>
+ </g>}
+ {effect==='pipeline'&&<g>
+  <rect x="22" y="30" width="236" height="100" rx="20" fill="#1c2d4c" stroke="#cce9ff" strokeWidth="3"/>
+  <path d="M55 80h171" stroke="#557aac" strokeWidth="5"/>
+  <path className="mg-hl-track" d="M55 80h171" pathLength="100" stroke="#a9e4ff" strokeWidth="5"/>
+  {[56,112,168,224].map((x,i)=><g key={x}><circle cx={x} cy="80" r="13" fill="#2b4a72" stroke="#b2d3ff" strokeWidth="3"/><circle className="mg-hl-node" style={{animationDelay:`${100+i*100}ms`}} cx={x} cy="80" r="9" fill={i===3?'#90f7bb':'#a9e4ff'}/></g>)}
+  <path className="mg-hl-tick" d="m220 80 3 3 5-6" stroke="#1b3f39" strokeWidth="2.5"/>
+ </g>}
+ {effect==='terminal'&&<g>
+  <rect x="28" y="23" width="224" height="115" rx="17" fill="#1c2238" stroke="#e3d4ff" strokeWidth="3"/>
+  <path d="M28 49h224" stroke="#746ca0" strokeWidth="1.5"/>
+  {[47,60,73].map((x,i)=><circle key={x} cx={x} cy="36" r="3" fill={['#f29eaf','#f5d382','#8ce8b8'][i]}/>)}
+  <path d="m53 65 7 7-7 7" stroke="#a9f4cc" strokeWidth="3"/>
+  <path className="mg-hl-command" d="M69 75h64M54 98h92M54 117h68" pathLength="100" stroke="#d9ccff" strokeWidth="4"/>
+  {[98,117].map((y,i)=><path key={y} className="mg-hl-node" style={{animationDelay:`${260+i*110}ms`}} d={`m192 ${y} 6 5 11-11`} stroke="#92f6c0" strokeWidth="4"/>)}
+ </g>}
+ {effect==='chart'&&<g>
+  <rect x="23" y="24" width="234" height="113" rx="17" fill="#322a2a" stroke="#f9ddac" strokeWidth="3"/>
+  <path d="M51 43v69h179M51 58h179m-179 18h179m-179 18h179" stroke="#e2be88" strokeOpacity=".45"/>
+  <path className="mg-hl-chart" d="m55 99 25-12 27 7 24-29 24 16 22-20 22 10 26-21" pathLength="100" stroke="#ffe091" strokeWidth="5"/>
+  <circle className="mg-hl-node" style={{animationDelay:'420ms'}} cx="225" cy="50" r="6" fill="#fff0c3"/>
+ </g>}
+ </svg>;
+}
+
+function HighlightShelf({tiles,de,renderSection}:{tiles:Tile[];de:boolean;renderSection:(id:string)=>React.ReactNode}){
+ const [active,setActive]=useState<string|null>(null);
+ const focusNext=useRef<string|null>(null);
+ useLayoutEffect(()=>{
+  if(focusNext.current){document.getElementById(focusNext.current)?.focus({preventScroll:true});focusNext.current=null;}
+ },[active]);
+ const close=(id:string)=>{focusNext.current=id;setActive(null);};
+ return <section className="mg-shelf mg-highlight-shelf" id="mg-feature" aria-labelledby="mg-feature-title">
+  <h2 className="mg-shelf-heading" id="mg-feature-title">Highlights. <span>{de?'QA-Arbeit mit Ergebnissen zum Entdecken.':'QA work, with results you can explore.'}</span></h2>
+  <CarouselRail id="mg-feature" caption="Highlights." de={de}>
+   {tiles.map(tile=>{
+    const expanded=tile.id===active,id='mg-highlight-'+tile.id;
+    return <div key={tile.id} className="mg-highlight-slot" data-open={expanded} data-effect={tile.art} onKeyDown={event=>{
+     if(expanded&&event.key==='Escape'){event.preventDefault();close(id);}
+    }}>
+     <button id={id} type="button" data-color={tile.color} className="mg-tile mg-project-tile mg-highlight-cover" aria-expanded={expanded} aria-controls={id+'-details'} aria-hidden={expanded||undefined} tabIndex={expanded?-1:undefined} onClick={()=>{
+      focusNext.current=id+'-close';setActive(tile.id);
+     }}>
+      <span className="mg-project-tile-surface">
+       <span className="mg-tile-copy"><span className="mg-project-kicker">{tile.label}</span><strong className="mg-project-tile-title">{tile.title}</strong><span>{tile.copy}</span></span>
+       <span className="mg-tile-visual"><Illustration kind={tile.art}/></span>
+       {expanded&&<HighlightMotion effect={tile.art}/>}
+       <span className="mg-tile-arrow" aria-hidden="true"><Chevron/></span>
+      </span>
+     </button>
+     <div className="mg-project-slot-details mg-highlight-details" id={id+'-details'} role="region" aria-labelledby={id+'-title'} hidden={!expanded}>
+      {expanded&&<>
+       <header className="mg-highlight-head"><h3 id={id+'-title'}>{tile.label}</h3><button id={id+'-close'} type="button" className="mg-project-case-close" aria-label={de?'Abschnitt schließen':'Close section'} onClick={()=>close(id)}>
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true"><path d="m5.9 5.9 8.2 8.2m0-8.2-8.2 8.2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"/></svg>
+       </button></header>
+       <div className="mg-highlight-body" role="group" aria-label={de?'Abschnittsinhalt':'Section content'} tabIndex={0}>{renderSection(tile.id)}</div>
+      </>}
+     </div>
+    </div>;
+   })}
   </CarouselRail>
  </section>;
 }
@@ -176,7 +237,7 @@ function ProjectShelf({tiles,cases,de}:{tiles:Tile[];cases:Project[];de:boolean}
  </section>;
 }
 
-export function Storefront({de,go,cases}:{de:boolean;go:LinkTo;cases:Project[]}){
+export function Storefront({de,go,cases,renderHighlight}:{de:boolean;go:LinkTo;cases:Project[];renderHighlight:(id:string)=>React.ReactNode}){
  const label=(en:string,ger:string)=>de?ger:en;
  const categories:[string,string,string,Art][]=[['impact','Impact','Ergebnisse','timer'],['career','Career','Karriere','book'],['skills','Skills','Skills','toolbox'],['projects','Projects','Projekte','mobile'],['tests','Live test','Live-Test','terminal'],['perf','Performance','Performance','chart'],['domain','Payments','Zahlungen','card'],['ai','AI at work','KI im Einsatz','network'],['more','Credentials','Qualifikationen','medal']];
  const top:Tile[]=[
@@ -204,7 +265,7 @@ export function Storefront({de,go,cases}:{de:boolean;go:LinkTo;cases:Project[]})
   <nav className="mg-category-wrap" aria-label={label('Browse by topic','Nach Thema stöbern')}>
    <ul className="mg-category-rail">{categories.map(([id,en,ger,art])=><li key={id}><a className="mg-category" href={'#'+id} onClick={go(id)}><Illustration kind={art}/><span>{label(en,ger)}</span></a></li>)}</ul>
   </nav>
-  <Shelf id="mg-feature" lead={label('Highlights.','Highlights.')} note={label('QA work, with results you can explore.','QA-Arbeit mit Ergebnissen zum Entdecken.')} tiles={top} de={de} go={go}/>
+  <HighlightShelf tiles={top} de={de} renderSection={renderHighlight}/>
   <ProjectShelf tiles={projects} cases={cases} de={de}/>
  </>;
 }

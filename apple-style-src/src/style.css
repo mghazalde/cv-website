@@ -424,3 +424,45 @@ html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark]
  .mg-host .mg-payment-cards .mg-info-card .mg-info-plus{position:absolute;inset:5px 6px auto auto;font-size:13px}
  .mg-host .mg-payment-cards .mg-info-head-title .mg-info-mark{display:none}
 }
+
+/* Highlights keep their original shelf slot and load the interactive section there. */
+.mg-host .mg-highlight-shelf{scroll-margin-top:70px}
+.mg-host .mg-highlight-slot{--mg-project-height:clamp(354px,34vw,435px);display:grid;grid-template-columns:minmax(0,1fr);align-items:start;flex:0 0 clamp(278px,28.3vw,384px);min-width:0;scroll-snap-align:start;isolation:isolate}
+.mg-host .mg-highlight-details{display:flex;flex-direction:column;box-sizing:border-box;height:var(--mg-project-height);overflow:hidden}
+.mg-host .mg-highlight-head{display:flex;flex:none;justify-content:space-between;align-items:center;gap:6px;padding:8px 9px 7px 14px;border-bottom:1px solid var(--line);background:var(--card2)}
+.mg-host .mg-highlight-head h3{font:700 .72rem/1.3 var(--mg-system);letter-spacing:.08em;text-transform:uppercase;margin:0;color:var(--a)}
+.mg-host .mg-highlight-head .mg-project-case-close{align-self:start}
+.mg-host .mg-highlight-body{min-height:0;flex:auto;overflow:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:12px 14px 18px;outline-offset:-3px}
+.mg-host .mg-highlight-body:focus-visible{outline:2px solid var(--a)}
+.mg-host .mg-highlight-body>.cv-section{width:100%;margin:0;padding:0;scroll-margin:0;min-width:0}
+.mg-host .mg-highlight-body>.cv-section .cv-kicker{display:none}
+.mg-host .mg-highlight-body>.cv-section .cv-h2{font:720 clamp(20px,2.2vw,28px)/1.13 var(--mg-system);letter-spacing:-.033em;margin:0 0 11px;overflow-wrap:anywhere}
+.mg-host .mg-highlight-body .cv-card,.mg-host .mg-highlight-body .mg-profile .cv-pipe{box-sizing:border-box;min-width:0;margin:0;padding:10px;background:var(--card2);border-radius:12px;box-shadow:none}
+.mg-host .mg-highlight-body .cv-card .cv-muted,.mg-host .mg-highlight-body .cv-lead{font-size:.85rem;line-height:1.47;overflow-wrap:anywhere}
+.mg-host .mg-highlight-body .cv-herogrid,.mg-host .mg-highlight-body .cv-racehead{grid-template-columns:minmax(0,1fr);gap:10px}
+.mg-host .mg-highlight-body .cv-stats,.mg-host .mg-highlight-body .cv-pstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:10px}
+.mg-host .mg-highlight-body .cv-stat{padding:8px;min-width:0}
+.mg-host .mg-highlight-body .cv-stat b{font-size:1.1rem}
+.mg-host .mg-highlight-body .cv-stat span{font-size:.69rem}
+.mg-host .mg-highlight-body .cv-specnote,.mg-host .mg-highlight-body .cv-pmeta{overflow-wrap:anywhere}
+.mg-host .mg-highlight-body .cv-pipehead,.mg-host .mg-highlight-body .cv-pipefoot{flex-wrap:wrap;gap:5px}
+.mg-host .mg-highlight-body .cv-pbar{grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}
+.mg-host .mg-highlight-body .cv-pbt{grid-column:1/-1;grid-row:2}
+.mg-host .mg-highlight-body .cv-lanelabel{flex-wrap:wrap;gap:3px}
+.mg-host .mg-highlight-body .mg-profile-links{gap:0 9px}
+.mg-host .mg-highlight-body .cv-pipelist{min-width:0}
+.mg-host .mg-highlight-body .cv-tests .cv-term{max-height:none}
+.mg-host .mg-hl-motion{position:absolute;z-index:3;left:5%;width:90%;bottom:10%;height:auto;pointer-events:none;filter:drop-shadow(0 6px 12px #0c172f65);animation:mg-hl-art-in .22s ease both}
+.mg-host .mg-highlight-slot[data-open=true] .mg-highlight-cover{pointer-events:none;visibility:hidden;animation:mg-project-cover-exit .87s linear both}
+.mg-host .mg-highlight-slot[data-open=true] .mg-tile-visual{animation:mg-project-base-out .25s ease both}
+.mg-host .mg-highlight-slot[data-open=true] .mg-highlight-details{animation:mg-project-text-in .25s .66s ease-out both}
+.mg-host .mg-hl-needle{animation:mg-hl-needle .68s .07s cubic-bezier(.31,.65,.43,1) both}
+.mg-host .mg-hl-timer-ring,.mg-host .mg-hl-track,.mg-host .mg-hl-command,.mg-host .mg-hl-chart{stroke-dasharray:100;animation:mg-hl-trace .61s .075s ease-out both}
+.mg-host .mg-hl-timer-ring{animation-direction:reverse}
+.mg-host .mg-hl-node,.mg-host .mg-hl-tick{animation:mg-hl-on .11s .45s ease-out both}
+@keyframes mg-hl-needle{0%{transform:rotate(12deg)}57%{transform:rotate(234deg)}100%{transform:rotate(272deg)}}
+@keyframes mg-hl-trace{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes mg-hl-on{0%{opacity:0}100%{opacity:1}}
+@keyframes mg-hl-art-in{0%{opacity:0;transform:translateY(7px) scale(.95)}100%{opacity:1;transform:none}}
+@media(max-width:720px){.mg-host .mg-highlight-slot{--mg-project-height:clamp(335px,89vw,402px);flex-basis:min(77vw,350px)}.mg-host .mg-highlight-details{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.mg-host .mg-highlight-slot[data-open=true] .mg-highlight-cover,.mg-host .mg-highlight-slot[data-open=true] .mg-highlight-details{animation:none}.mg-host .mg-hl-motion{display:none}}

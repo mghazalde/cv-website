@@ -107,9 +107,9 @@ function normalize(json){return {runs:Array.isArray(json?.runs)?json.runs.slice(
   }
 
 
-export function PerformanceSlot(){
+export function PerformanceSlot({inline=false}={}){
  const ref=React.useRef(null),[data,setData]=React.useState(null),[failed,setFailed]=React.useState(false);
  React.useEffect(()=>{const ctl=new AbortController();fetch(URL_,{cache:'no-store',signal:ctl.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(raw=>{const next=normalize(raw);if(next.runs.length)setData(next);else setFailed(true)}).catch(()=>{if(!ctl.signal.aborted)setFailed(true)});return ()=>ctl.abort()},[]);
  React.useEffect(()=>{const root=ref.current;const paint=()=>render(root,data,failed);paint();const mo=new MutationObserver(paint);mo.observe(root.closest('.cv-root'),{attributes:true,attributeFilter:['lang']});return ()=>mo.disconnect()},[data,failed]);
- return <section id="perf" className="cv-section" ref={ref}><div><div className="cv-kicker">Performance</div><h2 className="cv-h2">Load test results, measured with JMeter</h2></div><div className="cv-card cv-pcard" /></section>;
+ return <section id={inline?"mg-highlight-content-perf":"perf"} className="cv-section" ref={ref}><div><div className="cv-kicker">Performance</div><h2 className="cv-h2">Load test results, measured with JMeter</h2></div><div className="cv-card cv-pcard" /></section>;
 }
