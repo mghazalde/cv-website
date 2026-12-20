@@ -243,6 +243,7 @@ test('Toolbox and Payments covers give way to details in the same slot @mobile',
   await expect.poll(()=>skills.locator('#mg-toolbox-rail').evaluate(rail=>rail.scrollLeft)).toBe(0);
 
   await expect(domain.locator('.mg-illustrated-cover')).toHaveCount(14);
+  await expect(domain.getByRole('button',{name:'ATM',exact:true}).locator('[data-illustration=atm-kiosk]')).toHaveCount(1);
   await expect(domain.locator('.mg-illustrated-cover .cv-logo')).toHaveCount(4);
   await expect(domain.locator('.mg-illustrated-cover .mg-illustration')).toHaveCount(14);
   await domain.getByRole('button',{name:'Next card: Payments'}).click();

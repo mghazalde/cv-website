@@ -96,12 +96,30 @@ export function Illustration({kind}:{kind:Art}) {
     <rect x="42" y="94" width="89" height="48" rx="5" fill={paint('dark')}/><rect x="157" y="92" width="42" height="80" rx="5" fill={paint('tone')}/>
     <circle cx="189" cy="132" r="4" fill="#e3eaff"/>
    </g>}
-   {kind==='atm'&&<g transform="translate(67 15) rotate(-8 92 105)">
-    <rect x="13" y="11" width="166" height="213" rx="21" fill={paint('dark')}/>{panel(5,2,167,207,20)}
-    <rect x="21" y="24" width="132" height="70" rx="9" fill={paint('dark')}/>
-    <path d="M57 48h60m-60 17h42" stroke="#9ff1c9" strokeWidth="4" strokeLinecap="round"/>
-    <rect x="31" y="113" width="54" height="27" rx="7" fill={paint('tone')}/><path d="M108 126h30M31 160h111" stroke="#4b557b" strokeWidth="8" strokeLinecap="round"/>
-    <path d="M50 160h75v12l-9 18H38l12-18Z" fill="#a9e3bb" stroke="#557a65" strokeWidth="2"/><path d="M61 172h50" stroke="#517663" strokeWidth="3"/>
+   {kind==='atm'&&<g data-illustration="atm-kiosk" transform="translate(73 9)">
+    {/* Freestanding cabinet and the visible right-hand side. */}
+    <path d="M145 13 172 29v161q0 17-13 22l-26 12V28Z" fill={paint('dark')} stroke="#8493b9" strokeWidth="1.4"/>
+    <path d="M2 24Q2 8 19 8h119q16 0 16 16v185q0 12-12 12H14Q2 221 2 209Z" fill={paint('face')} stroke="#f8fbff" strokeWidth="2.4"/>
+    <path d="M2 29v-5Q2 8 19 8h119q16 0 16 16v14H2Z" fill="#203a71"/><path d="M24 9h105" stroke="#a9c9ff" strokeWidth="2" strokeLinecap="round"/>
+    <text x="78" y="28" fill="#fff" textAnchor="middle" fontSize="17" fontFamily="system-ui,sans-serif" fontWeight="750" letterSpacing="3">ATM</text>
+    {/* Recessed customer area: screen, keypad and card reader. */}
+    <path d="M15 51q0-8 8-8h111q8 0 8 8v92H15Z" fill="#7887af" stroke="#f3f6ff" strokeWidth="1.8"/>
+    <rect x="26" y="52" width="104" height="49" rx="7" fill={paint('dark')} stroke="#cdd9f6" strokeWidth="2"/>
+    <rect x="34" y="59" width="88" height="34" rx="4" fill="#284977"/>
+    <path d="M43 68h46m-46 9h29" stroke="#a8e2f6" strokeWidth="2.4" strokeLinecap="round"/>
+    <path d="M96 78h17" stroke="#a2f0d0" strokeWidth="3" strokeLinecap="round"/>
+    <path d="M14 143h128l-7-31q-1-4-6-4H27q-5 0-6 4Z" fill="#d2def8" stroke="#f2f7ff" strokeWidth="1.8"/>
+    {[0,1,2].map(row=>[0,1,2].map(col=><rect key={`${row}-${col}`} x={35+col*12} y={114+row*7} width="8.5" height="5" rx="1" fill="#4b5e85"/>))}
+    <rect x="74" y="128" width="9" height="5" rx="1" fill="#258361"/>
+    <rect x="98" y="115" width="29" height="15" rx="4" fill="#337f6c"/>
+    <path d="M103 122h19" stroke="#132a36" strokeWidth="3" strokeLinecap="round"/>
+    {/* Cash outlet and the floor-standing base. */}
+    <path d="M16 146h124" stroke="#fff" strokeWidth="2" strokeOpacity=".8"/>
+    <rect x="33" y="153" width="90" height="16" rx="4" fill="#384969"/><path d="M42 160h72" stroke="#141f36" strokeWidth="3.5" strokeLinecap="round"/>
+    <path d="m49 161 42 1 10 17H54Z" fill="#a5dabe" stroke="#3a7963" strokeWidth="1.7"/><path d="M59 169h28m-26 4h21" stroke="#568671" strokeWidth="1.7" strokeLinecap="round"/>
+    <path d="M4 193h147v16q0 12-11 12H15q-11 0-11-12Z" fill="#8799c1"/>
+    <path d="M10 194h135m-119 13h42" stroke="#c4d2ed" strokeWidth="2.5" strokeLinecap="round"/>
+    <path d="M5 217h144l-3 8H9Z" fill="#1e304e"/>
    </g>}
    {kind==='log'&&<g transform="translate(69 19) rotate(-9 95 101)">
     <path d="M20 8h106l42 41v146q0 12-12 12H20q-13 0-13-12V21Q7 8 20 8Z" fill={paint('face')} stroke="#edf1ff" strokeWidth="2.5"/>
