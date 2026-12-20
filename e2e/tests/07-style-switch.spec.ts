@@ -136,6 +136,10 @@ test('STYLE-05 Career shows six working role cards and links skill evidence @mob
   await expect(reveals).toHaveCount(0);
   const colors = await cards.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
   expect(new Set(colors).size).toBe(1);
+  const allSameSize = async () => new Set(await cards.evaluateAll(nodes => nodes.map(node => {
+    const el=node as HTMLElement; return `${el.offsetWidth}×${el.offsetHeight}`;
+  }))).size;
+  await expect.poll(allSameSize).toBe(1);
   await expect(career.getByRole('button',{name:'Previous card: Career'})).toBeDisabled();
   for (let i = 0; i < 6; i++) {
     const card = cards.nth(i);
@@ -171,6 +175,7 @@ test('STYLE-05 Career shows six working role cards and links skill evidence @mob
   await expect(career.getByRole('button',{name:'Nächste Karte: Karriere'})).toBeVisible();
   await expect(cards.first().locator('.mg-role-years')).toHaveText(/2022–heute/);
   await expect(career.getByText('Passende Erfahrung',{exact:true})).toBeVisible();
+  await expect.poll(allSameSize).toBe(1);
 });
 
 test('STYLE-06 Career cards show locally bundled employer marks @mobile', async ({page}) => {
@@ -227,4 +232,45 @@ test('STYLE-08 numbered projects reveal their full case in place @mobile', async
   await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
   await expect(projects.first().locator('.mg-case-panel')).toBeVisible();
   await expect(projects.first().locator('dt').last()).toHaveText('Ergebnis');
+});
+
+test('Toolbox and Payments covers give way to details in the same slot @mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/apple-style/#skills');
+  const skills=page.locator('#skills'), domain=page.locator('#domain');
+  await expect(skills.locator('.mg-info-cover')).toHaveCount(9);
+  await expect(domain.locator('.mg-info-cover')).toHaveCount(14);
+  await expect(domain.locator('.mg-info-cover .cv-logo')).toHaveCount(4);
+  async function testCards(section: typeof skills, summary: string) {
+    for (const card of await section.locator('.mg-info-card').all()) {
+      const cover=card.locator('.mg-info-cover'), details=card.locator('.mg-info-detail');
+      await cover.click();
+      await expect(cover).toBeHidden();
+      await expect(details).toBeVisible();
+      await expect(details.locator(summary).first()).not.toBeEmpty();
+      expect(await details.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement!.getBoundingClientRect();return Math.abs(a.top-b.top)<1&&Math.abs(a.left-b.left)<1&&Math.abs(a.width-b.width)<1})).toBe(true);
+      const close=details.getByRole('button',{name:'Close details'});
+      await expect(close).toBeFocused();
+      await close.press('Escape');
+      await expect(cover).toBeFocused();
+      await expect(details).toBeHidden();
+    }
+  }
+  await testCards(skills,'.cv-tag');
+  await testCards(domain,'.mg-info-payment-copy');
+  await skills.getByRole('button',{name:'Expand all'}).click();
+  await expect(skills.locator('.mg-info-detail:visible')).toHaveCount(9);
+  await skills.getByRole('button',{name:'Collapse all'}).click();
+  await expect(skills.locator('.mg-info-detail:visible')).toHaveCount(0);
+  const search=skills.getByRole('searchbox',{name:'Search skills'});
+  await search.fill('jenkins');
+  await expect(skills.getByRole('button',{name:'Jenkins',exact:true})).toBeVisible();
+  await search.fill('!no match!');
+  await expect(skills.getByText('Nothing on the CV matches that search.')).toBeVisible();
+  await search.clear();
+  await expect(skills.locator('.mg-info-cover:visible')).toHaveCount(9);
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  await expect(skills.getByRole('button',{name:'Web-Automatisierung'})).toBeVisible();
+  await domain.getByRole('button',{name:'ISO 8583',exact:true}).click();
+  await expect(domain.locator('.mg-info-payment-copy:visible')).toContainText('ISO-8583-Logs analysiert');
 });

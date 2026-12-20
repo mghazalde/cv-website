@@ -20,6 +20,21 @@ export function CareerCards({ roles, de, detail }: { roles: Role[]; de: boolean;
   const [selected, setSelected] = useState<string | null>(null);
   const [skill, setSkill] = useState<SkillRoles>({ name: null, roles: [] });
   const focusNext = useRef<string | null>(null);
+  const career = useRef<HTMLDivElement>(null);
+  // Match the tallest intrinsic cover copy, independent of the reveal panel's height.
+  useLayoutEffect(() => {
+    const root = career.current;
+    if (!root) return;
+    const copies = [...root.querySelectorAll<HTMLElement>('.mg-role-copy')];
+    const sync = () => {
+      const tallest = Math.max(0, ...copies.map(copy => copy.offsetHeight));
+      root.style.setProperty('--mg-role-copy-height', `${tallest}px`);
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    copies.forEach(copy => observer.observe(copy));
+    return () => observer.disconnect();
+  }, [roles.length]);
   useLayoutEffect(() => {
     if (focusNext.current) {
       document.getElementById(focusNext.current)?.focus({ preventScroll: true });
@@ -44,7 +59,7 @@ export function CareerCards({ roles, de, detail }: { roles: Role[]; de: boolean;
     setSelected(null);
   };
 
-  return <div className="mg-career">
+  return <div className="mg-career" ref={career}>
     {skill.roles.length > 0 && <p className="cv-hlnote">{de ? 'Hervorgehoben: Rollen für ' : 'Highlighted: roles for '}{skill.name}</p>}
     <CarouselRail id="mg-career" caption={de ? 'Karriere' : 'Career'} de={de} featuredItem={selected ? `${roleId(selected)}-slot` : undefined}>
       {roles.map(role => {
@@ -53,11 +68,13 @@ export function CareerCards({ roles, de, detail }: { roles: Role[]; de: boolean;
         const match = skill.roles.includes(role.id);
         return <div key={role.id} id={`${roleId(role.id)}-slot`} className="mg-role-slot" data-revealed={open} data-match={match}>
           <button type="button" id={roleId(role.id)} className="mg-role-card" aria-controls={detailId(role.id)} aria-expanded={open} aria-hidden={open || undefined} tabIndex={open ? -1 : undefined} onClick={() => openRole(role.id)}>
+            <span className="mg-role-copy">
             <span className="mg-role-years">{`${role.start[0]}–${role.end?.[0] ?? (de ? 'heute' : 'present')}`}</span>
             <span className="mg-role-title">{role.title}</span>
             <span className="mg-role-org">{role.org}</span>
             <span className="mg-role-place">{role.place}{', '}{role.country}</span>
             {match && !open && <span className="mg-role-match">{de ? 'Passende Erfahrung' : 'Matching experience'}</span>}
+            </span>
             {employer && <span className="mg-role-brand" data-company={employer} aria-hidden="true"><img src={logos[employer]} alt="" draggable={false}/></span>}
             <span className="mg-role-open" aria-hidden="true"><svg viewBox="0 0 20 20" width="17" height="17" fill="none"><path d="M10 4.75v10.5M4.75 10h10.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></span>
           </button>
