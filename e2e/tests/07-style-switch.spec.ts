@@ -43,6 +43,7 @@ test('STYLE-02 direct anonymous route has no horizontal overflow @mobile', async
 test('STYLE-03 browse the Store shelves and open a matching case study @mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/apple-style/');
+  await expect(page.locator('.mg-store-emblem path[data-mark=mg]')).toBeVisible();
   await expect(page.getByRole('navigation',{name:'Browse by topic'}).getByRole('link')).toHaveCount(9);
   const highlights = page.locator('#mg-feature-rail');
   const next = page.getByRole('button',{name:'Next card: Highlights.'});
@@ -130,4 +131,30 @@ test('STYLE-05 Career shows six working role cards and links skill evidence @mob
   await expect(career.getByRole('button',{name:'Nächste Karte: Karriere'})).toBeVisible();
   await expect(cards.first().locator('.mg-role-years')).toHaveText(/2022–heute/);
   await expect(career.getByText('Passende Erfahrung',{exact:true})).toBeVisible();
+});
+
+test('STYLE-06 Career cards show locally bundled employer marks @mobile', async ({page}) => {
+  await page.goto('/apple-style/#career');
+  const logos = page.locator('#mg-career-rail .mg-role-brand');
+  await expect(logos).toHaveCount(6);
+  expect(await logos.evaluateAll(nodes => nodes.map(el => el.getAttribute('data-company')))).toEqual(['epay','epay','its','its','its','aboul-fotouh']);
+  await expect.poll(() => logos.locator('img').evaluateAll(nodes => nodes.every(el => {
+    const img = el as HTMLImageElement;
+    return img.complete && img.naturalWidth > 0 && img.src.startsWith('data:image/png');
+  }))).toBe(true);
+  await expect(page.locator('#mg-career-role-r4 .mg-role-org')).toHaveText('ITS, Republic Bank (client)');
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  await expect(logos).toHaveCount(6);
+});
+
+test('STYLE-07 AI workflow preserves its five illustrated cards in both languages @mobile', async ({page}) => {
+  await page.goto('/apple-style/#ai');
+  const tiles = page.locator('#ai .mg-ai-card');
+  await expect(tiles.locator('h3')).toHaveText(['Draft','Review before merge','Triage','Guidelines','Guardrails']);
+  await expect(tiles.locator('svg[aria-hidden=true]')).toHaveCount(5);
+  await expect(tiles.last().locator('p')).toContainText('without a human review');
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  await expect(tiles.locator('h3')).toHaveText(['Entwurf','Review vor dem Merge','Fehleranalyse','Richtlinien','Leitplanken']);
+  await expect(tiles.last().locator('p')).toContainText('ohne menschliches Review');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
