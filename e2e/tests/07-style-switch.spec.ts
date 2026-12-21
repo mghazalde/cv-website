@@ -470,7 +470,7 @@ test('Toolbox skill picks keep the page still and evidence opens only its named 
 });
 
 
-test('The Languages and Contact card sits above the footer, and Contact links still jump to it @mobile', async ({page}) => {
+test('Languages keep their card and Contact links still jump to the contact cards above the footer @mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/#contact');
   const final = page.locator('#languages-contact');
@@ -481,10 +481,10 @@ test('The Languages and Contact card sits above the footer, and Contact links st
   await expect(final.getByRole('heading',{name:'Languages'})).toBeVisible();
   await expect(final.getByRole('heading',{name:'Contact'})).toBeInViewport();
   expect(await final.evaluate(el=>[el.previousElementSibling?.id,el.nextElementSibling?.tagName])).toEqual(['perf','FOOTER']);
-  const contactCard = await final.locator('.cv-card').boundingBox();
+  const languagesCard = await final.locator('.cv-card').boundingBox();
   const performanceCard = await page.locator('#perf .cv-pcard').boundingBox();
-  expect(Math.abs(contactCard!.x - performanceCard!.x)).toBeLessThan(1);
-  expect(Math.abs(contactCard!.width - performanceCard!.width)).toBeLessThan(1);
+  expect(Math.abs(languagesCard!.x - performanceCard!.x)).toBeLessThan(1);
+  expect(Math.abs(languagesCard!.width - performanceCard!.width)).toBeLessThan(1);
   await expect(final.getByRole('link',{name:'Send an email'})).toHaveAttribute('href',/^mailto:/);
   await expect(final.getByRole('link',{name:'LinkedIn profile'})).toHaveAttribute('href',/^https:\/\/www\.linkedin\.com\//);
   await expect(final.getByRole('link',{name:'GitHub profile'})).toHaveAttribute('href',/^https:\/\/github\.com\//);
@@ -501,6 +501,49 @@ test('The Languages and Contact card sits above the footer, and Contact links st
   await page.getByRole('link',{name:'Kontakt aufnehmen',exact:true}).click();
   await expect(final.getByRole('heading',{name:'Sprachen'})).toBeInViewport();
   await expect(final.getByRole('heading',{name:'Kontakt'})).toBeFocused();
+});
+
+test('Contact renders five illustrated cards, keeping the original links and downloading the selected language @mobile', async ({page}, info) => {
+  const width = info.project.name === 'mobile' ? 320 : 1280;
+  await page.setViewportSize({width,height:900});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#contact');
+  const contact = page.locator('.mg-contact-cards');
+  await expect(contact).toHaveAccessibleName('Contact');
+  const cards = contact.locator('.mg-credential-card');
+  await expect(cards).toHaveCount(5);
+  await expect(cards.locator('h4')).toHaveText(['Location','Email','LinkedIn','GitHub','Download CV']);
+  await expect(contact.locator('svg[aria-hidden=true]')).toHaveCount(5);
+  await expect(contact.getByRole('article')).toContainText('Munich, Germany (CET / CEST)');
+  await expect(contact.getByRole('link')).toHaveCount(4);
+  await expect(contact.getByRole('link',{name:'Send an email'})).toHaveAttribute('href','mailto:m.aa.ghazal@gmail.com');
+  await expect(contact.getByRole('link',{name:'LinkedIn profile'})).toHaveAttribute('href','https://www.linkedin.com/in/mohamed-ghazal-309595194');
+  await expect(contact.getByRole('link',{name:'GitHub profile'})).toHaveAttribute('href','https://github.com/mghazalde');
+  const layout = await cards.evaluateAll(entries=>entries.map(card=>{
+    const {x,y,right}=card.getBoundingClientRect();
+    const copy=card.querySelector('.mg-credential-copy')!.getBoundingClientRect();
+    const art=card.querySelector('.mg-credential-art')!.getBoundingClientRect();
+    return {x,y,right,rightAligned: art.x >= copy.right};
+  }));
+  expect(layout.every(box=>box.x>=0 && box.right<=width+1 && box.rightAligned)).toBe(true);
+  expect(Math.abs(layout[1].x-layout[0].x)<1).toBe(width===320);
+  expect(Math.abs(layout[1].y-layout[0].y)<1).toBe(width===1280);
+  for (const [label, filename] of [['Download CV (PDF)','Mohamed_Ghazal_CV.pdf'],['Lebenslauf (PDF)','Mohamed_Ghazal_CV_DE.pdf']]) {
+    const link = page.locator('.mg-contact-cards').getByRole('link',{name:label});
+    await expect(link).toHaveAttribute('href','/'+filename);
+    await link.focus();
+    const download = page.waitForEvent('download');
+    await page.keyboard.press('Enter');
+    expect((await download).suggestedFilename()).toBe(filename);
+    if (label==='Download CV (PDF)') {
+      await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+      await expect(cards.locator('h4')).toHaveText(['Standort','E-Mail','LinkedIn','GitHub','Lebenslauf herunterladen']);
+      await expect(cards.first()).toContainText('München, Deutschland (MEZ / MESZ)');
+    }
+  }
+  await page.goto('/classic/#contact');
+  await expect(page.locator('#contact ~ ul a[href^="mailto:"]')).toBeVisible();
+  await expect(page.locator('.mg-contact-card')).toHaveCount(0);
 });
 
 test('Credentials show five bilingual cards with a responsive full-width layout @mobile', async ({page}, info) => {
