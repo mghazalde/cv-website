@@ -133,7 +133,7 @@ test('STYLE-05 Career shows six working role cards and links skill evidence @mob
   const reveals = career.locator('.mg-role-reveal:visible');
   const visibleCards = career.locator('#mg-career-rail .mg-role-slot:not([hidden]) .mg-role-card');
   const order = await page.locator('.mg-content section[id]').evaluateAll(els => els.map(el => el.id).filter(id => !id.startsWith('mg-highlight-content')));
-  expect(order).toEqual(['mg-feature','projects','career','skills','ai','domain','more','profile','tests','perf','languages-contact']);
+  expect(order).toEqual(['mg-feature','projects','career','skills','ai','domain','more','tests','perf','languages-contact']);
   expect(await career.evaluate(el => el.previousElementSibling?.id)).toBe('projects');
   await expect(cards).toHaveCount(6);
   await expect(reveals).toHaveCount(0);
@@ -344,7 +344,7 @@ test('Highlights replace their own covers with the interactive sections without 
     await expect(cover).toBeHidden();
     await expect(detail.getByRole('heading',{name:titles[i],exact:true})).toBeVisible();
     await expect(shelf.locator('.mg-highlight-details:visible')).toHaveCount(1);
-    await expect(page.locator(`#${kind}`)).toHaveCount(1);
+    await expect(page.locator(`#${kind}`)).toHaveCount(kind === 'profile' ? 0 : 1);
     expect(await page.evaluate(start=>Math.abs(window.scrollY-start),before)).toBeLessThan(4);
     expect(await detail.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement!.getBoundingClientRect();return Math.abs(a.top-b.top)<1&&Math.abs(a.width-b.width)<1})).toBe(true);
     const close=detail.getByRole('button',{name:'Close section'});
@@ -357,12 +357,9 @@ test('Highlights replace their own covers with the interactive sections without 
       await expect(detail.getByLabel('QA pipeline summary')).toBeVisible();
       await expect(detail.locator('.cv-pipefoot')).toHaveClass(/is-ok/);
       await expect(detail.locator('.cv-pipefoot span')).toHaveCount(0);
-      await expect(page.locator('#profile .cv-pipefoot span')).toHaveCount(0);
       await expect(detail.locator('.cv-lead, .mg-profile-links, .cv-stats')).toHaveCount(0);
       await expect(detail.getByRole('heading',{name:'QA in practice',exact:true})).toHaveCount(0);
-      await expect(page.locator('#profile .cv-stat')).toHaveCount(0);
-      await expect(page.locator('#profile').getByRole('heading',{name:'QA in practice',exact:true})).toBeVisible();
-      await expect(page.locator('#profile .cv-lead, #profile .mg-profile-links')).toHaveCount(0);
+      await expect(page.getByLabel('QA pipeline summary')).toHaveCount(1);
     }
     if(kind==='tests'){
       await detail.getByRole('button',{name:'Run tests'}).click();
@@ -549,10 +546,11 @@ test('Interactive hero contains the moved summary, stats and working links @mobi
   const stats=hero.locator('.mg-hero-stats .cv-stat');
   await expect(stats.locator('b')).toHaveText(['14+','1500','75%','5','12']);
   await expect(stats.locator(':scope > span')).toHaveText(['years in QA','scripts migrated','shorter regression runtime','engineers led','releases a year tested']);
-  await expect(page.locator('#profile .cv-stat')).toHaveCount(0);
+  await expect(page.locator('section#profile')).toHaveCount(0);
   const [nameBox,summaryBox]=await Promise.all([hero.locator('h1').boundingBox(),summary.boundingBox()]);
   expect(summaryBox!.y).toBeGreaterThanOrEqual(nameBox!.y+nameBox!.height);
-  await expect(page.locator('#profile .cv-lead, #profile .mg-profile-links')).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'QA in practice',exact:true})).toHaveCount(0);
+  await expect(page.getByLabel('QA pipeline summary')).toHaveCount(0);
   await summary.getByRole('link',{name:'See the impact',exact:true}).click();
   await expect(page.locator('#mg-highlight-impact-details').getByRole('button',{name:'Run both suites'})).toBeInViewport();
   await expect(page.locator('section#impact')).toHaveCount(0);

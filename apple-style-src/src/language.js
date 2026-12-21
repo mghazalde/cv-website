@@ -1,6 +1,5 @@
 // Original production English to German labels and dynamic translations.
 var D={
-"QA in practice":"QA in der Praxis",
 "QA · FINTECH · PAYMENTS":"QA · FINTECH · ZAHLUNGSVERKEHR",
 "Impact":"Ergebnisse","Career":"Karriere","Skills":"Skills","Live test":"Live-Test","Domain":"Fachgebiet","Projects":"Projekte","Credentials":"Qualifikationen",
 "Senior QA Engineer, Test Automation Lead. Fintech and payments.":"Senior QA Engineer, Test Automation Lead. Fintech und Zahlungsverkehr.",
