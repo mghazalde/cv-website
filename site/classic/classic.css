@@ -167,6 +167,28 @@ html[data-theme] .cv-root .cv-footer-name {border: 0; padding: 0; color: var(--i
 }
 @media (max-width: 760px) {
   :root {--classic-fab-clearance: 76px;}
+  /* Use the widest centered column that clears the floating PDF button. */
+  html[data-theme] .cv-root #career {
+    --career-gutter: calc(var(--classic-fab-clearance) - 4px);
+    width: calc(100% - 2 * var(--career-gutter));
+    margin-inline: auto;
+    text-align: center;
+  }
+  html[data-theme] .cv-root #career .cv-roles .cv-chip {
+    text-align: center; text-wrap: balance; min-height: 44px; padding-inline: 8px;
+  }
+  html[data-theme] .cv-root #career .cv-roles button[aria-expanded=true] {
+    border-color: var(--a); background: var(--card2); color: var(--ink);
+  }
+  #career :is(.cv-role-dates, .cv-career-meta-unit) {white-space: nowrap;}
+  html[data-theme] .cv-root #career .cv-detail {padding: 14px 8px;}
+  html[data-theme] .cv-root #career .cv-detail :is(.cv-h3,.cv-dmeta,.cv-org) {text-wrap: balance;}
+  html[data-theme] .cv-root #career .cv-detail .cv-ul {
+    text-align: start; text-wrap: pretty; padding-inline-start: 16px;
+    font-size: clamp(14px, 3.55vw, 16px); line-height: 1.55;
+  }
+  /* Timeline labels stay aligned to their dates; the explanatory blocks read left-to-right. */
+  html[data-theme] .cv-root #career :is(.cv-gantt, .cv-legend, .cv-note) {text-align: start;}
   html[data-theme] .cv-root .cv-herogrid {grid-template-columns: minmax(0,1fr);}
   html[data-theme] .cv-root .cv-herogrid .cv-pipehead b {min-width: 0; overflow-wrap: anywhere;}
 }
