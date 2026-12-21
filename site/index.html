@@ -3,6 +3,21 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(function () {
+  // A refresh starts at the top. Fresh section links and Back/Forward still work normally.
+  var navigation = performance.getEntriesByType('navigation')[0];
+  if (!navigation || navigation.type !== 'reload') return;
+  history.scrollRestoration = 'manual';
+  window.addEventListener('pageshow', function () {
+    requestAnimationFrame(function () {
+      window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+      history.scrollRestoration = 'auto';
+    });
+  }, {once: true});
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+})();
+</script>
  <title>Mohamed Ghazal | QA Engineering Portfolio</title>
  <meta name="description" content="Mohamed Ghazal, Senior QA Engineer and Test Automation Lead. Explore his QA engineering work, tools and project case studies.">
  <meta property="og:type" content="website">
