@@ -546,6 +546,49 @@ test('Contact renders five illustrated cards, keeping the original links and dow
   await expect(page.locator('.mg-contact-card')).toHaveCount(0);
 });
 
+test('Contact link cards respond to hover and press, and clicking the illustration follows the link', async ({page, context}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#contact');
+  const contact = page.locator('.mg-contact-cards');
+  const location = contact.getByRole('article');
+  const linkedIn = contact.getByRole('link',{name:'LinkedIn profile'});
+  const art = linkedIn.locator('svg');
+  await location.hover();
+  await expect(location).toHaveCSS('background-image','none');
+  await expect(linkedIn).toHaveCSS('background-image','none');
+  await art.hover();
+  await expect(linkedIn).toHaveCSS('background-image',/linear-gradient/);
+  await expect(linkedIn).toHaveCSS('transform','none'); // no motion when the viewer asks for reduced motion
+  const hover = await linkedIn.evaluate(el=>getComputedStyle(el).backgroundImage);
+  // Verify the browser follows the exact destination without relying on LinkedIn's login gate.
+  const profile = 'https://www.linkedin.com/in/mohamed-ghazal-309595194';
+  await context.route(profile,route=>route.fulfill({status:200,body:'Contact link destination'}));
+  const destination = context.waitForEvent('request',{predicate:request=>request.url()===profile && request.isNavigationRequest()});
+  const popup = page.waitForEvent('popup');
+  await page.mouse.down();
+  const pressed = await linkedIn.evaluate(el=>getComputedStyle(el).backgroundImage);
+  expect(pressed).toContain('linear-gradient');
+  expect(pressed).not.toBe(hover);
+  await page.mouse.up();
+  await destination;
+  await (await popup).close();
+});
+
+test('Each Contact illustration has its own hover motion', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/#contact');
+  const contact = page.locator('.mg-contact-cards');
+  for (const [id, art, motion] of [
+    ['location','.mg-contact-pin','pin-hop'], ['email','.mg-contact-flap','mail-open'],
+    ['linkedin','.mg-contact-linkedin-motion','linkedin-rise'], ['github','.mg-contact-tail','github-wave'],
+    ['cv','.mg-contact-download-arrow','download-drop'],
+  ]) {
+    const card=contact.locator(`[data-contact=${id}]`);
+    await card.hover();
+    await expect(card.locator(art)).toHaveCSS('animation-name','mg-contact-'+motion);
+  }
+});
+
 test('Credentials show five bilingual cards with a responsive full-width layout @mobile', async ({page}, info) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   const width = info.project.name === 'mobile' ? 320 : 1280;

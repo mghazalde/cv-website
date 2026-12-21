@@ -197,28 +197,30 @@ export function Illustration({kind}:{kind:Art}) {
    {kind==='pin'&&<g transform="translate(40 36) rotate(-8 120 97)">
     <rect x="9" y="40" width="222" height="151" rx="19" fill={paint('dark')}/>{panel(9,33,222,151,19)}
     <path d="M26 86h188m-188 57h188M73 48v121m96-121v121" stroke="#8ea2cb" strokeWidth="4" opacity=".55"/><path d="m26 159 50-41 44 17 88-52" stroke="#fff" strokeWidth="7" strokeLinecap="round"/>
-    <path d="M121 154c-13-18-47-52-47-80a47 47 0 0 1 94 0c0 28-34 62-47 80Z" fill={paint('tone')} stroke="#f3f7ff" strokeWidth="3"/><circle cx="121" cy="74" r="16" fill="#f7fbff"/>
+    <g className="mg-contact-pin"><path d="M121 154c-13-18-47-52-47-80a47 47 0 0 1 94 0c0 28-34 62-47 80Z" fill={paint('tone')} stroke="#f3f7ff" strokeWidth="3"/><circle cx="121" cy="74" r="16" fill="#f7fbff"/></g>
    </g>}
-   {kind==='linkedin'&&<g transform="translate(76 33) rotate(-8 84 89)">
+   {kind==='linkedin'&&<g className="mg-contact-linkedin-motion"><g transform="translate(76 33) rotate(-8 84 89)">
     <rect x="0" y="9" width="168" height="168" rx="28" fill="#0a406e"/>
     <rect x="0" y="0" width="168" height="168" rx="28" fill="#0a66aa" stroke="#a9d9f9" strokeWidth="3"/>
     <path d="M17 18h133v43c-38 28-86 29-133 22Z" fill="#8ac8f3" opacity=".23"/>
     <g transform="translate(33 31) scale(4.25)" fill="#f6fbff"><circle cx="4" cy="4" r="2.35"/><path d="M2 8h4v14H2zm7 0h4v1.9a4.6 4.6 0 0 1 4.1-2.2c3.4 0 4.9 2.1 4.9 5.7V22h-4.2v-7.5c0-2-.6-3.2-2.2-3.2-1.8 0-2.5 1.3-2.5 3.2V22H9z"/></g>
-   </g>}
+   </g></g>}
    {kind==='github'&&<g transform="translate(76 33) rotate(8 84 89)">
     <rect x="0" y="8" width="168" height="168" rx="28" fill="#101425"/>
     <rect x="0" y="0" width="168" height="168" rx="28" fill={paint('dark')} stroke="#9faeca" strokeWidth="3"/>
-    <g transform="translate(31 31) scale(4.4)" stroke="#f4f7ff" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4m0-4c-4.51 2-5-2-7-2"/></g>
+    <g transform="translate(31 31) scale(4.4)" stroke="#f4f7ff" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path className="mg-contact-tail" d="M9 18c-4.51 2-5-2-7-2"/></g>
    </g>}
    {kind==='pdf'&&<g transform="translate(77 18) rotate(-8 83 108)">
     <path d="M24 11h85l45 43v140a13 13 0 0 1-13 13H24a13 13 0 0 1-13-13V24a13 13 0 0 1 13-13Z" fill={paint('dark')}/>
     <path d="M24 4h85l45 43v140a13 13 0 0 1-13 13H24a13 13 0 0 1-13-13V17A13 13 0 0 1 24 4Z" fill={paint('face')} stroke="#fff" strokeWidth="2"/>
     <path d="M109 4v39a4 4 0 0 0 4 4h41" fill="#a3b2dd" stroke="#eff4ff" strokeWidth="2"/>
-    <path d="M82 66v54m-21-19 21 21 21-21m-55 21v16a6 6 0 0 0 6 6h56a6 6 0 0 0 6-6v-16" stroke="#4052a0" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
+    <path className="mg-contact-download-arrow" d="M82 66v54m-21-19 21 21 21-21" stroke="#4052a0" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M48 122v16a6 6 0 0 0 6 6h56a6 6 0 0 0 6-6v-16" stroke="#4052a0" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
     <path d="M59 168h46" stroke="#7384b8" strokeWidth="4" strokeLinecap="round"/>
    </g>}
    {kind==='mail'&&<g transform="translate(37 52) rotate(-9 120 70)">
-    <rect x="2" y="8" width="242" height="144" rx="20" fill={paint('dark')}/>{panel(2,0,242,144,20)}<path d="m15 20 98 72q12 9 24 0l95-72m-217 109 75-61m142 61-74-61" stroke="#7e92c6" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round"/>
+    <rect x="2" y="8" width="242" height="144" rx="20" fill={paint('dark')}/>{panel(2,0,242,144,20)}<path d="m15 129 75-61m142 61-74-61" stroke="#7e92c6" strokeWidth="5" strokeLinecap="round"/>
+    <path className="mg-contact-flap" d="m15 20 98 72q12 9 24 0l95-72Z" fill={paint('face')} stroke="#7e92c6" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round"/>
    </g>}
   </g>
  </svg>;
