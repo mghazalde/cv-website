@@ -479,3 +479,36 @@ test('The Languages and Contact card sits above the footer, and Contact links st
   await expect(final.getByRole('heading',{name:'Sprachen'})).toBeInViewport();
   await expect(final.getByRole('heading',{name:'Kontakt'})).toBeFocused();
 });
+
+test('Credentials show five bilingual cards with a responsive full-width layout @mobile', async ({page}, info) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const width = info.project.name === 'mobile' ? 320 : 1280;
+  await page.setViewportSize({width,height:900});
+  await page.goto('/');
+  const section = page.locator('#more');
+  const education = section.getByRole('region',{name:'Certifications and education'}).getByRole('article');
+  const recognition = section.getByRole('region',{name:'Recognition', exact:true}).getByRole('article');
+  await expect(education).toHaveCount(3);
+  await expect(recognition).toHaveCount(2);
+  await expect(education.first()).toContainText('ISTQB Certified Tester Foundation Level');
+  await expect(education.nth(1)).toContainText('ITIL v3 Foundation Certificate in IT Service Management');
+  await expect(education.last()).toContainText('Alexandria University');
+  await expect(recognition.first()).toContainText('Sybase-to-Oracle database migration project');
+  await expect(recognition.last()).toContainText('Maturity Level 3 to Level 5');
+  for (const group of [education, recognition]) {
+    const boxes = await group.evaluateAll(cards=>cards.map(el=>{const {x,y,width,height,right}=el.getBoundingClientRect();return {x,y,width,height,right};}));
+    expect(boxes.every(box=>box.x>=0 && box.right<=width+1)).toBe(true);
+    for (const next of boxes.slice(1)) {
+      expect(Math.abs(next.x-boxes[0].x)<1).toBe(width===320);
+      expect(Math.abs(next.y-boxes[0].y)<1).toBe(width===1280);
+      if (width===1280) expect(next.height).toBeCloseTo(boxes[0].height,0);
+    }
+  }
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  await expect(section.getByRole('heading',{name:'Qualifikationen und Anerkennung'})).toBeVisible();
+  await expect(section.getByRole('region',{name:'Zertifizierungen und Ausbildung'}).getByText(/Universität Alexandria/)).toBeVisible();
+  await expect(section.getByRole('region',{name:'Auszeichnungen'}).getByRole('heading',{name:'Vorbereitung des CMMI-Audits'})).toBeVisible();
+  await page.getByRole('button',{name:'Hellmodus einschalten'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  expect(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+});
