@@ -563,30 +563,48 @@ test('Interactive hero contains the moved summary, stats and working links @mobi
   await expect(summary.getByRole('link',{name:'Karriere ansehen',exact:true})).toHaveAttribute('href','#career');
 });
 
-test('The three illustrated method cards work in both portfolio views and languages @mobile', async ({page}) => {
+test('Large method cards have their own section above Toolbox in both languages and views @mobile', async ({page}, info) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
-  const methods = page.locator('#skills .cv-methods');
-  const cards = methods.getByRole('listitem');
-  await expect(methods.getByRole('heading', {level: 4})).toHaveText(['Agile/Scrum','Waterfall','Shift Left Testing']);
-  await expect(cards.locator('svg[aria-hidden="true"] path')).toHaveCount(3);
-  const search = page.locator('#skills').getByRole('searchbox');
+  const methods = page.locator('#approaches');
+  const cards = methods.locator('.mg-method-card, .cv-method-card');
+  const skills = page.locator('#skills');
+  const search = skills.getByRole('searchbox');
+  const en = ['Agile/Scrum','Waterfall','Shift Left Testing'];
+  const de = ['Agile/Scrum','Wasserfall (Waterfall)','Shift Left Testing'];
+  await expect(page.locator('#approaches + #skills')).toHaveCount(1);
+  await expect(methods.getByRole('heading', {level: 2})).toHaveText('Delivery and testing approaches');
+  await expect(cards.getByRole('heading', {level: 3})).toHaveText(en);
+  await expect.poll(() => cards.locator('img').evaluateAll(images => images.every(img => (img as HTMLImageElement).naturalWidth > 0))).toBe(true);
+  const cover = skills.locator('.mg-illustrated-cover').first();
+  expect((await cards.first().boundingBox())!.height).toBeCloseTo((await cover.boundingBox())!.height, 0);
+  if (info.project.name === 'mobile') {
+    await methods.getByRole('button',{name:'Next card: Delivery and testing approaches'}).click();
+    await expect.poll(() => methods.locator('.mg-shelf-rail').evaluate(rail => rail.scrollLeft)).toBeGreaterThan(0);
+  }
   await search.fill('shift left');
-  await expect(cards).toHaveCount(1);
-  await expect(cards.getByRole('heading')).toHaveText('Shift Left Testing');
-  await expect(page.getByText('Nothing on the CV matches that search.')).toHaveCount(0);
+  await expect(cards).toHaveCount(3);
+  await expect(skills.getByText('Nothing on the CV matches that search.')).toHaveCount(0);
+  await skills.getByRole('link',{name:'Shift Left Testing',exact:true}).click();
+  await expect(cards.last().getByRole('heading')).toBeFocused();
+  await expect(cards.last()).toBeInViewport();
   await search.fill('');
   await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
-  await expect(methods.getByRole('heading', {level: 4})).toHaveText(['Agile/Scrum','Wasserfall (Waterfall)','Shift Left Testing']);
+  await expect(methods.getByRole('heading',{level:2})).toHaveText('Vorgehensmodelle und Testansätze');
+  await expect(cards.getByRole('heading',{level:3})).toHaveText(de);
   await expect(cards.last()).toContainText('Akzeptanzkriterien');
   await search.fill('wasserfall');
-  await expect(cards.getByRole('heading')).toHaveText('Wasserfall (Waterfall)');
+  await expect(skills.getByRole('link',{name:'Wasserfall (Waterfall)',exact:true})).toHaveAttribute('href','#method-waterfall');
   await page.getByRole('link',{name:'Classic Portfolio',exact:true}).click();
-  await expect(methods.getByRole('heading', {level: 4})).toHaveText(['Agile/Scrum','Wasserfall (Waterfall)','Shift Left Testing']);
+  await expect(page.locator('#approaches + #skills')).toHaveCount(1);
+  await expect(methods.getByRole('heading',{level:2})).toHaveText('Vorgehensmodelle und Testansätze');
+  await expect(cards.getByRole('heading',{level:3})).toHaveText(de);
   await expect(cards.last()).toContainText('Akzeptanzkriterien');
-  await page.locator('#skills input').fill('wasserfall');
-  await expect(cards.getByRole('heading')).toHaveText('Wasserfall (Waterfall)');
+  await skills.locator('input.cv-input').fill('wasserfall');
+  await expect(skills.getByRole('link',{name:'Wasserfall (Waterfall)',exact:true})).toHaveAttribute('href','#method-waterfall');
+  await skills.getByRole('link',{name:'Wasserfall (Waterfall)',exact:true}).click();
+  await expect(cards.nth(1)).toBeInViewport();
   await page.evaluate(()=>localStorage.setItem('cvlang','en'));
   await page.reload();
-  await expect(methods.getByRole('heading', {level: 4})).toHaveText(['Agile/Scrum','Waterfall','Shift Left Testing']);
+  await expect(cards.getByRole('heading',{level:3})).toHaveText(en);
 });

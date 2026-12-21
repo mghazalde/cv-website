@@ -346,17 +346,18 @@ html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark]
 .mg-host .mg-toolbox-controls{display:flex;align-items:center;gap:12px;margin:0 0 18px}
 .mg-host .mg-toolbox-controls .cv-input{margin:0;flex:1;min-width:0}
 /* Method cards: descriptive content, not controls. */
-.cv-methods{margin:0 0 24px}
-.cv-methods h3{font-size:clamp(1.07rem,2.2vw,1.35rem);line-height:1.25;margin:0 0 12px;letter-spacing:-.02em}
-.cv-method-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.cv-method-card{--method-color:var(--a);min-width:0;display:flex;align-items:flex-start;gap:14px;padding:16px;border:1px solid color-mix(in srgb,var(--method-color) 25%,var(--line));border-radius:16px;background:linear-gradient(145deg,color-mix(in srgb,var(--method-color) 13%,var(--card)),var(--card) 75%);color:var(--ink)}
-.cv-method-card[data-method=waterfall]{--method-color:var(--c)}
-.cv-method-card[data-method=shift-left]{--method-color:var(--mg-green,#12713e)}
-[data-theme=dark] .cv-method-card[data-method=shift-left]{--method-color:var(--mg-green,#70dda1)}
-.cv-method-card h4{margin:1px 0 4px;font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
-.cv-method-card p{margin:0;color:var(--ink2);font-size:.875rem;line-height:1.44;overflow-wrap:anywhere}
-.cv-method-icon{box-sizing:border-box;display:block;flex:none;width:56px;height:56px;padding:6px;border-radius:13px;background:color-mix(in srgb,var(--method-color) 14%,var(--card));color:var(--method-color);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:830px){.cv-method-grid{grid-template-columns:minmax(0,1fr);gap:9px}.cv-method-card{padding:12px;align-items:center;gap:12px}.cv-method-icon{width:48px;height:48px;padding:5px}}
+/* Delivery approaches use the same illustrated covers and rail as Toolbox. */
+.mg-host .mg-methods .mg-shelf-rail{margin-inline:calc(-1 * var(--mg-store-gutter))}
+.mg-host .mg-method-card{margin:0;scroll-margin-top:76px}
+.mg-host .mg-method-card:hover{box-shadow:0 4px 12px #20243719}
+.mg-host [data-theme=dark] .mg-method-card:hover{box-shadow:0 4px 12px #0005}
+.mg-host .mg-method-card h3:focus-visible{outline-offset:4px;border-radius:3px}
+.mg-host .mg-method-card .mg-method-description{font-size:clamp(14px,1.5vw,16px);line-height:1.47;text-transform:none;letter-spacing:normal;font-weight:500;max-width:29ch;text-wrap:pretty;margin:0}
+.mg-host .mg-method-card .mg-tile-visual{height:64%;bottom:0}
+.mg-host .mg-method-card img{width:93%;height:100%;object-fit:contain}
+.cv-method-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;margin:0 0 16px;font-size:.9rem}
+.cv-method-links a{display:inline-flex;min-height:44px;align-items:center;color:var(--a);text-underline-offset:3px}
+
 .mg-host .mg-info-all{min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:650;white-space:nowrap;cursor:pointer}
 .mg-host .mg-info-all:disabled{opacity:.5;cursor:default}
 @keyframes mg-info-detail{0%,21%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}

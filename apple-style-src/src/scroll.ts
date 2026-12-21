@@ -12,5 +12,5 @@ export function jumpTo(id:string,moveFocus=false){
  }
  const position=id==='contact'?target.closest('.mg-contact-section')||target:target;
  position.scrollIntoView({behavior,block:'start'});
- if(moveFocus){const focus=target.querySelector<HTMLElement>('h1,h2')||target;if(!focus.hasAttribute('tabindex'))focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true})}
+ if(moveFocus){const focus=target.querySelector<HTMLElement>('h1,h2,h3')||target;if(!focus.hasAttribute('tabindex'))focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true})}
 }

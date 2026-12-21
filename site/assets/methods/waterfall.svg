@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 175" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="card" x1="0" y1="0" x2="90" y2="43" gradientUnits="userSpaceOnUse"><stop stop-color="#365f91"/><stop offset="1" stop-color="#223d67"/></linearGradient><g id="stage"><rect width="88" height="38" rx="9" fill="url(#card)" stroke="#c4e3ff" stroke-width="2"/><path d="M32 14h39m-39 11h24" stroke="#a7d6ff" stroke-width="2.5"/><circle cx="16" cy="19" r="8" fill="#abd4ff"/><path d="m12.5 19 2.5 2.5 5-5.5" stroke="#203755" stroke-width="2"/></g></defs>
+<ellipse cx="172" cy="154" rx="118" ry="12" fill="#112a49" opacity=".2"/>
+<path d="M94 56v18h36m-8-7 8 7-8 7m30 6v18h36m-8-7 8 7-8 7m30 6v18h36m-8-7 8 7-8 7" stroke="#e5f3ff" stroke-width="2.8"/>
+<use href="#stage" x="63" y="17"/><use href="#stage" x="121" y="48"/><use href="#stage" x="179" y="79"/><use href="#stage" x="237" y="110"/>
+<path d="M41 33h10m-5-5v10m209 35h14m-7-7v14" stroke="#d3ecff" stroke-width="2" opacity=".85"/><circle cx="50" cy="85" r="3" fill="#d5e9ff"/>
+</svg>
