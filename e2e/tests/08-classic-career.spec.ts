@@ -48,7 +48,7 @@ for (const lang of ['en', 'de']) {
   });
 }
 
-test('Classic Career stays centered and clear of the CV button on narrow screens @mobile', async ({ page }) => {
+test('Classic Career aligns with the left content edge and stays clear of the CV button on narrow screens @mobile', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('cvlang', 'de'));
   await page.goto('/classic/');
   const career = page.locator('#career');
@@ -58,12 +58,13 @@ test('Classic Career stays centered and clear of the CV button on narrow screens
   await expect(detail).toBeVisible();
   for (const width of [320, 360, 361, 390, 430, 760]) {
     await page.setViewportSize({ width, height: 840 });
-    await expect(card).toHaveCSS('text-align', 'center');
-    await expect(detail.locator('h3')).toHaveCSS('text-align', 'center');
+    await expect(card).toHaveCSS('text-align', 'left');
+    await expect(detail.locator('h3')).toHaveCSS('text-align', /^(start|left)$/);
     const fab = (await page.locator('.cv-fab-dl').boundingBox())!;
+    const content = (await page.locator('#impact').boundingBox())!;
     for (const element of [career, card, detail]) {
       const box = (await element.boundingBox())!;
-      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
+      expect(Math.abs(box.x - content.x)).toBeLessThan(1);
       expect(box.x + box.width).toBeLessThan(fab.x);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
