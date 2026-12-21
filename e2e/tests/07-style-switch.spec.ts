@@ -491,6 +491,7 @@ test('Credentials show five bilingual cards with a responsive full-width layout 
   await expect(education).toHaveCount(3);
   await expect(recognition).toHaveCount(2);
   await expect(education.first()).toContainText('ISTQB Certified Tester Foundation Level');
+  await expect.poll(() => education.first().locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await expect(education.nth(1)).toContainText('ITIL v3 Foundation Certificate in IT Service Management');
   await expect(education.last()).toContainText('Alexandria University');
   await expect(recognition.first()).toContainText('Sybase-to-Oracle database migration project');

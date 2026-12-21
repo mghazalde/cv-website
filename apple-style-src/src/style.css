@@ -474,3 +474,8 @@ html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark]
  .mg-host .mg-credential-card{padding:14px 12px 14px 15px;border-radius:19px}
  .mg-host .mg-credential-art{flex-basis:clamp(55px,17vw,78px)}
 }
+
+.mg-host .mg-credential-art-logo{flex-basis:clamp(88px,8.8vw,112px);border-radius:10px;overflow:hidden;background:#fff}
+.mg-host .mg-credential-art-logo img{display:block;width:100%;height:auto}
+@media (min-width:641px) and (max-width:970px){.mg-host .mg-credential-art-logo{flex-basis:auto;width:90px}}
+@media (max-width:640px){.mg-host .mg-credential-art-logo{flex-basis:clamp(78px,22vw,96px)}}

@@ -1,4 +1,5 @@
 import { Illustration } from './Storefront';
+import istqbLogo from './brand/istqb-ctfl.png';
 
 const groups = [
   { id: 'education', title: 'Certifications and education', cards: [
@@ -19,7 +20,9 @@ export function CredentialCards() {
       <div className="mg-credential-grid" data-group={id}>
         {cards.map(card => <article className="mg-credential-card" key={card.id} data-tone={card.tone}>
           <div className="mg-credential-copy"><h4>{card.title}</h4><p>{card.text}</p></div>
-          <div className="mg-credential-art"><Illustration kind={card.art}/></div>
+          {card.id === 'istqb'
+            ? <div className="mg-credential-art mg-credential-art-logo"><img src={istqbLogo} width={355} height={269} alt=""/></div>
+            : <div className="mg-credential-art"><Illustration kind={card.art}/></div>}
         </article>)}
       </div>
     </section>)}
