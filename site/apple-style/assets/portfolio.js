@@ -14,7 +14,7 @@ Error generating stack: `+a.message+`
   const reveals = career.locator('.mg-role-reveal:visible');
   const visibleCards = career.locator('#mg-career-rail .mg-role-slot:not([hidden]) .mg-role-card');
   const order = await page.locator('.mg-content section[id]').evaluateAll(els => els.map(el => el.id).filter(id => !id.startsWith('mg-highlight-content')));
-  expect(order).toEqual(['mg-feature','projects','career','skills','ai','domain','more','profile','impact','tests','perf','languages-contact']);
+  expect(order).toEqual(['mg-feature','projects','career','skills','ai','domain','more','profile','tests','perf','languages-contact']);
   expect(await career.evaluate(el => el.previousElementSibling?.id)).toBe('projects');
   await expect(cards).toHaveCount(6);
   await expect(reveals).toHaveCount(0);
