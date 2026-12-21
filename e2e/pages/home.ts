@@ -94,8 +94,4 @@ export class HomePage extends BasePage {
     return request.get(path);
   }
 
-  // the floating download button
-  async downloadFabBox() {
-    return (await this.downloadFab.boundingBox())!;
-  }
 }

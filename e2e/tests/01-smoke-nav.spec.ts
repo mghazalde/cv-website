@@ -107,25 +107,18 @@ test.describe('Navigation bar', () => {
     expect(overlap).toBe(false);
   });
 
-  test('NAV-ICONS desktop nav is icons with tooltips, no More menu, no Contact or Download buttons', async ({ site }) => {
+  test('NAV-LABELS Classic desktop has visible text navigation in English and German', async ({ site }) => {
     await site.nav.setViewport(1280, 800);
     await site.open();
-    const names = ['Impact', 'Career', 'Skills', 'Live test', 'Domain', 'Projects', 'Credentials', 'Contact'];
-    const icons = site.nav.icons;
-    await expect(icons).toHaveCount(8);
-    for (const [i, n] of names.entries()) {
-      const a = icons.nth(i);
-      await expect(a).toBeVisible();
-      await expect(a).toHaveAttribute('aria-label', n);
-      await expect(a).toHaveAttribute('data-tip', n);
-      await expect(a.locator('svg')).toBeVisible();
-      expect(await site.nav.iconText(i)).toBe('');
-    }
-    await expect(site.nav.moreMenu).toBeHidden();
-    await expect(site.nav.cvButtons).toHaveCount(0);
-    await icons.nth(3).hover();
-    await expect.poll(() => site.nav.tooltipOpacity(icons.nth(3))).toBe('1');
-    await expect(icons.nth(3)).toHaveCSS('background-image', /gradient/);
+    const links = site.nav.desktopLinks;
+    await expect(links).toHaveText(['Impact', 'Career', 'Skills', 'Live test', 'Domain', 'Projects', 'Credentials', 'Contact']);
+    for (const link of await links.all()) await expect(link).toBeVisible();
+    await expect(site.nav.burger).toBeHidden();
+    await site.controls.toggleLanguage();
+    await expect(links).toHaveText(['Ergebnisse', 'Karriere', 'Skills', 'Live-Test', 'Fachgebiet', 'Projekte', 'Qualifikationen', 'Kontakt']);
+    await links.nth(1).focus();
+    await site.page.keyboard.press('Enter');
+    await expect(site.home.section('career')).toBeInViewport();
   });
 
   test('NAV-ALIGN header content lines up with the page content, the control group ends at the right edge', async ({ site }) => {
@@ -144,36 +137,40 @@ test.describe('Navigation bar', () => {
     }
   });
 
-  test('FAB-DL floating download button bottom right with tooltip', async ({ site }) => {
-    await site.nav.setViewport(1280, 800);
-    await site.open();
-    const fab = site.home.downloadFab;
-    await expect(fab).toBeVisible();
-    await expect(fab).toHaveAttribute('aria-label', 'Download CV (PDF)');
-    await expect(fab).toHaveAttribute('data-tip', 'Download CV (PDF)');
-    const b = await site.home.downloadFabBox();
-    expect(b.x + b.width).toBeGreaterThan(1280 - 40);
-    expect(b.y + b.height).toBeGreaterThan(800 - 40);
-    await fab.hover();
-    await expect.poll(() => site.home.tooltipOpacity(fab)).toBe('1');
-    await site.home.scrollToBottom();
-    await expect(fab).toBeInViewport();
+  test('FAB-DL Classic download floats at the lower right in a gutter outside the content', async ({ site }) => {
+    for (const width of [320, 390, 768, 1280]) {
+      await site.nav.setViewport(width, 800);
+      await site.open();
+      const download = site.home.downloadFab;
+      await expect(download).toHaveAccessibleName('Download CV (PDF)');
+      await expect(download).toHaveCSS('position', 'fixed');
+      await expect(download).toHaveCSS('border-radius', '50%');
+      const box = (await download.boundingBox())!;
+      expect(width - box.x - box.width).toBeLessThanOrEqual(20);
+      expect(800 - box.y - box.height).toBeLessThanOrEqual(20);
+      expect(await site.page.locator('.cv-herogrid, .cv-stats, .cv-section, .cv-footer').evaluateAll((els) => Math.max(...els.map(e => e.getBoundingClientRect().right)))).toBeLessThan(box.x);
+      await site.nav.scrollToBottom();
+      await expect(download).toBeInViewport();
+      expect((await download.boundingBox())!.y).toBe(box.y);
+    }
     await site.controls.toggleLanguage();
-    await expect(fab).toHaveAttribute('href', '/Mohamed_Ghazal_CV_DE.pdf');
-    await expect(fab).toHaveAttribute('data-tip', /Lebenslauf/);
+    await expect(site.home.downloadFab).toHaveAttribute('href', '/Mohamed_Ghazal_CV_DE.pdf');
+    await expect(site.home.downloadFab).toHaveAccessibleName(/Lebenslauf/);
   });
 
-  test('NAV-MOB On the phone, language, theme and Apple Style sit at the right edge, menu at the left', async ({ site }) => {
-    await site.nav.setViewport(390, 800);
-    await site.open();
-    await expect(site.nav.burger).toBeVisible();
-    await expect(site.controls.themeBtn).toBeVisible();
-    const r = await site.nav.phoneRects();
-    expect(r.burger.left).toBeLessThan(24);
-    expect(390 - r.style.right).toBeLessThan(20);
-    expect(r.lang.right).toBeLessThanOrEqual(r.theme.left + 1);
-    expect(r.theme.right).toBeLessThanOrEqual(r.style.left + 1);
-    expect(r.lang.left).toBeGreaterThan(r.burger.right + 60);
+  test('NAV-MOB Classic menu, language, theme and view switch fit at phone widths', async ({ site }) => {
+    for (const width of [320, 390, 768]) {
+      await site.nav.setViewport(width, 800);
+      await site.open();
+      await expect(site.nav.burger).toBeVisible();
+      const {burger, lang, theme, style} = await site.nav.phoneRects();
+      expect(burger.left).toBeLessThan(24);
+      expect(width - style.right).toBeLessThan(20);
+      for (const [a, b] of [[burger,lang],[lang,theme],[theme,style]]) {
+        expect(a.right).toBeLessThanOrEqual(b.left + 1);
+        expect(Math.abs(a.top-b.top)).toBeLessThanOrEqual(1);
+      }
+    }
   });
 
   test('MOT-01 Scroll progress line grows with the page', async ({ site }) => {

@@ -1,0 +1,189 @@
+/* Classic portfolio: open editorial layout, with readable lists and fewer surfaces. */
+:root {
+  --classic-bg: #151b24;
+  --classic-surface: #1e2835;
+  --classic-rule: #38485d;
+  --classic-ink: #edf2fb;
+  --classic-muted: #b4bfce;
+  --classic-accent: #92bfff;
+  --classic-button-ink: #102038;
+  --classic-gutter: clamp(20px, 4vw, 56px);
+  --classic-width: 1160px;
+  --classic-fab-clearance: 84px;
+  --classic-page-start: max(var(--classic-gutter), calc((100% - var(--classic-width))/2));
+  --classic-page-end: max(var(--classic-page-start), var(--classic-fab-clearance));
+  --classic-serif: Georgia, 'Times New Roman', serif;
+  color-scheme: dark;
+}
+html[data-theme=light] {
+  --classic-bg: #f8f7f3;
+  --classic-surface: #edf0f3;
+  --classic-rule: #cbd2d9;
+  --classic-ink: #182334;
+  --classic-muted: #465469;
+  --classic-accent: #23517c;
+  --classic-button-ink: #fff;
+}
+html body {background: var(--classic-bg);}
+html .cv-root, html[data-theme=light] .cv-root {
+  --bg: var(--classic-bg); --card: var(--classic-bg); --card2: var(--classic-surface);
+  --line: var(--classic-rule); --ink: var(--classic-ink); --ink2: var(--classic-muted);
+  --a: var(--classic-accent); --b: var(--classic-accent);
+  padding-top: 61px;
+}
+/* Text navigation on desktop, the existing menu on narrow screens. */
+html[data-theme] .cv-root .cv-nav {
+  min-height: 61px; justify-content: center; gap: 2px;
+  padding: 8px var(--classic-page-end) 8px var(--classic-page-start) !important;
+  background: var(--bg); backdrop-filter: none;
+}
+html[data-theme] .cv-root .cv-navic, html[data-theme] .cv-root #cv-ctl .cv-style-link {
+  width: auto; min-height: 44px; margin: 0; padding: 0 9px; border-radius: 3px;
+  color: var(--ink2); font: 600 12px/1.2 Inter, system-ui, sans-serif;
+}
+html[data-theme] .cv-root .cv-navic svg, html[data-theme] .cv-root .cv-navic::after {display: none;}
+html[data-theme] .cv-root .cv-navic[aria-current=true] {color: var(--a); box-shadow: inset 0 -2px var(--a);}
+html[data-theme] .cv-root #cv-ctl {gap: 3px; margin-right: 0;}
+html[data-theme] .cv-root #cv-lang button, html[data-theme] .cv-root #cv-theme button, html[data-theme] .cv-root .cv-burger {
+  border-radius: 3px; min-width: 44px; min-height: 44px;
+}
+html[data-theme] .cv-root #cv-ctl .cv-style-link {background: none; color: var(--a); text-decoration: underline; text-underline-offset: 4px;}
+html[data-theme] .cv-root .cv-navic:is(:hover,:focus-visible), html[data-theme] .cv-root #cv-ctl :is(button,.cv-style-link):is(:hover,:focus-visible) {
+  background: var(--card2) !important; color: var(--ink) !important;
+}
+html[data-theme] .cv-root .cv-burger {margin-left: 0;}
+html[data-theme] .cv-root .cv-panel {background: var(--bg); border-radius: 3px;}
+html[data-theme] .cv-root .cv-panel a {border-radius: 2px; min-height: 44px;}
+html[data-theme] .cv-root .cv-panel .cv-panel-contact {background: none; color: var(--a); text-align: left; margin: 0;}
+.cv-fab-dl:focus-visible {outline: 2px solid var(--classic-accent); outline-offset: 4px;}
+@media (prefers-reduced-motion: reduce) {
+  .cv-fab-dl {transition: none;}
+  .cv-fab-dl:is(:hover,:focus-visible) {transform: none;}
+}
+#cv-progress {top: 60px; height: 2px; background: var(--classic-accent); transition: none;}
+
+/* Hero, a plain pipeline report, and five figures in a ruled strip. */
+html[data-theme] .cv-root .cv-hero {padding: 58px var(--classic-page-end) 0 var(--classic-page-start);}
+.cv-orb {display: none;}
+html[data-theme] .cv-root .cv-herogrid {max-width: var(--classic-width); align-items: start; gap: clamp(24px, 5vw, 70px);}
+html[data-theme] .cv-root .cv-herogrid > :first-child > *, html[data-theme] .cv-root .cv-herogrid > .cv-pipe {animation: none;}
+.cv-classic-label {
+  color: var(--a); margin: 0 0 14px;
+  font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+}
+html[data-theme] .cv-root .cv-h1, html[data-theme] .cv-root .cv-h2 {font-family: var(--classic-serif); font-weight: 500; color: var(--ink); background: none;}
+html[data-theme] .cv-root .cv-h1 {
+  font-size: clamp(42px, 5.8vw, 86px); line-height: 1.02; letter-spacing: -.055em;
+  margin: 0 0 17px; text-wrap: balance;
+}
+html[data-theme] .cv-root .cv-sub {max-width: 38ch; font-size: clamp(17px, 1.65vw, 23px); line-height: 1.4; margin-bottom: 13px;}
+html[data-theme] .cv-root .cv-keyline {font: 700 clamp(14px, 1.3vw, 17px)/1.45 Inter, system-ui, sans-serif; margin: 0 0 15px;}
+html[data-theme] .cv-root .cv-lead {max-width: 63ch; margin: 0; font-size: 15px; line-height: 1.65;}
+html[data-theme] .cv-root .cv-herogrid .cv-cta {display: flex; flex-wrap: wrap; width: auto; gap: 4px 17px; margin: 12px 0 0;}
+html[data-theme] .cv-root .cv-herogrid .cv-cta a {width: auto; padding: 0; min-height: 44px;}
+html[data-theme] .cv-root .cv-herogrid .cv-cta a, html[data-theme] .cv-root a.cv-lnk {color: var(--a) !important; text-decoration: underline; text-underline-offset: 4px;}
+html[data-theme] .cv-root .cv-herogrid .cv-cta a {background: none; border: 0; border-radius: 0;}
+html[data-theme] .cv-root .cv-btn {min-height: 40px; border-radius: 3px; background: var(--a); color: var(--classic-button-ink) !important;}
+html[data-theme] .cv-root .cv-btn:hover {box-shadow: none; transform: none;}
+html[data-theme] .cv-root .cv-pipe {max-width: none; margin-top: 0; padding: 0; background: none; border: 0; border-radius: 0; backdrop-filter: none;}
+html[data-theme] .cv-root .cv-herogrid > .cv-pipe {border-top: 2px solid var(--a); border-bottom: 1px solid var(--line); padding: 14px 0;}
+html[data-theme] .cv-root .cv-pipere {border-radius: 3px; min-height: 32px; color: var(--ink2);}
+html[data-theme] .cv-root .cv-pipelist {gap: 0;}
+html[data-theme] .cv-root .cv-pipelist li {grid-template-columns: 16px minmax(0,1fr) minmax(0,1fr); min-width: 0;}
+html[data-theme] .cv-root .cv-pipelist em {overflow-wrap: anywhere;}
+html[data-theme] .cv-root .cv-stats {
+  max-width: var(--classic-width); margin: 32px auto 0;
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 0;
+  border-block: 1px solid var(--line);
+}
+html[data-theme] .cv-root .cv-stat {min-width: 0; padding: 15px 16px; border: 0; border-radius: 0; background: none;}
+html[data-theme] .cv-root .cv-stat + .cv-stat {border-inline-start: 1px solid var(--line);}
+html[data-theme] .cv-root .cv-stat b {font: 500 clamp(26px,3vw,42px)/1.08 var(--classic-serif); color: var(--ink); margin-bottom: 4px; font-variant-numeric: lining-nums tabular-nums;}
+html[data-theme] .cv-root .cv-stat b span {font: inherit; color: inherit;}
+html[data-theme] .cv-root .cv-stat:last-child {grid-column: auto;}
+html[data-theme] .cv-root .cv-stat > span {font-size: 12px; line-height: 1.4; display: block;}
+
+/* Shared section rails. The text sections stay text, with their existing controls. */
+html[data-theme] .cv-root .cv-section, html[data-theme] .cv-root .cv-footer {
+  width: calc(100% - var(--classic-page-start) - var(--classic-page-end));
+  max-width: var(--classic-width); margin: 0 var(--classic-page-end) 0 var(--classic-page-start);
+}
+html[data-theme] .cv-root .cv-section {padding: 34px 0 38px; scroll-margin-top: 77px; border-bottom: 1px solid var(--line);}
+html[data-theme] .cv-root .cv-kicker {font: 700 11px/1.45 Inter,system-ui,sans-serif; letter-spacing: .15em;}
+html[data-theme] .cv-root .cv-h2 {font-size: clamp(27px, 3.15vw, 42px); line-height: 1.08; letter-spacing: -.035em; margin: 7px 0 0;}
+html[data-theme] .cv-root .cv-h3 {font-size: 16px; line-height: 1.35; font-family: Inter,system-ui,sans-serif;}
+html[data-theme] .cv-root .cv-reveal {opacity: 1; transform: none; transition: none;}
+html[data-theme] .cv-root .cv-card {background: none; border: 0; padding: 0; border-radius: 0;}
+html[data-theme] .cv-root .cv-muted {line-height: 1.6;}
+html[data-theme] .cv-root .cv-two {gap: 22px;}
+html[data-theme] .cv-root :is(.cv-detail,.cv-proof,.cv-readout) {background: var(--card2); border: 0; border-radius: 0; border-inline-start: 2px solid var(--line);}
+html[data-theme] .cv-root :is(.cv-ul,.cv-readout) {color: var(--ink);}
+html[data-theme] .cv-root .cv-detail {animation: none;}
+html[data-theme] .cv-root .cv-mini {background: none; border-radius: 0; border-block: 1px solid var(--line);}
+html[data-theme] .cv-root :is(.cv-input,.cv-chip,.cv-bubble,.cv-tag) {border-radius: 3px;}
+html[data-theme] .cv-root .cv-bubble {animation: none; background: transparent;}
+html[data-theme] .cv-root .cv-bubble.is-on, html[data-theme] .cv-root .cv-chip.is-on, html[data-theme] .cv-root .cv-tag.is-on {background: var(--card2); color: var(--ink); border-color: var(--a);}
+html[data-theme] .cv-root .cv-cloud {justify-content: flex-start;}
+html[data-theme] .cv-root .cv-skillbox {background: none; border-radius: 0; border-top: 1px solid var(--line); padding: 13px 0 7px;}
+html[data-theme] .cv-root .cv-method-list {list-style: none; padding: 0;}
+html[data-theme] .cv-root .cv-method-list li {padding: 12px 0; margin: 0; border-bottom: 1px solid var(--line);}
+html[data-theme] .cv-root .cv-method-list li:first-child {padding-top: 0;}
+html[data-theme] .cv-root .cv-method-list li:last-child {border-bottom: 0; padding-bottom: 0;}
+html[data-theme] .cv-root .cv-method-list h3 {margin-bottom: 4px;}
+html[data-theme] .cv-root .cv-method-list p {color: var(--ink2);}
+html[data-theme] .cv-root .cv-projgrid {grid-template-columns: minmax(0,1fr); gap: 0; border-top: 1px solid var(--line);}
+html[data-theme] .cv-root .cv-proj {
+  grid-template-columns: 2.15em minmax(0,1fr) auto; align-items: baseline; column-gap: 10px; row-gap: 4px;
+  background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  padding: 13px 8px 13px 0; transition: none;
+}
+html[data-theme] .cv-root .cv-proj::after {content: ''; grid-area: 1 / 3; width: 7px; height: 7px; border-right: 1.5px solid var(--a); border-bottom: 1.5px solid var(--a); transform: translateY(-2px) rotate(45deg);}
+html[data-theme] .cv-root .cv-proj.is-open::after {transform: translateY(2px) rotate(225deg);}
+html[data-theme] .cv-root .cv-proj:hover {transform: none; background: var(--card2);}
+html[data-theme] .cv-root .cv-proj .cv-pd {grid-column: 2 / -1; overflow-wrap: anywhere;}
+html[data-theme] .cv-root .cv-proj .cv-case {display: none;}
+html[data-theme] .cv-root .cv-proj.is-open .cv-case {display: grid; max-height: none;}
+html[data-theme] .cv-root .cv-proj.is-open > .cv-pd {max-height: none;}
+html[data-theme] .cv-root .cv-proj:not(.is-open) > .cv-pd:not(.cv-case) {max-height: none; opacity: 1;}
+html[data-theme] .cv-root .cv-pstats div {background: none; border-radius: 0; border-color: var(--line);}
+html[data-theme] .cv-root #contact {scroll-margin-top: 77px; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line);}
+html[data-theme] .cv-root #contact ~ .cv-ul {list-style: none; padding: 0;}
+html[data-theme] .cv-root #contact ~ .cv-ul li {margin: 0; padding-bottom: 4px; overflow-wrap: anywhere;}
+html[data-theme] .cv-root #contact ~ .cv-ul a {min-height: 44px;}
+html[data-theme] .cv-root .cv-footer {padding: 24px 0 30px;}
+html[data-theme] .cv-root .cv-footer-name {border: 0; padding: 0; color: var(--ink2); text-align: start; font-family: Inter, system-ui, sans-serif;}
+
+@media (min-width: 981px) {
+  html[data-theme] .cv-root .cv-herogrid {grid-template-columns: minmax(0,1.36fr) minmax(0,1fr);}
+  html[data-theme] .cv-root .cv-section {display: grid; grid-template-columns: minmax(0,.34fr) minmax(0,1fr); column-gap: clamp(24px,4vw,56px); align-items: start;}
+  html[data-theme] .cv-root .cv-section > :not(:first-child) {grid-column: 2; min-width: 0;}
+}
+@media (max-width: 980px) {
+  html[data-theme] .cv-root .cv-nav {padding: 8px 12px !important;}
+  html[data-theme] .cv-root .cv-nav .cv-navic {display: none;}
+  html[data-theme] .cv-root .cv-burger {display: inline-flex; order: -1;}
+  html[data-theme] .cv-root .cv-hero {padding-top: 28px;}
+  html[data-theme] .cv-root .cv-section > :first-child {margin-bottom: 18px;}
+}
+@media (max-width: 760px) {
+  :root {--classic-fab-clearance: 76px;}
+  html[data-theme] .cv-root .cv-herogrid {grid-template-columns: minmax(0,1fr);}
+  html[data-theme] .cv-root .cv-herogrid .cv-pipehead b {min-width: 0; overflow-wrap: anywhere;}
+}
+@media (max-width: 520px) {
+  html[data-theme] .cv-root #cv-ctl .cv-style-link {padding-inline: 6px;}
+  html[data-theme] .cv-root .cv-h1 {font-size: clamp(32px,10.5vw,50px);}
+  html[data-theme] .cv-root .cv-stats {grid-template-columns: repeat(6,minmax(0,1fr));}
+  html[data-theme] .cv-root .cv-stat {grid-column: span 2; padding: 12px 8px;}
+  html[data-theme] .cv-root .cv-stat:nth-child(n+4) {grid-column: span 3; border-top: 1px solid var(--line);}
+  html[data-theme] .cv-root .cv-stat:nth-child(4) {border-inline-start: 0;}
+  html[data-theme] .cv-root .cv-section {padding-block: 27px;}
+  html[data-theme] .cv-root .cv-pipen, html[data-theme] .cv-root .cv-pipefoot {overflow-wrap: anywhere;}
+  html[data-theme] .cv-root .cv-tests .cv-pipelist li {grid-template-columns: 16px minmax(0,1fr);}
+}
+
+@media (max-width: 360px) {
+  :root {--classic-fab-clearance: 64px;}
+  .cv-fab-dl {width: 44px; height: 44px; right: 12px;}
+  .cv-fab-dl svg {width: 22px; height: 22px;}
+}

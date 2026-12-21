@@ -45,24 +45,24 @@ test.describe('Projects', () => {
     }
   });
 
-  test('PRJ-EQ All project cards in a row have the same height', async ({ site }) => {
-    for (const vp of [{ width: 1440, height: 900 }, { width: 1280, height: 900 }, { width: 1024, height: 900 }, { width: 820, height: 900 }, { width: 390, height: 800 }]) {
-      await site.projects.setViewport(vp.width, vp.height);
+  test('PRJ-LIST Classic projects stay in one readable column across viewports', async ({ site }) => {
+    for (const width of [1440, 1280, 1024, 820, 390, 320]) {
+      await site.projects.setViewport(width, 900);
       await site.projects.scrollIntoView();
       const boxes = await site.projects.cardBoxes();
-      expect(boxes.length).toBeGreaterThan(4);
-      const rows = new Map<number, number[]>();
-      for (const b of boxes) { const k = [...rows.keys()].find((t) => Math.abs(t - b.top) < 3) ?? b.top; rows.set(k, [...(rows.get(k) ?? []), b.h]); }
-      for (const hs of rows.values()) expect(Math.max(...hs) - Math.min(...hs)).toBeLessThanOrEqual(1);
-      for (const b of boxes) expect(b.right).toBeLessThanOrEqual(vp.width);
+      expect(boxes).toHaveLength(8);
+      expect(boxes[0].right).toBeLessThanOrEqual(width);
+      for (let i = 0; i < boxes.length; i++) {
+        expect(boxes[i].right).toBe(boxes[0].right);
+        if (i) expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].top + boxes[i - 1].h - 1);
+      }
+      await expect(site.projects.cards.first()).toHaveCSS('background-image', 'none');
     }
   });
-
   test('PRJ-01 All eight numbered project cards render', async ({ site }) => {
     await expect(site.projects.cards).toHaveCount(8);
     await expect(site.projects.numbers).toHaveText(['01', '02', '03', '04', '05', '06', '07', '08']);
   });
-
   test('PRJ-CASE2 epay, Piraeus, SIMO, OMV, Sybase and RBL cards carry his case text, and no confirm badges', async ({ site }) => {
     const { projects } = site;
     const expectCase = async (idx: number, texts: string[], badges: number) => {
@@ -171,7 +171,7 @@ test.describe('Responsive, keyboard and accessibility', () => {
     await site.open();
     expect(await site.home.overflow()).toBeLessThanOrEqual(1);
     const tops = await site.projects.cardTops();
-    expect(new Set(tops.map((t) => Math.round(t))).size).toBeLessThan(8);
+    expect(new Set(tops.map((t) => Math.round(t))).size).toBe(8);
     const g = await site.career.gantt.boundingBox();
     const d = await site.career.detail.boundingBox();
     expect(g!.width).toBeGreaterThan(300);
