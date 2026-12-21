@@ -52,7 +52,10 @@ test.describe('Skills', () => {
     await expect(mobile.proof).not.toContainText(/AI assistance|hands-on/i);
     await expect(mobile.link('View the repo on GitHub')).toHaveAttribute('href', 'https://github.com/mghazalde/appium-webdriverio-android-demo');
     await expect(mobile.link('View the Allure report')).toHaveAttribute('href', 'https://mghazalde.github.io/appium-webdriverio-android-demo/');
-    await expect(mobile.timelineButton).toBeVisible();
+    await mobile.careerRolesButton.click();
+    const matchingRole = site.career.cards.filter({ hasText: /2020–2022/ });
+    await expect(matchingRole).toHaveClass(/is-hl/);
+    await expect(matchingRole).toBeInViewport();
     await mobile.open('Maestro');
     await expect(mobile.note).toContainText('Built with AI assistance');
     await expect(mobile.link('View the repo on GitHub')).toHaveAttribute('href', 'https://github.com/mghazalde/maestro-android-demo');

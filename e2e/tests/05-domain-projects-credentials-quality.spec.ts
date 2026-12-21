@@ -173,18 +173,18 @@ test.describe('Responsive, keyboard and accessibility', () => {
     const tops = await site.projects.cardTops();
     expect(new Set(tops.map((t) => Math.round(t))).size).toBe(8);
     await expect(site.career.detail).toBeHidden();
-    await site.career.selectBar(5);
+    await site.career.selectCard(0);
     await expect(site.career.detail).toBeVisible();
-    const g = await site.career.gantt.boundingBox();
-    const d = await site.career.detail.boundingBox();
-    expect(g!.width).toBeGreaterThan(300);
-    expect(d!.width).toBeGreaterThan(300);
+    const roles = (await site.career.card(0).boundingBox())!;
+    const detail = (await site.career.detail.boundingBox())!;
+    expect(detail.width).toBeGreaterThan(300);
+    expect(roles.x + roles.width).toBeLessThan(detail.x);
   });
 
   test('RSP-03 Full keyboard operation', async ({ site }) => {
     await site.open();
     const { reached: all, visibleFocus } = await site.a11y.tabThrough(160);
-    for (const needle of ['BUTTON|||Dark', 'cv-navic', '#impact', 'cv-fab-dl', 'cv-gbar', 'cv-tag', 'cv-runbtn', 'cv-bubble', 'cv-proj', 'linkedin.com', 'github.com', 'mailto:']) expect(all, `reached ${needle}`).toContain(needle);
+    for (const needle of ['BUTTON|||Dark', 'cv-navic', '#impact', 'cv-fab-dl', 'cv-chip|Test Automation Team Lead', 'cv-tag', 'cv-runbtn', 'cv-bubble', 'cv-proj', 'linkedin.com', 'github.com', 'mailto:']) expect(all, `reached ${needle}`).toContain(needle);
     expect(visibleFocus).toBeGreaterThan(20);
     // Enter and Space operate controls
     await site.controls.pressOn(site.projects.card(2), 'Enter');

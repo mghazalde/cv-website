@@ -30,7 +30,7 @@
       "id": "CAR-01",
       "file": "03-links-downloads-impact-career.spec.ts",
       "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/03-links-downloads-impact-career.spec.ts#L110",
-      "code": "test('CAR-01 Gantt renders all roles', async ({ site }) => {\n  expect(await site.career.bars.count()).toBeGreaterThanOrEqual(6);\n  for (const b of await site.career.bars.all()) expect((await b.boundingBox())!.width).toBeGreaterThan(2);\n});"
+      "code": "test('CAR-01 Six role cards render without a timeline', async ({ site }) => {\n  await expect(site.career.cards).toHaveCount(6);\n  await expect(site.career.panel.locator('.cv-gantt, .cv-axis, .cv-gbar, .cv-glabel')).toHaveCount(0);\n  for (const card of await site.career.cards.all()) await expect(card).toBeVisible();\n});"
     },
     "skills-render": {
       "id": "SKL-01",

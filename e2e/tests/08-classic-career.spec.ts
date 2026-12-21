@@ -7,12 +7,11 @@ for (const lang of ['en', 'de']) {
     await page.goto('/classic/');
     const career = page.locator('#career');
     const cards = career.locator('.cv-roles button');
-    const timeline = career.locator('.cv-gantt button');
     const detail = career.locator('#cv-career-detail');
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(cards).toHaveCount(6);
     await expect(cards.first().locator('.cv-role-dates')).toHaveText(lang === 'de' ? '(2022–heute)' : '(2022–present)');
-    await expect(timeline).toHaveCount(6);
+    await expect(career.locator('.cv-gantt, .cv-axis, .cv-gbar, .cv-glabel')).toHaveCount(0);
     const activate = async (button: typeof cards) => {
       if (info.project.name === 'mobile') await button.tap();
       else await button.press('Enter');
@@ -20,27 +19,25 @@ for (const lang of ['en', 'de']) {
     const checkClosed = async () => {
       await expect(detail).toBeHidden();
       await expect(career.locator('button[aria-expanded="true"]')).toHaveCount(0);
-      await expect(career.locator('button[aria-expanded="false"][aria-controls="cv-career-detail"]')).toHaveCount(12);
+      await expect(career.locator('button[aria-expanded="false"][aria-controls="cv-career-detail"]')).toHaveCount(6);
     };
     await checkClosed();
     for (let index = 0; index < 6; index++) {
       const card = cards.nth(index);
-      const bar = timeline.nth(5 - index);
       await activate(card);
       await expect(card).toHaveAttribute('aria-expanded', 'true');
-      await expect(bar).toHaveAttribute('aria-expanded', 'true');
       await expect(career.locator('.cv-roles button[aria-expanded="true"]')).toHaveCount(1);
       await expect(detail.locator('li').first()).toBeVisible();
       if (index === 0) await expect(detail.locator('.cv-dmeta')).toContainText(lang === 'de' ? 'München, Deutschland' : 'Munich, Germany');
       await activate(card);
       await checkClosed();
     }
-    await activate(timeline.first());
+    await activate(cards.last());
     await expect(cards.last()).toHaveAttribute('aria-expanded', 'true');
     await activate(cards.first());
     await expect(cards.last()).toHaveAttribute('aria-expanded', 'false');
-    await expect(timeline.last()).toHaveAttribute('aria-expanded', 'true');
-    await activate(timeline.last());
+    await expect(cards.first()).toHaveAttribute('aria-expanded', 'true');
+    await activate(cards.first());
     await checkClosed();
     await activate(cards.first());
     await page.reload();
@@ -107,3 +104,33 @@ for (const lang of ['en', 'de']) {
     }
   });
 }
+
+
+test('Classic Career summaries stack beside the cards on desktop and below on mobile @mobile', async ({ page }) => {
+  for (const width of [1280, 981, 390]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/classic/');
+    const cards = page.locator('#career .cv-roles');
+    const focus = page.locator('#career .cv-career-charts .cv-card').nth(0);
+    const countries = page.locator('#career .cv-career-charts .cv-card').nth(1);
+    for (const node of [cards, focus, countries]) await expect(node).toBeVisible();
+    const [r, f, c] = (await Promise.all([cards, focus, countries].map(node => node.boundingBox()))).map(box => box!);
+    expect(Math.abs(f.x - c.x)).toBeLessThan(1);
+    expect(f.y + f.height).toBeLessThan(c.y);
+    if (width >= 981) {
+      expect(r.x + r.width).toBeLessThan(f.x);
+      expect(Math.abs(r.y - f.y)).toBeLessThan(1);
+      expect(Math.abs((r.y + r.height) - (c.y + c.height))).toBeLessThan(1);
+      const heights = await cards.locator('button').evaluateAll(elements => elements.map(el => el.getBoundingClientRect().height));
+      expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(0.25);
+      expect(Math.min(...heights)).toBeGreaterThanOrEqual(60);
+      await cards.locator('button').first().click();
+      const afterOpen = await cards.locator('button').evaluateAll(elements => elements.map(el => el.getBoundingClientRect().height));
+      expect(Math.max(...afterOpen) - Math.min(...afterOpen)).toBeLessThan(0.25);
+    } else {
+      expect(Math.abs(r.x - f.x)).toBeLessThan(1);
+      expect(r.y + r.height).toBeLessThan(f.y);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});

@@ -157,6 +157,15 @@ html[data-theme] .cv-root .cv-footer-name {border: 0; padding: 0; color: var(--i
   html[data-theme] .cv-root .cv-herogrid {grid-template-columns: minmax(0,1.36fr) minmax(0,1fr);}
   html[data-theme] .cv-root .cv-section {display: grid; grid-template-columns: minmax(0,.34fr) minmax(0,1fr); column-gap: clamp(24px,4vw,56px); align-items: start;}
   html[data-theme] .cv-root .cv-section > :not(:first-child) {grid-column: 2; min-width: 0;}
+  #career .cv-career-layout {display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 22px; align-items: start;}
+  #career :is(.cv-career-card-wrap, .cv-career-roles) {display: contents;}
+  #career .cv-hlnote {grid-column: 1 / -1; grid-row: 1;}
+  #career .cv-roles {grid-column: 1; grid-row: 2 / span 2; display: grid; grid-auto-rows: 1fr; margin: 16px 0 0;}
+  #career:has(.cv-detail[hidden]) .cv-roles {align-self: stretch;}
+  #career:has(.cv-detail[hidden]) .cv-career-charts {align-self: stretch; align-content: space-between;}
+  #career .cv-roles .cv-chip {min-height: 60px;}
+  #career .cv-detail {grid-column: 2; grid-row: 2; margin: 16px 0 0; overflow-wrap: break-word;}
+  #career .cv-career-charts {grid-column: 2; grid-row: 3; grid-template-columns: minmax(0, 1fr);}
 }
 @media (max-width: 980px) {
   html[data-theme] .cv-root .cv-nav {padding: 8px 12px !important;}

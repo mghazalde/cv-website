@@ -104,39 +104,42 @@ test.describe('Impact section', () => {
   });
 });
 
-test.describe('Career timeline', () => {
-  test.beforeEach(async ({ site }) => { await label('Career timeline'); await site.open(); });
+test.describe('Career roles', () => {
+  test.beforeEach(async ({ site }) => { await label('Career roles'); await site.open(); });
 
-  test('CAR-01 Gantt renders all roles', async ({ site }) => {
-    expect(await site.career.bars.count()).toBeGreaterThanOrEqual(6);
-    for (const b of await site.career.bars.all()) expect((await b.boundingBox())!.width).toBeGreaterThan(2);
+  test('CAR-01 Six role cards render without a timeline', async ({ site }) => {
+    await expect(site.career.cards).toHaveCount(6);
+    await expect(site.career.panel.locator('.cv-gantt, .cv-axis, .cv-gbar, .cv-glabel')).toHaveCount(0);
+    for (const card of await site.career.cards.all()) await expect(card).toBeVisible();
   });
 
   test('CAR-02 Selecting a role shows its detail', async ({ site }) => {
     const { career } = site;
-    await career.selectBar(2);
-    await expect(career.bar(2)).toHaveClass(/is-sel/);
+    await career.selectCard(3);
+    await expect(career.card(3)).toHaveAttribute('aria-expanded', 'true');
     await expect(career.detailTitle).toHaveText('Senior Software Test Engineer');
     await expect(career.detailItems.first()).toBeVisible();
   });
 
   test('CAR-03 Selection toggles and switches', async ({ site }) => {
     const { career } = site;
-    await career.selectBar(2);
-    await expect(career.bar(2)).toHaveClass(/is-sel/);
-    await career.selectBar(0);
-    await expect(career.bar(0)).toHaveClass(/is-sel/);
+    await career.selectCard(3);
+    await expect(career.card(3)).toHaveAttribute('aria-expanded', 'true');
+    await career.selectCard(5);
+    await expect(career.card(3)).toHaveAttribute('aria-expanded', 'false');
+    await expect(career.card(5)).toHaveAttribute('aria-expanded', 'true');
     await expect(career.detailTitle).toHaveText('System and IT Engineer');
-    await career.selectBar(5);
-    await expect(career.bar(0)).not.toHaveClass(/is-sel/);
+    await career.selectCard(0);
+    await expect(career.card(5)).toHaveAttribute('aria-expanded', 'false');
     await expect(career.detailTitle).toHaveText('Test Automation Team Lead');
   });
 
-  // Known gap vs the written case: clicking the selected bar again keeps it selected.
-  test('CAR-03b Clicking the selected bar again deselects it', async ({ site }) => {
-    await site.career.selectBar(2);
-    await site.career.selectBar(2);
-    await expect(site.career.bar(2)).not.toHaveClass(/is-sel/, { timeout: 2000 });
+  test('CAR-03b Clicking the open card again closes it', async ({ site }) => {
+    await site.career.selectCard(3);
+    await expect(site.career.detail).toBeVisible();
+    await site.career.selectCard(3);
+    await expect(site.career.card(3)).toHaveAttribute('aria-expanded', 'false');
+    await expect(site.career.detail).toBeHidden();
   });
 
   test('CAR-04 Focus share bar renders', async ({ site }) => {

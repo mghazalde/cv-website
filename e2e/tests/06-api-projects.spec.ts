@@ -23,7 +23,7 @@ test('SKL-07 API projects are distinct from job evidence in English and German @
       await expect(api.roleBlocks).toHaveCount(0);
     } else {
       await expect(api.roleBlocks).toContainText('Validated card management REST APIs');
-      await expect(api.timelineButton).toBeVisible();
+      await expect(api.careerRolesButton).toBeVisible();
     }
   }
   await site.controls.toggleLanguage();

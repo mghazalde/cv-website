@@ -33,14 +33,14 @@ export class GroupBox {
   readonly roleBlocks: Locator;
   readonly note: Locator;
   readonly proof: Locator;
-  readonly timelineButton: Locator;
+  readonly careerRolesButton: Locator;
   constructor(readonly box: Locator) {
     this.tags = box.locator('.cv-tag');
     this.caption = box.locator('.cv-gcap');
     this.roleBlocks = box.locator('.cv-pr');
     this.note = box.locator('.cv-pnote');
     this.proof = box.locator('.cv-proof');
-    this.timelineButton = box.getByRole('button', { name: 'See it on the timeline' });
+    this.careerRolesButton = box.getByRole('button', { name: 'See matching career roles' });
   }
   tag(name: string): Locator {
     return this.tags.filter({ hasText: name });
