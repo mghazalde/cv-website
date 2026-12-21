@@ -172,6 +172,9 @@ test.describe('Responsive, keyboard and accessibility', () => {
     expect(await site.home.overflow()).toBeLessThanOrEqual(1);
     const tops = await site.projects.cardTops();
     expect(new Set(tops.map((t) => Math.round(t))).size).toBe(8);
+    await expect(site.career.detail).toBeHidden();
+    await site.career.selectBar(5);
+    await expect(site.career.detail).toBeVisible();
     const g = await site.career.gantt.boundingBox();
     const d = await site.career.detail.boundingBox();
     expect(g!.width).toBeGreaterThan(300);
