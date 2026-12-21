@@ -562,3 +562,31 @@ test('Interactive hero contains the moved summary, stats and working links @mobi
   await expect(summary.getByRole('link',{name:'Ergebnisse ansehen',exact:true})).toHaveAttribute('href','#impact');
   await expect(summary.getByRole('link',{name:'Karriere ansehen',exact:true})).toHaveAttribute('href','#career');
 });
+
+test('The three illustrated method cards work in both portfolio views and languages @mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const methods = page.locator('#skills .cv-methods');
+  const cards = methods.getByRole('listitem');
+  await expect(methods.getByRole('heading', {level: 4})).toHaveText(['Agile/Scrum','Waterfall','Shift Left Testing']);
+  await expect(cards.locator('svg[aria-hidden="true"] path')).toHaveCount(3);
+  const search = page.locator('#skills').getByRole('searchbox');
+  await search.fill('shift left');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.getByRole('heading')).toHaveText('Shift Left Testing');
+  await expect(page.getByText('Nothing on the CV matches that search.')).toHaveCount(0);
+  await search.fill('');
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  await expect(methods.getByRole('heading', {level: 4})).toHaveText(['Agile/Scrum','Wasserfall (Waterfall)','Shift Left Testing']);
+  await expect(cards.last()).toContainText('Akzeptanzkriterien');
+  await search.fill('wasserfall');
+  await expect(cards.getByRole('heading')).toHaveText('Wasserfall (Waterfall)');
+  await page.getByRole('link',{name:'Classic Portfolio',exact:true}).click();
+  await expect(methods.getByRole('heading', {level: 4})).toHaveText(['Agile/Scrum','Wasserfall (Waterfall)','Shift Left Testing']);
+  await expect(cards.last()).toContainText('Akzeptanzkriterien');
+  await page.locator('#skills input').fill('wasserfall');
+  await expect(cards.getByRole('heading')).toHaveText('Wasserfall (Waterfall)');
+  await page.evaluate(()=>localStorage.setItem('cvlang','en'));
+  await page.reload();
+  await expect(methods.getByRole('heading', {level: 4})).toHaveText(['Agile/Scrum','Waterfall','Shift Left Testing']);
+});

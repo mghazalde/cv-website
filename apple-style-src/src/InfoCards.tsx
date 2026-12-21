@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { MethodCards, matchingMethods } from './MethodCards';
 import { CarouselRail, Illustration, Chevron } from './Storefront';
 
 type DisclosureState={ openId:string|null; select:(id:string|null, anchor?:HTMLElement)=>void };
@@ -71,9 +72,10 @@ export function ToolboxCards({groups,selected,pick,proof,de}:{groups:SkillGroup[
  const q=search.trim().toLowerCase();
  const filter=(query:string)=>groups.map((group,index)=>({group,id:`mg-skill-group-${index+1}`,items:group.items.filter(item=>!query||item.toLowerCase().includes(query))})).filter(group=>group.items.length);
  const shown=filter(q);
+ const shownMethods=matchingMethods(q);
  return <div className="mg-toolbox-cards">
   <div className="mg-toolbox-controls">
-   <input type="search" className="cv-input" placeholder={de?'Tool suchen':'Search tools'} value={search} aria-label="Search skills" onChange={event=>{
+   <input type="search" className="cv-input" placeholder={de?'Skills durchsuchen':'Search skills'} value={search} aria-label="Search skills" onChange={event=>{
     const value=event.currentTarget.value,query=value.trim().toLowerCase();
     setSearch(value);
     if(query===q)return;
@@ -83,13 +85,14 @@ export function ToolboxCards({groups,selected,pick,proof,de}:{groups:SkillGroup[
     else if(openId?.startsWith('mg-skill-group-'))select(null,event.currentTarget);
    }}/>
   </div>
+  <MethodCards methods={shownMethods} de={de}/>
   {shown.length?<CarouselRail key={q} id="mg-toolbox" caption={de?'Werkzeugkasten':'Toolbox'} de={de}>
    {shown.map(({group,id,items})=><IllustratedSlot section="skills" look={skillArt[group.group]} key={group.group} id={id} title={group.group} de={de}>
     <div className="cv-tags">{items.map(item=><button key={item} type="button" className={'cv-tag'+(q?' is-hit':'')+(selected===item?' is-on':'')} aria-pressed={selected===item} onClick={()=>pick(item)}>{item}</button>)}</div>
     {group.cap&&!q&&<p className="cv-muted cv-gcap">{group.cap}</p>}
     {selected&&items.includes(selected)&&proof(selected)}
    </IllustratedSlot>)}
-  </CarouselRail>:<p className="cv-muted">Nothing on the CV matches that search.</p>}
+  </CarouselRail>:!shownMethods.length&&<p className="cv-muted">{de?'Dazu steht nichts im Lebenslauf.':'Nothing on the CV matches that search.'}</p>}
  </div>;
 }
 
