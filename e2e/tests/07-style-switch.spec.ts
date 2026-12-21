@@ -606,11 +606,11 @@ test('Interactive hero contains the moved summary, stats and working links @mobi
   await expect(summary.getByRole('link',{name:'Karriere ansehen',exact:true})).toHaveAttribute('href','#career');
 });
 
-test('Large method cards have their own section above Toolbox in both languages and views @mobile', async ({page}, info) => {
+test('Delivery methods are illustrated in Interactive and text-first in Classic, above Toolbox in both @mobile', async ({page}, info) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/');
   const methods = page.locator('#approaches');
-  const cards = methods.locator('.mg-method-card, .cv-method-card');
+  const cards = methods.locator('.mg-method-card');
   const skills = page.locator('#skills');
   const search = skills.getByRole('searchbox');
   const en = ['Agile/Scrum','Waterfall','Shift Left Testing'];
@@ -641,13 +641,16 @@ test('Large method cards have their own section above Toolbox in both languages 
   await page.getByRole('link',{name:'Classic Portfolio',exact:true}).click();
   await expect(page.locator('#approaches + #skills')).toHaveCount(1);
   await expect(methods.getByRole('heading',{level:2})).toHaveText('Vorgehensmodelle und Testansätze');
-  await expect(cards.getByRole('heading',{level:3})).toHaveText(de);
-  await expect(cards.last()).toContainText('Akzeptanzkriterien');
+  const entries = methods.getByRole('listitem');
+  await expect(entries).toHaveCount(3);
+  await expect(methods.locator('img, .cv-method-card, .mg-method-card')).toHaveCount(0);
+  await expect(entries.getByRole('heading',{level:3})).toHaveText(de);
+  await expect(entries.last()).toContainText('Akzeptanzkriterien');
   await skills.locator('input.cv-input').fill('wasserfall');
   await expect(skills.getByRole('link',{name:'Wasserfall (Waterfall)',exact:true})).toHaveAttribute('href','#method-waterfall');
   await skills.getByRole('link',{name:'Wasserfall (Waterfall)',exact:true}).click();
-  await expect(cards.nth(1)).toBeInViewport();
+  await expect(entries.nth(1)).toBeInViewport();
   await page.evaluate(()=>localStorage.setItem('cvlang','en'));
   await page.reload();
-  await expect(cards.getByRole('heading',{level:3})).toHaveText(en);
+  await expect(entries.getByRole('heading',{level:3})).toHaveText(en);
 });
