@@ -333,7 +333,7 @@ test('Highlights replace their own covers with the interactive sections without 
   const cards=shelf.locator('.mg-highlight-cover');
   await expect(cards).toHaveCount(4);
   const ids=['impact','profile','tests','perf'];
-  const titles=['1,500 regression scripts, three hours down to 45 minutes','QA in practice','Real checks, run in your browser','Load test results, measured with JMeter'];
+  const titles=['1,500 regression scripts, three hours down to 45 minutes','QA automation','Real checks, run in your browser','Load test results, measured with JMeter'];
   for (const [i,kind] of ids.entries()) {
     const cover=shelf.locator(`#mg-highlight-${kind}`);
     const detail=shelf.locator(`#mg-highlight-${kind}-details`);
@@ -351,6 +351,18 @@ test('Highlights replace their own covers with the interactive sections without 
     if(kind==='impact'){
       await detail.getByRole('button',{name:'Run both suites'}).click();
       await expect(detail.getByRole('button',{name:'Run again'})).toBeVisible();
+    }
+    if(kind==='profile'){
+      await expect(detail.getByLabel('QA pipeline summary')).toBeVisible();
+      await expect(detail.locator('.cv-pipefoot')).toHaveClass(/is-ok/);
+      await expect(detail.locator('.cv-pipefoot span')).toHaveCount(0);
+      await expect(page.locator('#profile .cv-pipefoot span')).toHaveCount(0);
+      await expect(detail.locator('.cv-lead, .mg-profile-links, .cv-stats')).toHaveCount(0);
+      await expect(detail.getByRole('heading',{name:'QA in practice',exact:true})).toHaveCount(0);
+      await expect(page.locator('#profile .cv-stat')).toHaveCount(5);
+      await expect(page.locator('#profile').getByRole('heading',{name:'QA in practice',exact:true})).toBeVisible();
+      await expect(page.locator('#profile').getByRole('link',{name:'See the impact',exact:true})).toBeVisible();
+      await expect(page.locator('#profile').getByRole('link',{name:'Explore the career',exact:true})).toBeVisible();
     }
     if(kind==='tests'){
       await detail.getByRole('button',{name:'Run tests'}).click();
@@ -382,15 +394,26 @@ test('Pipeline playback and live test auto-follow only inside their open Highlig
     expect(after[0]).toBe(before[0]);
     expect(Math.abs(after[1]-before[1])).toBeLessThan(4);
   };
+  // The cleaned-up pipeline can fit at desktop width. Exercise follow in a shorter panel too.
+  await pipeBody.evaluate(body=>{body.style.maxHeight='215px';});
   const pipeOuter=await snapshot();
-  await expect.poll(()=>pipeBody.evaluate(e=>e.scrollTop)).toBeGreaterThan(40);
+  const pipeFooter=pipeline.locator('.cv-pipefoot');
+  const footerFits=()=>pipeBody.evaluate(body=>{
+    const footer=body.querySelector('.cv-pipefoot')!.getBoundingClientRect();
+    const panel=body.getBoundingClientRect();
+    return footer.top>=panel.top-1 && footer.bottom<=panel.bottom+1;
+  });
+  await expect.poll(()=>pipeBody.evaluate(e=>e.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(footerFits).toBe(true);
   await sameOuter(pipeOuter);
   await pipeBody.evaluate(e=>e.dispatchEvent(new WheelEvent('wheel',{bubbles:true,deltaY:-30})));
-  await pipeBody.evaluate(e=>{e.scrollTop=17;});
-  await expect(pipeline.locator('.cv-pipefoot')).toHaveClass(/is-ok/, {timeout:6500});
-  expect(await pipeBody.evaluate(e=>e.scrollTop)).toBe(17);
+  await pipeBody.evaluate(e=>{e.scrollTop=0;});
+  await expect(pipeFooter).toHaveClass(/is-ok/, {timeout:6500});
+  expect(await pipeBody.evaluate(e=>e.scrollTop)).toBe(0);
   await pipeline.getByRole('button',{name:'Replay pipeline'}).click();
-  await expect.poll(()=>pipeBody.evaluate(e=>e.scrollTop)).toBeGreaterThan(75);
+  await expect(pipeFooter).toHaveClass(/is-ok/, {timeout:6500});
+  await expect.poll(()=>pipeBody.evaluate(e=>e.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(footerFits).toBe(true);
   await sameOuter(pipeOuter);
   await pipeline.getByRole('button',{name:'Close section'}).click();
   await page.emulateMedia({reducedMotion:'reduce'});
