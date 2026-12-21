@@ -265,7 +265,7 @@ function HighlightShelf({tiles,de,renderSection}:{tiles:Tile[];de:boolean;render
   <CarouselRail id="mg-feature" caption="Highlights." de={de}>
    {tiles.map(tile=>{
     const expanded=tile.id===active,id='mg-highlight-'+tile.id;
-    return <div key={tile.id} className="mg-highlight-slot" data-open={expanded} data-effect={tile.art} onKeyDown={event=>{
+    return <div key={tile.id} id={tile.id==='impact'?'impact':undefined} className="mg-highlight-slot" data-open={expanded} data-effect={tile.art} onKeyDown={event=>{
      if(expanded&&event.key==='Escape'){event.preventDefault();close(id);}
     }}>
      <button id={id} type="button" data-color={tile.color} className="mg-tile mg-project-tile mg-highlight-cover" aria-expanded={expanded} aria-controls={id+'-details'} aria-hidden={expanded||undefined} tabIndex={expanded?-1:undefined} onClick={()=>{
@@ -340,7 +340,7 @@ function ProjectShelf({tiles,cases,de}:{tiles:Tile[];cases:Project[];de:boolean}
  </section>;
 }
 
-export function Storefront({de,go,cases,renderHighlight}:{de:boolean;go:LinkTo;cases:Project[];renderHighlight:(id:string)=>React.ReactNode}){
+export function Storefront({de,go,stats,cases,renderHighlight}:{de:boolean;go:LinkTo;stats:React.ReactNode;cases:Project[];renderHighlight:(id:string)=>React.ReactNode}){
  const label=(en:string,ger:string)=>de?ger:en;
  const categories:[string,string,string,Art][]=[['projects','Projects','Projekte','mobile'],['career','Career','Karriere','book'],['skills','Skills','Skills','toolbox'],['ai','AI at work','KI im Einsatz','network'],['domain','Payments','Zahlungen','card'],['more','Credentials','Qualifikationen','medal'],['impact','Impact','Ergebnisse','timer'],['tests','Live test','Live-Test','terminal'],['perf','Performance','Performance','chart']];
  const top:Tile[]=[
@@ -362,8 +362,16 @@ export function Storefront({de,go,cases,renderHighlight}:{de:boolean;go:LinkTo;c
  return <>
   <header className="mg-store-hero" id="mg-top"><div className="mg-store-intro">
    <div className="mg-store-title"><p>{label('QA · FINTECH · PAYMENTS','QA · FINTECH · ZAHLUNGSVERKEHR')}</p><h1>Mohamed Ghazal</h1></div>
+   <div className="mg-hero-summary">
+    <p className="cv-lead">{translateProjectText('ISTQB-certified, with 14+ years testing banking and payment systems. Hands-on in manual testing and Playwright automation, while leading a team of five. Based in Munich, German citizen, no visa sponsorship required.',de)}</p>
+    <div className="mg-profile-links">
+     <a className="cv-lnk" href="#impact" onClick={go('impact')}>{translateProjectText('See the impact',de)}</a>
+     <a className="cv-lnk" href="#career" onClick={go('career')}>{translateProjectText('Explore the career',de)}</a>
+    </div>
+   </div>
    <div className="mg-store-emblem" aria-hidden="true"><svg viewBox="0 0 160 130" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mg-emblem-front" x1=".1" y1="0" x2="1" y2="1"><stop stopColor="#c5e9fc"/><stop offset=".55" stopColor="#4b91de"/><stop offset="1" stopColor="#244a9f"/></linearGradient><linearGradient id="mg-emblem-back" x2="1" y2="1"><stop stopColor="#e2f5ff"/><stop offset="1" stopColor="#688ec9"/></linearGradient></defs><ellipse cx="80" cy="111" rx="47" ry="9" fill="#314e83" opacity=".14"/><g transform="rotate(-13 80 65)"><path d="M48 32h69a11 11 0 0 1 11 11v45a11 11 0 0 1-11 11H48a11 11 0 0 1-11-11V43a11 11 0 0 1 11-11Z" transform="rotate(24 80 65)" fill="url(#mg-emblem-back)" stroke="#f9fdff" strokeWidth="1.5"/><rect x="29" y="32" width="96" height="70" rx="15" fill="#2458a7"/><rect x="29" y="28" width="96" height="70" rx="15" fill="url(#mg-emblem-front)" stroke="#eefaff" strokeWidth="1.6"/><path d="M36 80 115 40m-69 52 73-35" stroke="#fff" strokeOpacity=".2" strokeWidth="2"/><path data-mark="mg" d="M27.63 41.42V30.01Q27.63 29.62 27.63 29.24Q27.64 28.85 27.76 25.91Q26.81 29.5 26.36 30.92L22.96 41.42H20.16L16.77 30.92L15.34 25.91Q15.5 29.01 15.5 30.01V41.42H12V22.6H17.28L20.64 33.12L20.93 34.14L21.58 36.66L22.42 33.64L25.88 22.6H31.13V41.42ZM43.19 38.6Q44.72 38.6 46.16 38.15Q47.61 37.7 48.39 37.01V34.4H43.8V31.49H52V38.41Q50.5 39.95 48.11 40.81Q45.71 41.68 43.08 41.68Q38.48 41.68 36.01 39.14Q33.54 36.59 33.54 31.92Q33.54 27.27 36.03 24.79Q38.51 22.32 43.17 22.32Q49.8 22.32 51.6 27.22L47.97 28.31Q47.38 26.88 46.12 26.15Q44.87 25.42 43.17 25.42Q40.39 25.42 38.95 27.1Q37.51 28.78 37.51 31.92Q37.51 35.11 39 36.85Q40.49 38.6 43.19 38.6Z" transform="translate(27.4 13.4) scale(1.55)" fill="#fff" stroke="#244a9f" strokeOpacity=".22" strokeWidth=".5" paintOrder="stroke"/></g></svg></div>
    <div className="mg-store-aside"><p>Senior QA Engineer.<br/> Test Automation Lead.</p><a href="#contact" onClick={go('contact')}>{label('Get in touch','Kontakt aufnehmen')} <span aria-hidden="true">↗</span></a></div>
+   <div className="mg-hero-stats">{stats}</div>
   </div></header>
   <nav className="mg-category-wrap" aria-label={label('Browse by topic','Nach Thema stöbern')}>
    <ul className="mg-category-rail">{categories.map(([id,en,ger,art])=><li key={id}><a className="mg-category" href={'#'+id} onClick={go(id)}><Illustration kind={art}/><span>{label(en,ger)}</span></a></li>)}</ul>

@@ -332,6 +332,7 @@ test('Highlights replace their own covers with the interactive sections without 
   const shelf=page.locator('#mg-feature');
   const cards=shelf.locator('.mg-highlight-cover');
   await expect(cards).toHaveCount(4);
+  await expect(page.locator('section#impact, .cv-race')).toHaveCount(0);
   const ids=['impact','profile','tests','perf'];
   const titles=['1,500 regression scripts, three hours down to 45 minutes','QA automation','Real checks, run in your browser','Load test results, measured with JMeter'];
   for (const [i,kind] of ids.entries()) {
@@ -359,10 +360,9 @@ test('Highlights replace their own covers with the interactive sections without 
       await expect(page.locator('#profile .cv-pipefoot span')).toHaveCount(0);
       await expect(detail.locator('.cv-lead, .mg-profile-links, .cv-stats')).toHaveCount(0);
       await expect(detail.getByRole('heading',{name:'QA in practice',exact:true})).toHaveCount(0);
-      await expect(page.locator('#profile .cv-stat')).toHaveCount(5);
+      await expect(page.locator('#profile .cv-stat')).toHaveCount(0);
       await expect(page.locator('#profile').getByRole('heading',{name:'QA in practice',exact:true})).toBeVisible();
-      await expect(page.locator('#profile').getByRole('link',{name:'See the impact',exact:true})).toBeVisible();
-      await expect(page.locator('#profile').getByRole('link',{name:'Explore the career',exact:true})).toBeVisible();
+      await expect(page.locator('#profile .cv-lead, #profile .mg-profile-links')).toHaveCount(0);
     }
     if(kind==='tests'){
       await detail.getByRole('button',{name:'Run tests'}).click();
@@ -375,8 +375,11 @@ test('Highlights replace their own covers with the interactive sections without 
   }
   const categories=page.getByRole('navigation',{name:'Browse by topic'});
   await categories.getByRole('link',{name:'Impact',exact:true}).click();
-  await expect(page.locator('#impact h2')).toBeFocused();
-  await expect(shelf.locator('.mg-highlight-details:visible')).toHaveCount(0);
+  const detail=shelf.locator('#mg-highlight-impact-details');
+  await expect(detail.getByRole('button',{name:'Close section'})).toBeFocused();
+  await expect(detail.getByRole('button',{name:'Run both suites'})).toBeInViewport();
+  await expect(shelf.locator('.mg-highlight-details:visible')).toHaveCount(1);
+  await expect(page.locator('.cv-race')).toHaveCount(1);
 });
 
 test('Pipeline playback and live test auto-follow only inside their open Highlight @mobile', async ({page}) => {
@@ -535,4 +538,29 @@ test('Credentials show five bilingual cards with a responsive full-width layout 
   await page.getByRole('button',{name:'Hellmodus einschalten'}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   expect(await section.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+});
+
+
+test('Interactive hero contains the moved summary, stats and working links @mobile', async ({page}) => {
+  await page.goto('/');
+  const hero=page.locator('#mg-top');
+  const summary=hero.locator('.mg-hero-summary');
+  await expect(summary.locator('.cv-lead')).toContainText('ISTQB-certified, with 14+ years');
+  const stats=hero.locator('.mg-hero-stats .cv-stat');
+  await expect(stats.locator('b')).toHaveText(['14+','1500','75%','5','12']);
+  await expect(stats.locator(':scope > span')).toHaveText(['years in QA','scripts migrated','shorter regression runtime','engineers led','releases a year tested']);
+  await expect(page.locator('#profile .cv-stat')).toHaveCount(0);
+  const [nameBox,summaryBox]=await Promise.all([hero.locator('h1').boundingBox(),summary.boundingBox()]);
+  expect(summaryBox!.y).toBeGreaterThanOrEqual(nameBox!.y+nameBox!.height);
+  await expect(page.locator('#profile .cv-lead, #profile .mg-profile-links')).toHaveCount(0);
+  await summary.getByRole('link',{name:'See the impact',exact:true}).click();
+  await expect(page.locator('#mg-highlight-impact-details').getByRole('button',{name:'Run both suites'})).toBeInViewport();
+  await expect(page.locator('section#impact')).toHaveCount(0);
+  await summary.getByRole('link',{name:'Explore the career',exact:true}).click();
+  await expect(page.locator('#career')).toBeInViewport();
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  await expect(summary.locator('.cv-lead')).toContainText('ISTQB-zertifiziert');
+  await expect(stats.locator(':scope > span').first()).toHaveText('Jahre in der QA');
+  await expect(summary.getByRole('link',{name:'Ergebnisse ansehen',exact:true})).toHaveAttribute('href','#impact');
+  await expect(summary.getByRole('link',{name:'Karriere ansehen',exact:true})).toHaveAttribute('href','#career');
 });
