@@ -16,9 +16,11 @@
 .lc-gallery .lc-gallery-cover{display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;padding:23px}
 .lc-gallery-kicker{font:750 11px/1.2 var(--mg-system,system-ui);letter-spacing:.1em;color:var(--lc-cover-muted);margin:0}
 .lc-gallery-cover strong,.lc-gallery-detail h3{font:760 clamp(24px,2.3vw,32px)/1.06 var(--mg-system,system-ui);letter-spacing:-.035em;margin:9px 0 0;max-width:100%;overflow-wrap:anywhere;hyphens:auto}
-.lc-gallery .lc-gallery-cover .lc-orbit{width:100%;max-width:none;max-height:184px;flex:1;align-self:center;color:var(--lc-cover-muted);margin:17px 0 8px}
-.lc-gallery-open,.lc-gallery .lc-gallery-close{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--lc-edge);border-radius:50%;background:var(--lc-sky);color:var(--lc-cover-ink);font-size:23px;line-height:1}
-.lc-gallery-open{position:absolute;inset:auto 14px 14px auto}
+.lc-gallery .lc-hero{display:grid;place-items:center;flex:1 1 auto;align-self:stretch;min-height:0;margin:4px -10px 22px;pointer-events:none}
+.lc-hero-svg{display:block;width:100%;max-width:312px;max-height:100%;overflow:visible}
+.lc-hero-object{transform-origin:center}
+@media(prefers-reduced-motion:no-preference){.lc-hero-object{transition:transform .42s cubic-bezier(.2,.7,.3,1)}.lc-gallery-cover:is(:hover,:focus-visible) .lc-hero-object{transform:translateY(-5px) scale(1.024)}}
+.lc-gallery .lc-gallery-close{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--lc-edge);border-radius:50%;background:var(--lc-sky);color:var(--lc-cover-ink);font-size:23px;line-height:1}
 .lc-gallery .lc-gallery-close{position:absolute;inset:10px 10px auto auto}
 .lc-gallery .lc-gallery-detail{padding:22px 19px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .lc-gallery-detail .lc-gallery-kicker{padding-inline-end:45px}

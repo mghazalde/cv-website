@@ -1,7 +1,8 @@
 import React,{useEffect,useId,useRef,useState} from 'react';
 import {lifecycle} from './LifecycleData';
-import {LifecycleArt} from './LifecycleCards';
+import {StageIllustration} from './StageIllustration';
 import {CarouselRail} from './Storefront';
+import './lifecycle.css';
 import './interactive-lifecycle.css';
 
 type Track=keyof typeof lifecycle;
@@ -40,8 +41,8 @@ export function InteractiveLifecycleCards({de=false,initialTrack='sdlc'}:{de?:bo
       <button className="lc-gallery-cover" id={`${stageId}-cover`} ref={el=>{coverRefs.current[i]=el}} type="button" aria-label={stage.name[lang]} aria-expanded={expanded} aria-controls={`${stageId}-detail`} hidden={expanded} onClick={()=>expand(i)}>
        <span className="lc-gallery-kicker">{track.toUpperCase()} · {de?'PHASE':'STAGE'} {String(i+1).padStart(2,'0')}</span>
        <strong>{stage.name[lang]}</strong>
-       <LifecycleArt track={track} index={i} icon={stage.icon}/>
-       <span className="lc-gallery-open" aria-hidden="true">+</span>
+       <StageIllustration track={track} index={i}/>
+       <span className="mg-tile-arrow lc-gallery-open" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" focusable="false"><path d="m5 8 5 5 5-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
       </button>
       <div className="lc-gallery-detail" role="region" id={`${stageId}-detail`} aria-label={stage.name[lang]} hidden={!expanded}>
        {expanded&&<>
