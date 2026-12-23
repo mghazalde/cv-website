@@ -38,7 +38,17 @@
  <script>
  (function(){try{var a=localStorage.getItem('cvtheme');document.documentElement.dataset.theme=a==='dark'||a==='light'?a:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.lang=localStorage.getItem('cvlang')==='de'?'de':'en';}catch(_){}})();
  </script>
- <script defer src="/apple-style/assets/portfolio.js?v=e1512c5acf78"></script>
+ <script>
+ (function(){
+   var errors=[];
+   window.__cvErr=errors;
+   window.addEventListener('error',function(){errors.push('page error');});
+   window.addEventListener('unhandledrejection',function(){errors.push('unhandled rejection');});
+   var original=console.error;
+   console.error=function(){errors.push('console error');return original.apply(console,arguments);};
+ })();
+ </script>
+ <script defer src="/apple-style/assets/portfolio.js?v=0491b3037726"></script>
 </head>
 <body>
  <div id="root"></div>

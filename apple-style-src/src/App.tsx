@@ -37,13 +37,6 @@ export function App(){
  React.useEffect(()=>{document.documentElement.dataset.theme=theme},[theme]);
  React.useEffect(()=>{const id=location.hash.slice(1);if(id)requestAnimationFrame(()=>jumpTo(id))},[]);
  React.useEffect(()=>{
-  const errors:string[]=[];(window as any).__cvErr=errors;
-  const err=(e:ErrorEvent)=>errors.push(String(e.message||'Page error'));
-  const rej=(e:PromiseRejectionEvent)=>errors.push(String(e.reason||'Promise rejected'));
-  window.addEventListener('error',err);window.addEventListener('unhandledrejection',rej);
-  return()=>{window.removeEventListener('error',err);window.removeEventListener('unhandledrejection',rej)};
- },[]);
- React.useEffect(()=>{
   const scroller=pane.current;if(!scroller)return;
   const sync=()=>{
    const top=(nav.current?.offsetHeight||0)+32;
