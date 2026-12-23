@@ -10,7 +10,7 @@ npm ci
 npm run build
 ```
 
-Commit both source and the rebuilt `site/apple-style/assets/` files. The existing Cloudflare Pages workflow deploys `site/`; it does not install these build dependencies in production. Portfolio copy is mirrored from `site/classic/index.html`; when updating facts, sections or translations, edit both the original and the alternate view sources. JMeter results are fetched as before and continue to describe runs against the existing site.
+Commit the source, rebuilt `site/apple-style/assets/` files, and `site/classic/lifecycle.{js,css}` when the shared lifecycle cards change. The existing Cloudflare Pages workflow deploys `site/`; it does not install these build dependencies in production. Portfolio copy is mirrored from `site/classic/index.html`; when updating facts, sections or translations, edit both the original and the alternate view sources. JMeter results are fetched as before and continue to describe runs against the existing site.
 
 Test locally by serving `site/`, then visit `/` and `/classic/`. The Playwright suite includes same-origin switch, return, shared preferences, direct route and overflow checks.
 

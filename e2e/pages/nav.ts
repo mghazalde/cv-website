@@ -1,7 +1,7 @@
 import { Locator } from '@playwright/test';
 import { BasePage } from './base';
 
-export const SECTIONS = ['impact', 'career', 'skills', 'tests', 'domain', 'projects', 'more'];
+export const SECTIONS = ['impact', 'career', 'lifecycle', 'skills', 'tests', 'domain', 'projects', 'more'];
 
 /** The top navigation bar: text links on desktop, burger menu on a phone, scroll progress. */
 export class NavBar extends BasePage {

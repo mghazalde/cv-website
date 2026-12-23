@@ -66,8 +66,8 @@ test.describe('Smoke and page load', () => {
 test.describe('Navigation bar', () => {
   test.beforeEach(async ({ site }) => { await label('Navigation bar'); await site.open(); });
 
-  test('NAV-01 All seven sections listed @smoke', async ({ site }) => {
-    const names = ['Impact', 'Career', 'Skills', 'Live test', 'Domain', 'Projects', 'Credentials'];
+  test('NAV-01 All eight sections listed @smoke', async ({ site }) => {
+    const names = ['Impact', 'Career', 'SDLC & STLC', 'Skills', 'Live test', 'Domain', 'Projects', 'Credentials'];
     for (const [i, id] of SECTIONS.entries()) await expect(site.nav.panelLink(id)).toHaveText(names[i]);
     await expect(site.controls.langBtn).toBeVisible();
     await expect(site.controls.themeBtn).toBeVisible();
@@ -97,7 +97,7 @@ test.describe('Navigation bar', () => {
     await site.nav.setViewport(390, 844);
     await site.open();
     await site.nav.burger.click();
-    await expect(site.nav.panelLinks).toHaveCount(8);
+    await expect(site.nav.panelLinks).toHaveCount(9);
     for (const a of await site.nav.panelLinks.all()) await expect(a).toBeVisible();
     await site.nav.burger.click();
     await expect(site.controls.langBtn).toBeInViewport();
@@ -111,11 +111,11 @@ test.describe('Navigation bar', () => {
     await site.nav.setViewport(1280, 800);
     await site.open();
     const links = site.nav.desktopLinks;
-    await expect(links).toHaveText(['Impact', 'Career', 'Skills', 'Live test', 'Domain', 'Projects', 'Credentials', 'Contact']);
+    await expect(links).toHaveText(['Impact', 'Career', 'SDLC & STLC', 'Skills', 'Live test', 'Domain', 'Projects', 'Credentials', 'Contact']);
     for (const link of await links.all()) await expect(link).toBeVisible();
     await expect(site.nav.burger).toBeHidden();
     await site.controls.toggleLanguage();
-    await expect(links).toHaveText(['Ergebnisse', 'Karriere', 'Skills', 'Live-Test', 'Fachgebiet', 'Projekte', 'Qualifikationen', 'Kontakt']);
+    await expect(links).toHaveText(['Ergebnisse', 'Karriere', 'SDLC & STLC', 'Skills', 'Live-Test', 'Fachgebiet', 'Projekte', 'Qualifikationen', 'Kontakt']);
     await links.nth(1).focus();
     await site.page.keyboard.press('Enter');
     await expect(site.home.section('career')).toBeInViewport();

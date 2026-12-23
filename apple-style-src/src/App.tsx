@@ -1,6 +1,7 @@
 import React from 'react';
 import { usePreference } from './preferences';
 import { Storefront } from './Storefront';
+import { InteractiveLifecycleCards } from './InteractiveLifecycleCards';
 import { ToolAndPaymentDisclosure } from './InfoCards';
 import { PortfolioContent, PortfolioCareer, ProfileStats, projectCases, renderHighlight } from './portfolio';
 import { installLanguage, applyLanguage } from './language';
@@ -8,7 +9,7 @@ import { jumpTo } from './scroll';
 import './original-layout.css';
 
 const sections=[
- ['projects','Projects','Projekte'], ['career','Career','Karriere'], ['skills','Skills','Skills'], ['ai','AI in the work','KI in der Arbeit'],
+ ['projects','Projects','Projekte'], ['career','Career','Karriere'], ['lifecycle','SDLC & STLC','SDLC & STLC'], ['skills','Skills','Skills'], ['ai','AI in the work','KI in der Arbeit'],
  ['domain','Domain','Fachgebiet'], ['more','Credentials','Qualifikationen'],
  ['impact','Impact','Ergebnisse'], ['tests','Live test','Live-Test'], ['perf','Performance','Performance'], ['contact','Contact','Kontakt'],
 ] as const;
@@ -82,7 +83,11 @@ export function App(){
      <button className="mg-reset" type="button" onClick={()=>setAppearance('system')}>{de?'Systemdarstellung verwenden':'Use system appearance'}{appearance==='system'?' ✓':''}</button>
     </div>
    </nav>
-   <main className="mg-content" ref={content}><Storefront de={de} go={go} stats={<ProfileStats/>} cases={projectCases} renderHighlight={renderHighlight}/><PortfolioCareer de={de}/><div><ToolAndPaymentDisclosure><PortfolioContent de={de}/></ToolAndPaymentDisclosure></div></main>
+   <main className="mg-content" ref={content}><Storefront de={de} go={go} stats={<ProfileStats/>} cases={projectCases} renderHighlight={renderHighlight}/><PortfolioCareer de={de}/>
+    <section className="mg-shelf mg-lifecycle-shelf" id="lifecycle" aria-labelledby="mg-lifecycle-title">
+     <h2 className="mg-shelf-heading" id="mg-lifecycle-title">{de?'SDLC & STLC in meiner Arbeit':'SDLC & STLC in my work'}</h2>
+     <InteractiveLifecycleCards de={de}/>
+    </section><div><ToolAndPaymentDisclosure><PortfolioContent de={de}/></ToolAndPaymentDisclosure></div></main>
   </div>
  </div>;
 }

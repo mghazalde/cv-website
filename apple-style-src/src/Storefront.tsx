@@ -403,5 +403,6 @@ export function Storefront({de,go,stats,cases,renderHighlight}:{de:boolean;go:Li
   </nav>
   <HighlightShelf tiles={top} de={de} renderSection={renderHighlight}/>
   <ProjectShelf tiles={projects} cases={cases} de={de}/>
+
  </>;
 }
