@@ -53,6 +53,7 @@ test('LIFECYCLE-03: lifecycle sits directly after Career in both views @mobile',
 test('LIFECYCLE-04: Classic links to the new section from desktop and mobile navigation @mobile',async({page})=>{
  const lc=new LifecyclePage(page);
  await page.goto('/classic/');
+ await expect(page.locator('.cv-nav.cv-nav2')).toBeVisible();
  if(await lc.classicMenu.isVisible()){await lc.classicMenu.click();await lc.classicLink.click()}
  else await page.getByRole('link',{name:'SDLC & STLC',exact:true}).click();
  await expect(lc.section.getByRole('heading',{name:'SDLC & STLC in my work'})).toBeInViewport();
