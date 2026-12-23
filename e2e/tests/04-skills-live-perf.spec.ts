@@ -134,7 +134,7 @@ test.describe('Live test', () => {
     await live.waitForFinish();
     await expect(live.specs).toHaveCount(10);
     const ids = await live.specIds.allInnerTexts();
-    expect(ids.map((t) => t.split(' ')[0])).toEqual(['PDF-01', 'LINK-04', 'LINK-05', 'LINK-03', 'CAR-01', 'SKL-01', 'SM-03', 'SM-01', 'SM-02', 'CRD-03']);
+    expect(ids.map((t) => t.split(' ')[0])).toEqual(['PDF-01', 'CRD-02', 'NAV-02', 'STYLE-01', 'LANG-02', 'THEME-01', 'LIFECYCLE-01', 'STYLE-02', 'SM-01', 'CRD-03']);
     for (const pre of await live.specCode()) expect(pre).toMatch(/test\(|for \(/);
     await expect(live.specIds.first()).toHaveAttribute('href', /^https:\/\/github\.com\/mghazalde\/cv-website\/blob\/main\/e2e\/tests\//);
     // the spec code lives inside the terminal: no page-level overflow
@@ -158,13 +158,14 @@ test.describe('Live test', () => {
 
   test('LIV-04 Failures are shown, not hidden', async ({ site }) => {
     const live = site.liveTest;
-    await live.blockPdfs();
+    await live.replaceGermanPdfWithHtml();
     await live.run();
     await live.waitForFinish();
     await expect(live.footer).not.toContainText('10 of 10 passed');
     const text = await live.terminalText();
     expect(text).toMatch(/✗|✕|✖|FAIL|fail/i);
     await expect(live.footer).toContainText('1 failed, 9 passed');
+    await expect(live.terminal).toContainText('Invalid response: DE');
   });
 });
 

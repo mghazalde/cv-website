@@ -12,18 +12,18 @@ const out = join(root, 'site', 'specs.json');
 const REPO = 'https://github.com/mghazalde/cv-website';
 const REPORT = 'https://mghazalde.github.io/cv-website/latest/';
 
-// in-page check (slug, see CVTests in site/index.html) -> the Playwright spec for the same behavior
+// Browser smoke check slug -> related Playwright CI spec. The browser runs no Playwright code.
 const MAP = {
-  'download-pdf': 'PDF-01',
-  'linkedin-link': 'LINK-04',
-  'github-link': 'LINK-05',
-  'contact-anchor': 'LINK-03',
-  'career-timeline': 'CAR-01',
-  'skills-render': 'SKL-01',
-  'no-overflow': 'SM-03',
-  'console-errors': 'SM-01',
-  'load-time': 'SM-02',
-  'no-phone': 'CRD-03',
+  'cv-files': 'PDF-01',
+  'contact-links': 'CRD-02',
+  'section-nav': 'NAV-02',
+  'portfolio-switch': 'STYLE-01',
+  'active-language': 'LANG-02',
+  'active-theme': 'THEME-01',
+  'lifecycle-controls': 'LIFECYCLE-01',
+  'viewport-fit': 'STYLE-02',
+  'runtime-errors': 'SM-01',
+  'phone-privacy': 'CRD-03',
 };
 
 const files = readdirSync(testsDir).filter((f) => f.endsWith('.spec.ts')).sort();
@@ -34,14 +34,15 @@ function extract(id) {
     // a test block, or a `for` loop that generates several tests, both indented by 2 spaces
     for (let i = 0; i < lines.length; i++) {
       const l = lines[i];
-      const isTest = l.startsWith('  test(') && l.includes(`'${id} `);
+      const indent = l.match(/^ */)[0];
+      const isTest = l.startsWith(indent + 'test(') && (l.includes(`'${id} `) || l.includes(`'${id}: `));
       const isLoop = l.startsWith('  for (') && l.includes(`'${id}'`);
       if (!isTest && !isLoop) continue;
-      const end = isTest ? '  });' : '  }';
+      const end = isTest ? indent + '});' : '  }';
       let j = i;
       while (j < lines.length && lines[j] !== end) j++;
       if (j >= lines.length) throw new Error(`no end found for ${id} in ${file}`);
-      const code = lines.slice(i, j + 1).map((x) => (x.startsWith('  ') ? x.slice(2) : x)).join('\n');
+      const code = lines.slice(i, j + 1).map((x) => (x.startsWith(indent) ? x.slice(indent.length) : x)).join('\n');
       return { id, file, line: i + 1, code };
     }
   }

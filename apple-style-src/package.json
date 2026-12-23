@@ -2,7 +2,7 @@
   "name": "cv-website-apple-style",
   "private": true,
   "type": "module",
-  "scripts": {"build":"node build-career-spec.mjs && esbuild src/main.tsx --bundle --minify --legal-comments=eof --loader:.png=dataurl --jsx=automatic --target=es2020 --outfile=../site/apple-style/assets/portfolio.js && esbuild src/classic-lifecycle.tsx --bundle --minify --legal-comments=eof --jsx=automatic --target=es2020 --outfile=../site/classic/lifecycle.js"},
+  "scripts": {"build":"esbuild src/main.tsx --bundle --minify --legal-comments=eof --loader:.png=dataurl --jsx=automatic --target=es2020 --outfile=../site/apple-style/assets/portfolio.js && esbuild src/classic-lifecycle.tsx --bundle --minify --legal-comments=eof --jsx=automatic --target=es2020 --outfile=../site/classic/lifecycle.js && esbuild src/live-checks.js --bundle --minify --format=iife --global-name=CvLiveChecks --target=es2020 --outfile=../site/assets/live-checks.js"},
   "dependencies":{"react":"19.1.1","react-dom":"19.1.1"},
   "devDependencies":{"esbuild":"0.28.1"}
 }

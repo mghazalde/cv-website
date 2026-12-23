@@ -2,61 +2,61 @@
   "repo": "https://github.com/mghazalde/cv-website",
   "report": "https://mghazalde.github.io/cv-website/latest/",
   "items": {
-    "download-pdf": {
+    "cv-files": {
       "id": "PDF-01",
       "file": "03-links-downloads-impact-career.spec.ts",
       "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/03-links-downloads-impact-career.spec.ts#L49",
       "code": "for (const [id, lang, path] of [['PDF-01', 'English', '/Mohamed_Ghazal_CV.pdf'], ['PDF-02', 'German', '/Mohamed_Ghazal_CV_DE.pdf']]) {\n  test(`${id} ${lang} PDF downloads and is valid @smoke`, async ({ site, request }) => {\n    if (lang === 'German') await site.controls.toggleLanguage();\n    const dl = site.page.waitForEvent('download');\n    await site.home.downloadFab.click();\n    const d = await dl;\n    expect(d.suggestedFilename()).toBe(path.slice(1));\n    const res = await request.get(path);\n    expect(res.status()).toBe(200);\n    expect(res.headers()['content-type']).toContain('pdf');\n    const body = await res.body();\n    expect(body.subarray(0, 5).toString()).toBe('%PDF-');\n    expect(body.length).toBeGreaterThan(20_000);\n  });\n}"
     },
-    "linkedin-link": {
-      "id": "LINK-04",
-      "file": "03-links-downloads-impact-career.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/03-links-downloads-impact-career.spec.ts#L17",
-      "code": "test('LINK-04 LinkedIn link correct and safe', async ({ site }) => {\n  const links = site.contact.linkedinLinks;\n  await expect(links).toHaveCount(1); // contact list only, the hero icon was removed\n  for (const a of await links.all()) {\n    await expect(a).toHaveAttribute('href', LI);\n    await expect(a).toHaveAttribute('target', '_blank');\n    await expect(a).toHaveAttribute('rel', /noopener/);\n    await expect(a).toHaveAttribute('rel', /noreferrer/);\n  }\n});"
+    "contact-links": {
+      "id": "CRD-02",
+      "file": "05-domain-projects-credentials-quality.spec.ts",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/05-domain-projects-credentials-quality.spec.ts#L131",
+      "code": "test('CRD-02 Contact list is complete and functional', async ({ site }) => {\n  const { contact } = site;\n  await expect(contact.section).toContainText('Munich, Germany (CET / CEST)');\n  await expect(contact.link('mailto:m.aa.ghazal@gmail.com')).toBeVisible();\n  await expect(contact.link('https://www.linkedin.com/in/mohamed-ghazal-309595194')).toBeVisible();\n  await expect(contact.link('https://github.com/mghazalde')).toBeVisible();\n  await expect(contact.link('/Mohamed_Ghazal_CV.pdf')).toBeVisible();\n});"
     },
-    "github-link": {
-      "id": "LINK-05",
-      "file": "03-links-downloads-impact-career.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/03-links-downloads-impact-career.spec.ts#L28",
-      "code": "test('LINK-05 GitHub link correct and safe', async ({ site }) => {\n  const links = site.contact.githubLinks;\n  await expect(links).toHaveCount(1); // contact list only, the hero icon was removed\n  for (const a of await links.all()) {\n    await expect(a).toHaveAttribute('href', GH);\n    await expect(a).toHaveAttribute('target', '_blank');\n    await expect(a).toHaveAttribute('rel', /noopener noreferrer/);\n  }\n});"
-    },
-    "contact-anchor": {
-      "id": "LINK-03",
-      "file": "03-links-downloads-impact-career.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/03-links-downloads-impact-career.spec.ts#L10",
-      "code": "for (const [id, name, section] of [['LINK-01', 'See the impact', 'impact'], ['LINK-02', 'Explore the career', 'career'], ['LINK-03', 'Contact', 'contact']]) {\n  test(`${id} \"${name}\" scrolls to ${section}`, async ({ site }) => {\n    await site.home.ctaButton(name).click();\n    await expect(site.home.section(section)).toBeInViewport({ timeout: 20_000 });\n  });\n}"
-    },
-    "career-timeline": {
-      "id": "CAR-01",
-      "file": "03-links-downloads-impact-career.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/03-links-downloads-impact-career.spec.ts#L110",
-      "code": "test('CAR-01 Six role cards render without a timeline', async ({ site }) => {\n  await expect(site.career.cards).toHaveCount(6);\n  await expect(site.career.panel.locator('.cv-gantt, .cv-axis, .cv-gbar, .cv-glabel')).toHaveCount(0);\n  for (const card of await site.career.cards.all()) await expect(card).toBeVisible();\n});"
-    },
-    "skills-render": {
-      "id": "SKL-01",
-      "file": "04-skills-live-perf.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/04-skills-live-perf.spec.ts#L8",
-      "code": "test('SKL-01 All skill groups render', async ({ site }) => {\n  expect(await site.skills.tags.count()).toBeGreaterThanOrEqual(30);\n  expect(await site.skills.groups.count()).toBeGreaterThanOrEqual(9);\n});"
-    },
-    "no-overflow": {
-      "id": "SM-03",
+    "section-nav": {
+      "id": "NAV-02",
       "file": "01-smoke-nav.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/01-smoke-nav.spec.ts#L25",
-      "code": "test('SM-03 No horizontal overflow at 1280 and 390', async ({ site }) => {\n  for (const w of [1280, 390]) {\n    await site.home.setViewport(w, 900);\n    await site.open();\n    const over = await site.home.overflow();\n    expect(over, `overflow at ${w}px`).toBeLessThanOrEqual(1);\n  }\n});"
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/01-smoke-nav.spec.ts#L76",
+      "code": "test('NAV-02 Every nav link scrolls to its section and updates the hash @smoke', async ({ site }) => {\n  for (const id of SECTIONS) {\n    await site.nav.goTo(id);\n    await expect(site.home.section(id)).toBeInViewport({ timeout: 20_000 });\n  }\n});"
     },
-    "console-errors": {
+    "portfolio-switch": {
+      "id": "STYLE-01",
+      "file": "07-style-switch.spec.ts",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/07-style-switch.spec.ts#L3",
+      "code": "test('STYLE-01 Interactive is the homepage and the named switch preserves preferences @mobile', async ({page}, info) => {\n  const unrelated: string[] = [];\n  page.on('request', request => {\n    if (/\\binstinct\\.com\\b/.test(request.url())) unrelated.push(request.url());\n  });\n  await page.goto('/');\n  await expect(page.locator('.mg-store-title h1')).toHaveText('Mohamed Ghazal');\n  await expect(page.locator('#projects .mg-project-tile')).toHaveCount(8);\n  await expect(page.locator('.mg-case-grid, .mg-case-card')).toHaveCount(0);\n  expect(page.frames()).toHaveLength(1);\n  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();\n  await page.getByRole('button',{name:'Hellmodus einschalten'}).click();\n  await expect(page.getByRole('link',{name:'Lebenslauf herunterladen (PDF)'})).toHaveAttribute('href','/Mohamed_Ghazal_CV_DE.pdf');\n  const classic = page.getByRole('link', {name: 'Classic Portfolio', exact: true});\n  await expect(classic).toHaveAttribute('href','/classic/');\n  if (info.project.name === 'desktop') {\n    await classic.focus();\n    await page.keyboard.press('Enter');\n  } else {\n    await classic.tap();\n  }\n  await expect(page).toHaveURL(/\\/classic\\/$/);\n  await expect(page.locator('h1.cv-h1')).toBeVisible();\n  await expect(page.locator('html')).toHaveAttribute('lang','de');\n  await expect(page.locator('html')).toHaveAttribute('data-theme','light');\n  await page.getByRole('link',{name:'Interactive Portfolio',exact:true}).click();\n  await expect(page).toHaveURL(/\\/$/);\n  await expect(classic).toBeVisible();\n  await expect(page.locator('html')).toHaveAttribute('lang','de');\n  await expect(page.locator('html')).toHaveAttribute('data-theme','light');\n  expect(unrelated).toEqual([]);\n});"
+    },
+    "active-language": {
+      "id": "LANG-02",
+      "file": "02-language-theme.spec.ts",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/02-language-theme.spec.ts#L13",
+      "code": "test('LANG-02 Switch to German', async ({ site }) => {\n  await site.controls.toggleLanguage();\n  await expect(site.controls.langBtn).toHaveText('DE');\n  await expect(site.home.firstButton).toHaveText('Ergebnisse ansehen');\n  await expect(site.skills.heading).toHaveText('Skills, gruppiert nach der Art der Arbeit');\n  await expect(site.nav.link('projects')).not.toHaveText('Projects');\n  await expect(site.skills.searchInput).not.toHaveAttribute('placeholder', /Search/);\n  await expect(site.skills.searchInput).toHaveAttribute('aria-label', /.+/);\n  await expect(site.skills.searchInput).not.toHaveAttribute('aria-label', 'Search skills');\n});"
+    },
+    "active-theme": {
+      "id": "THEME-01",
+      "file": "02-language-theme.spec.ts",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/02-language-theme.spec.ts#L81",
+      "code": "test('THEME-01 Dark system setting gives the dark theme', async ({ browser }) => {\n  const ctx = await browser.newContext({ colorScheme: 'dark' });\n  const site = new CvSite(await ctx.newPage());\n  await site.open();\n  expect(await site.controls.currentTheme()).toBe('dark');\n  await expect(site.controls.themeBtn).toHaveText('Dark');\n  await ctx.close();\n});"
+    },
+    "lifecycle-controls": {
+      "id": "LIFECYCLE-01",
+      "file": "08-lifecycle.spec.ts",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/08-lifecycle.spec.ts#L4",
+      "code": "test('LIFECYCLE-01: Interactive shows six large cards per track and reveals each in place @mobile',async({page})=>{\n await page.emulateMedia({reducedMotion:'reduce'});\n const lc=new LifecyclePage(page);\n await lc.open();\n const expected={SDLC:['Requirements','Design','Build','Verification','Release','Maintenance'],STLC:['Analysis','Planning','Test design','Setup','Execution','Closure']} as const;\n for(const [track,names] of Object.entries(expected)) {\n   await lc.tab(track as 'SDLC'|'STLC').click();\n   await expect(lc.cards).toHaveCount(6);\n   const start=await lc.cards.first().boundingBox();\n   expect(start?.height).toBeGreaterThanOrEqual(340);\n   expect(start?.width).toBeGreaterThanOrEqual(240);\n   for(const [index,name] of names.entries()) {\n     await lc.cover(name).click();\n     await expect(lc.revealed).toHaveCount(1);\n     await expect(lc.cards.nth(index).getByRole('heading',{name})).toBeVisible();\n     await expect(lc.revealed.locator('.lc-gallery-example strong')).not.toBeEmpty();\n     expect((await lc.revealed.boundingBox())?.height).toBe(start?.height);\n     await lc.closeCard.click();\n     await expect(lc.cover(name)).toBeFocused();\n   }\n }\n});"
+    },
+    "viewport-fit": {
+      "id": "STYLE-02",
+      "file": "07-style-switch.spec.ts",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/07-style-switch.spec.ts#L36",
+      "code": "test('STYLE-02 direct anonymous route has no horizontal overflow @mobile', async ({page}) => {\n  const response = await page.goto('/apple-style/');\n  expect(response?.status()).toBe(200);\n  await expect(page.locator('main h1')).toHaveText(/Mohamed\\s*Ghazal/);\n  await expect(page.getByRole('link',{name:'Classic Portfolio',exact:true})).toHaveAttribute('href','/classic/');\n  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth + 1));\n});"
+    },
+    "runtime-errors": {
       "id": "SM-01",
       "file": "01-smoke-nav.spec.ts",
       "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/01-smoke-nav.spec.ts#L8",
       "code": "test('SM-01 Home page loads clean @smoke', async ({ site }) => {\n  const errors = site.home.recordErrors();\n  const res = await site.home.load();\n  expect(res!.status()).toBe(200);\n  await expect(site.home.heading).toContainText(/Mohamed\\s*Ghazal/);\n  await expect(site.page).toHaveTitle(/Mohamed Ghazal/);\n  await site.page.waitForTimeout(500);\n  expect(errors).toEqual([]);\n});"
     },
-    "load-time": {
-      "id": "SM-02",
-      "file": "01-smoke-nav.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/01-smoke-nav.spec.ts#L18",
-      "code": "test('SM-02 Load stays fast', async ({ site }) => {\n  await site.open();\n  await expect.poll(() => site.home.loadEnd()).toBeGreaterThan(0);\n  const t = await site.home.loadDuration();\n  expect(t).toBeLessThan(3000);\n});"
-    },
-    "no-phone": {
+    "phone-privacy": {
       "id": "CRD-03",
       "file": "05-domain-projects-credentials-quality.spec.ts",
       "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/05-domain-projects-credentials-quality.spec.ts#L140",

@@ -34,8 +34,10 @@ export class LiveTestPage extends BasePage {
     }
     return { seen, elapsedMs: Date.now() - t0 };
   }
-  async blockPdfs() {
-    await this.page.route('**/*.pdf', (r) => r.abort());
+  async replaceGermanPdfWithHtml() {
+    await this.page.route('**/Mohamed_Ghazal_CV_DE.pdf', (route) => route.fulfill({
+      status: 200, contentType: 'text/html', body: '<h1>Not a PDF</h1>',
+    }));
   }
   async specCode(): Promise<string[]> {
     return this.specs.locator('pre').allInnerTexts();
