@@ -59,7 +59,7 @@ const panel=skill=>{const evidence=CVEV[skill];if(!evidence)return null;
  const repoLink=evidence.link&&f.jsx("a",{className:"cv-pgo",href:evidence.link,target:"_blank",rel:"noopener noreferrer",children:"View the repo on GitHub"});
  const reportLink=evidence.link2&&f.jsx("a",{className:"cv-pgo",href:evidence.link2,target:"_blank",rel:"noopener noreferrer",children:evidence.l2||"View the Allure report"});
  const projectLinks=repoLink&&reportLink?f.jsxs("div",{className:"cv-project-actions",children:[repoLink,reportLink]}):repoLink||reportLink;
- return f.jsxs("div",{className:"cv-proof",role:"region","aria-label":skill,children:[
+ return f.jsxs("div",{className:repoLink&&reportLink?"cv-proof cv-proof-with-project-links":"cv-proof",role:"region","aria-label":skill,children:[
   evidence.proof.map(item=>{const role=dn.find(role=>role.id===item.r);if(!role)return null;const excerpt=item.p&&role.bullets.find(text=>text.startsWith(item.p));return f.jsxs("div",{className:"cv-pr",children:[
    f.jsx("b",{children:role.title+" ("+role.start[0]+"–"+(role.end?role.end[0]:(de?"heute":"present"))+")"}),
    excerpt&&f.jsx("p",{children:excerpt}),

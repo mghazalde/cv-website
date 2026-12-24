@@ -105,6 +105,6 @@ Run locally: `cd e2e && npm ci && npx playwright install chromium && npx playwri
 Set `BASE_URL=https://mohamed-ghazal.pages.dev` to test the live site instead of the local `site/` folder.
 Allure report: `npx allure generate allure-results -o allure-report && npx allure open allure-report`.
 
-`SKL-08` checks the GitHub and Allure buttons on all 10 paired Toolbox cards in Classic and Interactive, in English and German, on desktop and mobile. Each pair must have the expected GitHub and GitHub Pages destinations and matching width and height, with a minimum height of 44 CSS pixels. Run it with `npx playwright test 09-project-action-buttons.spec.ts` from `e2e/`.
+`SKL-08` checks the GitHub and Allure buttons on all 10 paired Toolbox cards in Classic and Interactive, in English and German, on desktop and mobile. The links must have the expected GitHub and GitHub Pages destinations. Both links and any accompanying career buttons must match in width and height, at least 44 CSS pixels tall. The test also checks that the four demo-only cards have no career button. Run it with `npx playwright test 09-project-action-buttons.spec.ts` from `e2e/`.
 
 The "Live test" section of the site shows the real spec code next to each in-page check. `site/specs.json` is generated from `e2e/tests` by `node scripts/build-specs.mjs`; run it after changing the mapped specs (the `SPEC-SYNC` spec fails the gate if it is out of date).

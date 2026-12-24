@@ -186,7 +186,8 @@ body{margin:0}
 .cv-pr { margin-bottom: 10px; } .cv-pr b { display: block; font-size: 13px; color: var(--ink); margin-bottom: 2px; }
 .cv-pgo { margin-top: 4px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--a); background: transparent; color: var(--a); font-size: 13px; cursor: pointer; }
 a.cv-pgo { display: inline-flex; align-items: center; text-decoration: none; margin-right: 8px; }
-.cv-project-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 13rem)); gap: 8px; width: min(100%, 26.5rem); margin-top: 4px; }
+.cv-proof-with-project-links { --cv-project-action-width: 13rem; }
+.cv-project-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--cv-project-action-width)), var(--cv-project-action-width))); gap: 8px; width: min(100%, 26.5rem); margin-top: 4px; }
 .cv-project-actions > .cv-pgo { box-sizing: border-box; justify-content: center; min-height: 44px; padding: 6px 12px; margin: 0; text-align: center; }
 .cv-gcap { margin: 10px 0 0; font-size: 13px; }
 .cv-hlnote { flex: 0 0 100%; order: 0; margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: #0e1015; border: 1px solid var(--a); color: var(--a); font-size: 13px; animation: cv-in .3s ease; }
