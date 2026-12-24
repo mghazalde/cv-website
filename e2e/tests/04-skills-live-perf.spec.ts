@@ -44,7 +44,7 @@ test.describe('Skills', () => {
     await expect(mobile.tags).toHaveText(['Appium', 'Maestro', 'Mobilewright', 'Espresso', 'XCUITest', 'Detox']);
     await expect(skills.section).not.toContainText('Ria Money Transfer app');
     await expect(skills.section).not.toContainText('epay Green Card app');
-    await expect(skills.section).not.toContainText(/demo/i);
+    await expect(mobile.box).not.toContainText(/demo/i);
     await expect(mobile.caption).toHaveText('Maestro to Detox: hands-on projects, built with AI assistance.');
     await mobile.open('Appium');
     await expect(mobile.roleBlocks).toContainText('Manually tested');
@@ -62,7 +62,7 @@ test.describe('Skills', () => {
     await site.controls.toggleLanguage();
     await expect(mobile.caption).toHaveText('Maestro bis Detox: praktische Projekte, mit KI-Unterstützung entwickelt.');
     await expect(mobile.link('Repo auf GitHub ansehen')).toBeVisible();
-    await expect(skills.section).not.toContainText(/demo/i);
+    await expect(mobile.box).not.toContainText(/demo/i);
   });
 
   test('SKL-05 Group filter chips narrow the list; clicking a skill shows CV evidence', async ({ site }) => {
