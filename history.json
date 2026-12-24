@@ -4020,6 +4020,66 @@
      "max_ms": 52
     }
    }
+  },
+  {
+   "date": "2026-12-24T18:10:04Z",
+   "target": "https://mohamed-ghazal.pages.dev",
+   "tool": "Apache JMeter 5.6.3",
+   "runner": "GitHub Actions",
+   "trigger": "push",
+   "commit": "05470e0",
+   "run_url": "https://github.com/mghazalde/cv-website/actions/runs/51641010766",
+   "duration_s": 15.9,
+   "throughput_rps": 7.6,
+   "error_pct": 0.0,
+   "samples": 120,
+   "errors": 0,
+   "avg_ms": 41,
+   "p50_ms": 27,
+   "p95_ms": 68,
+   "max_ms": 423,
+   "labels": {
+    "CV PDF (DE)": {
+     "samples": 24,
+     "errors": 0,
+     "avg_ms": 49,
+     "p50_ms": 24,
+     "p95_ms": 65,
+     "max_ms": 423
+    },
+    "CV PDF (EN)": {
+     "samples": 24,
+     "errors": 0,
+     "avg_ms": 34,
+     "p50_ms": 26,
+     "p95_ms": 65,
+     "max_ms": 66
+    },
+    "Favicon": {
+     "samples": 24,
+     "errors": 0,
+     "avg_ms": 31,
+     "p50_ms": 24,
+     "p95_ms": 58,
+     "max_ms": 63
+    },
+    "Home page": {
+     "samples": 24,
+     "errors": 0,
+     "avg_ms": 59,
+     "p50_ms": 39,
+     "p95_ms": 102,
+     "max_ms": 334
+    },
+    "Link preview image": {
+     "samples": 24,
+     "errors": 0,
+     "avg_ms": 30,
+     "p50_ms": 26,
+     "p95_ms": 57,
+     "max_ms": 62
+    }
+   }
   }
  ]
 }
