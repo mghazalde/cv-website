@@ -107,4 +107,6 @@ Allure report: `npx allure generate allure-results -o allure-report && npx allur
 
 `SKL-08` checks the GitHub and Allure buttons on all 10 paired Toolbox cards in Classic and Interactive, in English and German, on desktop and mobile. The links must have the expected GitHub and GitHub Pages destinations. Both links and any accompanying career buttons must match in width and height, at least 44 CSS pixels tall. The test also checks that the four demo-only cards have no career button. Run it with `npx playwright test 09-project-action-buttons.spec.ts` from `e2e/`.
 
+`THEME-07` checks that Interactive Portfolio keeps a manually chosen Light theme on the open page when saving fails and another same-origin frame writes the same key to session storage. It also checks that a real local-storage update from another tab still changes the theme. Run it on desktop and Pixel 7 emulation with `npx playwright test 10-interactive-theme.spec.ts` from `e2e/`. This case does not expect an unsaved choice to survive refresh.
+
 The "Live test" section of the site shows the real spec code next to each in-page check. `site/specs.json` is generated from `e2e/tests` by `node scripts/build-specs.mjs`; run it after changing the mapped specs (the `SPEC-SYNC` spec fails the gate if it is out of date).

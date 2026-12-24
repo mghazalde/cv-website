@@ -6,6 +6,7 @@ import { HeaderControls } from './controls';
 import { DomainPage } from './domain';
 import { HomePage } from './home';
 import { ImpactPage } from './impact';
+import { InteractivePage } from './interactive';
 import { LiveTestPage } from './live-test';
 import { NavBar } from './nav';
 import { PerformancePage } from './performance';
@@ -18,6 +19,7 @@ export class CvSite {
   readonly nav: NavBar;
   readonly controls: HeaderControls;
   readonly impact: ImpactPage;
+  readonly interactive: InteractivePage;
   readonly career: CareerPage;
   readonly skills: SkillsPage;
   readonly liveTest: LiveTestPage;
@@ -32,6 +34,7 @@ export class CvSite {
     this.nav = new NavBar(page);
     this.controls = new HeaderControls(page);
     this.impact = new ImpactPage(page);
+    this.interactive = new InteractivePage(page);
     this.career = new CareerPage(page);
     this.skills = new SkillsPage(page);
     this.liveTest = new LiveTestPage(page);

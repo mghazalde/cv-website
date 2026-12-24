@@ -6,7 +6,7 @@ export function usePreference<T extends string>(key:string,fallback:T,choices:re
  const [value,setValue]=useState<T>(()=>{try{return normal(localStorage.getItem(key),fallback,choices)}catch{return fallback}});
  useEffect(()=>{
   const read=()=>{try{setValue(normal(localStorage.getItem(key),fallback,choices))}catch{}};
-  const update=(e:StorageEvent)=>{if(e.key===key||e.key===null)read()};
+  const update=(e:StorageEvent)=>{if(e.storageArea===window.localStorage&&(e.key===key||e.key===null))read()};
   window.addEventListener('storage',update);window.addEventListener('pageshow',read);
   return ()=>{window.removeEventListener('storage',update);window.removeEventListener('pageshow',read)};
  },[key]);
