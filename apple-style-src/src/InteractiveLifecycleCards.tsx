@@ -38,7 +38,7 @@ export function InteractiveLifecycleCards({de=false,initialTrack='sdlc'}:{de?:bo
      return <article className="lc-gallery-slot" data-open={expanded} data-color={palettes[i]} key={stage.name[0]} onKeyDown={event=>{
       if(event.key==='Escape'&&expanded){event.preventDefault();collapse(i)}
      }}>
-      <button className="lc-gallery-cover" id={`${stageId}-cover`} ref={el=>{coverRefs.current[i]=el}} type="button" aria-label={stage.name[lang]} aria-expanded={expanded} aria-controls={`${stageId}-detail`} hidden={expanded} onClick={()=>expand(i)}>
+      <button className="lc-gallery-cover" id={`${stageId}-cover`} ref={el=>{coverRefs.current[i]=el}} type="button" aria-expanded={expanded} aria-controls={`${stageId}-detail`} hidden={expanded} onClick={()=>expand(i)}>
        <span className="lc-gallery-kicker">{track.toUpperCase()} · {de?'PHASE':'STAGE'} {String(i+1).padStart(2,'0')}</span>
        <strong>{stage.name[lang]}</strong>
        <StageIllustration track={track} index={i}/>

@@ -201,7 +201,7 @@ test.describe('Responsive, keyboard and accessibility', () => {
 
   test('RSP-04 Accessible names and states', async ({ site }) => {
     await site.open();
-    for (const a of await site.contact.iconLinks.all()) await expect(a).toHaveAttribute('aria-label', /.+/);
+    for (const a of await site.contact.iconLinks.all()) await expect(a).toHaveAccessibleName(/.+/);
     await expect(site.controls.themeBtn).toHaveAttribute('aria-label', /.+/);
     for (const b of await site.domain.bubbles.all()) await expect(b).toHaveAttribute('aria-pressed', /true|false/);
     for (const b of await site.projects.cards.all()) await expect(b).toHaveAttribute('aria-expanded', /true|false/);

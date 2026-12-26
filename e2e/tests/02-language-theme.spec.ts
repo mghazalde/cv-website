@@ -29,7 +29,7 @@ test.describe('Language toggle (EN/DE)', () => {
 
   test('LANG-04 CV download switches to the German PDF and back', async ({ site }) => {
     const btns = site.home.downloadLinks;
-    expect(await btns.count()).toBeGreaterThanOrEqual(2);
+    await site.home.waitForDownloadLinks();
     await site.controls.toggleLanguage();
     for (const a of await btns.all()) await expect(a).toHaveAttribute('href', '/Mohamed_Ghazal_CV_DE.pdf');
     await site.controls.toggleLanguage();

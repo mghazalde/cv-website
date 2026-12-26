@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { ProjectsPage } from '../pages/projects';
 
 test('STYLE-01 Interactive is the homepage and the named switch preserves preferences @mobile', async ({page}, info) => {
   const unrelated: string[] = [];
@@ -72,22 +73,7 @@ test('STYLE-04 all eight projects are in one row and open their own case study @
     [6, 'OMV Payment System'], [8, 'RBL Bank UAT'],
   ] as const;
   await expect(cards).toHaveCount(projects.length);
-  const previous = shelf.getByRole('button', {name:'Previous card: Projects.'});
-  const next = shelf.getByRole('button', {name:'Next card: Projects.'});
-  await expect(previous).toBeDisabled();
-  for (let i = 0; i < projects.length && await next.isEnabled(); i++) {
-    const before = await rail.evaluate(el => el.scrollLeft);
-    await next.click();
-    await expect.poll(() => rail.evaluate(el => el.scrollLeft)).toBeGreaterThan(before);
-  }
-  await expect(next).toBeDisabled();
-  await expect(cards.last()).toBeInViewport({ratio:0.85});
-  for (let i = 0; i < projects.length && await previous.isEnabled(); i++) {
-    const before = await rail.evaluate(el => el.scrollLeft);
-    await previous.click();
-    await expect.poll(() => rail.evaluate(el => el.scrollLeft)).toBeLessThan(before);
-  }
-  await expect(previous).toBeDisabled();
+  await new ProjectsPage(page).traverseInteractiveRail(projects.length);
   const details = rail.locator('.mg-project-slot-details:visible');
   const numbered = ['Selenium-to-Playwright Migration','Ria Money Transfer','epay Green Card','Piraeus Bank Card Management System','SIMO Payment Switch','OMV Payment System','Sybase-to-Oracle Migration','RBL Bank UAT'];
   for (const [index, [id, title]] of projects.entries()) {
@@ -256,7 +242,7 @@ test('Toolbox and Payments covers give way to details in the same slot @mobile',
   await expect.poll(()=>skills.locator('#mg-toolbox-rail').evaluate(rail=>rail.scrollLeft)).toBe(0);
 
   await expect(domain.locator('.mg-illustrated-cover')).toHaveCount(14);
-  await expect(domain.getByRole('button',{name:'ATM',exact:true}).locator('[data-illustration=atm-kiosk]')).toHaveCount(1);
+  await expect(domain.getByRole('button',{name:/^(?:Payments|Zahlungsverkehr) ATM$/i}).locator('[data-illustration=atm-kiosk]')).toHaveCount(1);
   await expect(domain.locator('.mg-illustrated-cover .cv-logo')).toHaveCount(4);
   await expect(domain.locator('.mg-illustrated-cover .mg-illustration')).toHaveCount(14);
   await domain.getByRole('button',{name:'Next card: Payments'}).click();
@@ -290,7 +276,7 @@ test('Toolbox and Payments covers give way to details in the same slot @mobile',
   await expect(skills.locator('.mg-illustrated-cover:visible')).toHaveCount(9);
   await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
   await expect(skills.getByRole('button',{name:'Web-Automatisierung'})).toBeVisible();
-  await domain.getByRole('button',{name:'ISO 8583',exact:true}).click();
+  await domain.getByRole('button',{name:/^(?:Payments|Zahlungsverkehr) ISO 8583$/i}).click();
   await expect(domain.locator('.mg-info-payment-copy:visible')).toContainText('ISO-8583-Logs analysiert');
 });
 
@@ -302,12 +288,12 @@ test('Only Toolbox and Domain share a single open card without moving the target
   await projects.getByRole('button',{name:/SIMO Payment Switch/}).click();
   const study=projects.getByRole('region',{name:'SIMO Payment Switch',exact:true});
   await expect(study).toBeVisible();
-  await skills.getByRole('button',{name:'Web automation',exact:true}).click();
-  await skills.getByRole('button',{name:'Manual testing',exact:true}).click();
+  await skills.getByRole('button',{name:/^Toolbox Web automation$/i}).click();
+  await skills.getByRole('button',{name:/^Toolbox Manual testing$/i}).click();
   await expect(panel).toHaveCount(1);
   await expect(skills.getByRole('region',{name:'Manual testing',exact:true})).toBeVisible();
   await skills.getByRole('button',{name:'Regression',exact:true}).click();
-  const iso=domain.getByRole('button',{name:'ISO 8583',exact:true});
+  const iso=domain.getByRole('button',{name:/^(?:Payments|Zahlungsverkehr) ISO 8583$/i});
   await iso.scrollIntoViewIfNeeded();
   const top=await iso.evaluate(el=>el.getBoundingClientRect().top);
   await iso.click();
@@ -316,11 +302,11 @@ test('Only Toolbox and Domain share a single open card without moving the target
   expect(Math.abs(await kept.evaluate(el=>el.getBoundingClientRect().top)-top)).toBeLessThan(3);
   await expect(panel).toHaveCount(1);
   await expect(skills.getByRole('region',{name:'Manual testing',exact:true})).toBeHidden();
-  const ach=domain.getByRole('button',{name:'ACH',exact:true});
+  const ach=domain.getByRole('button',{name:/^(?:Payments|Zahlungsverkehr) ACH$/i});
   await ach.click();
   await expect(kept).toBeHidden();
   await expect(panel).toHaveCount(1);
-  await skills.getByRole('button',{name:'Manual testing',exact:true}).click();
+  await skills.getByRole('button',{name:/^Toolbox Manual testing$/i}).click();
   await expect(domain.getByRole('region',{name:'ACH',exact:true})).toBeHidden();
   await expect(panel).toHaveCount(1);
   await expect(study).toBeVisible();
@@ -443,7 +429,7 @@ test('Toolbox skill picks keep the page still and evidence opens only its named 
   const manual=toolbox.locator('#mg-skill-group-2').locator('..');
   await toolbox.getByRole('button',{name:'Next card: Toolbox'}).click();
   await expect.poll(()=>rail.evaluate(el=>el.scrollLeft)).toBeGreaterThan(200);
-  await manual.getByRole('button',{name:'Manual testing',exact:true}).click();
+  await manual.getByRole('button',{name:/^Toolbox Manual testing$/i}).click();
   const regression=manual.getByRole('button',{name:'Regression',exact:true});
   await regression.scrollIntoViewIfNeeded();
   const position=()=>toolbox.evaluate(el=>({y:scrollY,rail:el.querySelector('#mg-toolbox-rail')!.scrollLeft,top:el.getBoundingClientRect().top,career:document.querySelector('#career')!.getBoundingClientRect().height,hash:location.hash}));
@@ -485,10 +471,10 @@ test('Languages keep their card and Contact links still jump to the contact card
   const performanceCard = await page.locator('#perf .cv-pcard').boundingBox();
   expect(Math.abs(languagesCard!.x - performanceCard!.x)).toBeLessThan(1);
   expect(Math.abs(languagesCard!.width - performanceCard!.width)).toBeLessThan(1);
-  await expect(final.getByRole('link',{name:'Send an email'})).toHaveAttribute('href',/^mailto:/);
-  await expect(final.getByRole('link',{name:'LinkedIn profile'})).toHaveAttribute('href',/^https:\/\/www\.linkedin\.com\//);
-  await expect(final.getByRole('link',{name:'GitHub profile'})).toHaveAttribute('href',/^https:\/\/github\.com\//);
-  await expect(final.getByRole('link',{name:'Download CV (PDF)'})).toHaveAttribute('href','/Mohamed_Ghazal_CV.pdf');
+  await expect(final.getByRole('link',{name:/^Email m\.aa\.ghazal@gmail\.com$/i})).toHaveAttribute('href',/^mailto:/);
+  await expect(final.getByRole('link',{name:/^LinkedIn mohamed-ghazal-309595194$/i})).toHaveAttribute('href',/^https:\/\/www\.linkedin\.com\//);
+  await expect(final.getByRole('link',{name:/^GitHub mghazalde$/i})).toHaveAttribute('href',/^https:\/\/github\.com\//);
+  await expect(final.getByRole('link',{name:'Download CV PDF document'})).toHaveAttribute('href','/Mohamed_Ghazal_CV.pdf');
   const contactCTA = page.getByRole('link',{name:'Get in touch'});
   await expect(contactCTA).toHaveAttribute('href','#contact');
   const bounds=await contactCTA.boundingBox();
@@ -516,9 +502,9 @@ test('Contact renders five illustrated cards, keeping the original links and dow
   await expect(contact.locator('svg[aria-hidden=true]')).toHaveCount(5);
   await expect(contact.getByRole('article')).toContainText('Munich, Germany (CET / CEST)');
   await expect(contact.getByRole('link')).toHaveCount(4);
-  await expect(contact.getByRole('link',{name:'Send an email'})).toHaveAttribute('href','mailto:m.aa.ghazal@gmail.com');
-  await expect(contact.getByRole('link',{name:'LinkedIn profile'})).toHaveAttribute('href','https://www.linkedin.com/in/mohamed-ghazal-309595194');
-  await expect(contact.getByRole('link',{name:'GitHub profile'})).toHaveAttribute('href','https://github.com/mghazalde');
+  await expect(contact.getByRole('link',{name:/^Email m\.aa\.ghazal@gmail\.com$/i})).toHaveAttribute('href','mailto:m.aa.ghazal@gmail.com');
+  await expect(contact.getByRole('link',{name:/^LinkedIn mohamed-ghazal-309595194$/i})).toHaveAttribute('href','https://www.linkedin.com/in/mohamed-ghazal-309595194');
+  await expect(contact.getByRole('link',{name:/^GitHub mghazalde$/i})).toHaveAttribute('href','https://github.com/mghazalde');
   const layout = await cards.evaluateAll(entries=>entries.map(card=>{
     const {x,y,right}=card.getBoundingClientRect();
     const copy=card.querySelector('.mg-credential-copy')!.getBoundingClientRect();
@@ -528,14 +514,14 @@ test('Contact renders five illustrated cards, keeping the original links and dow
   expect(layout.every(box=>box.x>=0 && box.right<=width+1 && box.rightAligned)).toBe(true);
   expect(Math.abs(layout[1].x-layout[0].x)<1).toBe(width===320);
   expect(Math.abs(layout[1].y-layout[0].y)<1).toBe(width===1280);
-  for (const [label, filename] of [['Download CV (PDF)','Mohamed_Ghazal_CV.pdf'],['Lebenslauf (PDF)','Mohamed_Ghazal_CV_DE.pdf']]) {
+  for (const [label, filename] of [['Download CV PDF document','Mohamed_Ghazal_CV.pdf'],['Lebenslauf herunterladen PDF-Dokument','Mohamed_Ghazal_CV_DE.pdf']]) {
     const link = page.locator('.mg-contact-cards').getByRole('link',{name:label});
     await expect(link).toHaveAttribute('href','/'+filename);
     await link.focus();
     const download = page.waitForEvent('download');
     await page.keyboard.press('Enter');
     expect((await download).suggestedFilename()).toBe(filename);
-    if (label==='Download CV (PDF)') {
+    if (label==='Download CV PDF document') {
       await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
       await expect(cards.locator('h4')).toHaveText(['Standort','E-Mail','LinkedIn','GitHub','Lebenslauf herunterladen']);
       await expect(cards.first()).toContainText('München, Deutschland (MEZ / MESZ)');
@@ -551,7 +537,7 @@ test('Contact link cards respond to hover and press, and clicking the illustrati
   await page.goto('/#contact');
   const contact = page.locator('.mg-contact-cards');
   const location = contact.getByRole('article');
-  const linkedIn = contact.getByRole('link',{name:'LinkedIn profile'});
+  const linkedIn = contact.getByRole('link',{name:/^LinkedIn mohamed-ghazal-309595194$/i});
   const art = linkedIn.locator('svg');
   await location.hover();
   await expect(location).toHaveCSS('background-image','none');

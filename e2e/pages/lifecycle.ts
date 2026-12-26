@@ -11,7 +11,7 @@ export class LifecyclePage {
  get detail(){return this.section.locator('.lc-detail')}
  get gallery(){return this.section.locator('.lc-gallery')}
  get cards(){return this.gallery.locator('.lc-gallery-slot')}
- cover(name:string){return this.gallery.getByRole('button',{name,exact:true})}
+ cover(name:string){return this.gallery.locator('.lc-gallery-cover').filter({has:this.page.getByText(name,{exact:true})})}
  get revealed(){return this.gallery.locator('.lc-gallery-detail:visible')}
  get revealedTitle(){return this.revealed.getByRole('heading',{level:3})}
  get closeCard(){return this.revealed.getByRole('button',{name:/Close card|Karte schließen/})}

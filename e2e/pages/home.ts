@@ -66,6 +66,9 @@ export class HomePage extends BasePage {
   async linkTargets(): Promise<string[]> {
     return this.locate('a[href]').evaluateAll((a) => a.map((x) => x.getAttribute('href') || ''));
   }
+  async waitForDownloadLinks() {
+    await expect(this.downloadLinks).toHaveCount(2);
+  }
   async downloadTargets(): Promise<(string | null)[]> {
     return this.downloadLinks.evaluateAll((els) => els.map((e) => e.getAttribute('href')));
   }

@@ -23,7 +23,7 @@ export class SkillsPage extends BasePage {
     return new GroupBox(this.page.locator('#skills .cv-skillbox', { has: this.page.locator('b', { hasText: title }) }));
   }
   async openInteractiveGroup(name: string) {
-    await this.section.getByRole('button', { name, exact: true }).click();
+    await this.section.locator('.mg-illustrated-cover').filter({ has: this.page.getByText(name, { exact: true }) }).click();
   }
   async openInteractiveSkill(name: string): Promise<Locator> {
     await this.section.getByRole('button', { name, exact: true }).click();

@@ -23,7 +23,7 @@
     "portfolio-switch": {
       "id": "STYLE-01",
       "file": "07-style-switch.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/07-style-switch.spec.ts#L3",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/07-style-switch.spec.ts#L4",
       "code": "test('STYLE-01 Interactive is the homepage and the named switch preserves preferences @mobile', async ({page}, info) => {\n  const unrelated: string[] = [];\n  page.on('request', request => {\n    if (/\\binstinct\\.com\\b/.test(request.url())) unrelated.push(request.url());\n  });\n  await page.goto('/');\n  await expect(page.locator('.mg-store-title h1')).toHaveText('Mohamed Ghazal');\n  await expect(page.locator('#projects .mg-project-tile')).toHaveCount(8);\n  await expect(page.locator('.mg-case-grid, .mg-case-card')).toHaveCount(0);\n  expect(page.frames()).toHaveLength(1);\n  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();\n  await page.getByRole('button',{name:'Hellmodus einschalten'}).click();\n  await expect(page.getByRole('link',{name:'Lebenslauf herunterladen (PDF)'})).toHaveAttribute('href','/Mohamed_Ghazal_CV_DE.pdf');\n  const classic = page.getByRole('link', {name: 'Classic Portfolio', exact: true});\n  await expect(classic).toHaveAttribute('href','/classic/');\n  if (info.project.name === 'desktop') {\n    await classic.focus();\n    await page.keyboard.press('Enter');\n  } else {\n    await classic.tap();\n  }\n  await expect(page).toHaveURL(/\\/classic\\/$/);\n  await expect(page.locator('h1.cv-h1')).toBeVisible();\n  await expect(page.locator('html')).toHaveAttribute('lang','de');\n  await expect(page.locator('html')).toHaveAttribute('data-theme','light');\n  await page.getByRole('link',{name:'Interactive Portfolio',exact:true}).click();\n  await expect(page).toHaveURL(/\\/$/);\n  await expect(classic).toBeVisible();\n  await expect(page.locator('html')).toHaveAttribute('lang','de');\n  await expect(page.locator('html')).toHaveAttribute('data-theme','light');\n  expect(unrelated).toEqual([]);\n});"
     },
     "active-language": {
@@ -47,7 +47,7 @@
     "viewport-fit": {
       "id": "STYLE-02",
       "file": "07-style-switch.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/07-style-switch.spec.ts#L36",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/07-style-switch.spec.ts#L37",
       "code": "test('STYLE-02 direct anonymous route has no horizontal overflow @mobile', async ({page}) => {\n  const response = await page.goto('/apple-style/');\n  expect(response?.status()).toBe(200);\n  await expect(page.locator('main h1')).toHaveText(/Mohamed\\s*Ghazal/);\n  await expect(page.getByRole('link',{name:'Classic Portfolio',exact:true})).toHaveAttribute('href','/classic/');\n  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth + 1));\n});"
     },
     "runtime-errors": {

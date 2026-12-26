@@ -63,6 +63,7 @@ test.describe('CV download', () => {
   }
 
   test('PDF-03 Both download buttons deliver the same file', async ({ site }) => {
+    await site.home.waitForDownloadLinks();
     for (const l of ['en', 'de']) {
       if (l === 'de') await site.controls.toggleLanguage();
       const hrefs = await site.home.downloadTargets();

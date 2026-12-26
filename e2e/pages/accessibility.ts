@@ -8,6 +8,10 @@ export class Accessibility extends BasePage {
     const r = await new AxeBuilder({ page: this.page }).withTags(['wcag2a', 'wcag2aa']).disableRules(['aria-allowed-attr']).analyze();
     return r.violations.filter((v) => ['serious', 'critical'].includes(v.impact || '')).map((v) => `${v.id}: ${v.nodes.length}`);
   }
+  async labelInNameViolations(): Promise<string[]> {
+    const result = await new AxeBuilder({ page: this.page }).withRules(['label-content-name-mismatch']).analyze();
+    return result.violations.flatMap(violation => violation.nodes.map(node => node.target.join(' ')));
+  }
   async ariaAttributeViolations(include: string) {
     const r = await new AxeBuilder({ page: this.page }).include(include).withRules(['aria-allowed-attr']).analyze();
     return r.violations;

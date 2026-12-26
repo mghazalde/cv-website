@@ -5,7 +5,7 @@ import { InteractiveLifecycleCards } from './InteractiveLifecycleCards';
 import { ToolAndPaymentDisclosure } from './InfoCards';
 import { PortfolioContent, PortfolioCareer, ProfileStats, projectCases, renderHighlight } from './portfolio';
 import { installLanguage, applyLanguage } from './language';
-import { jumpTo } from './scroll';
+import { jumpTo, sectionScrollTarget } from './scroll';
 import './original-layout.css';
 
 const sections=[
@@ -39,9 +39,17 @@ export function App(){
  React.useEffect(()=>{
   const scroller=pane.current;if(!scroller)return;
   const sync=()=>{
-   const top=(nav.current?.offsetHeight||0)+32;
-   const y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;
-   let id='',nearest=-Infinity;for(const [key] of sections){const y=document.getElementById(key)?.getBoundingClientRect().top;if(y!==undefined&&y<=top&&y>nearest){nearest=y;id=key}}
+   const root=document.documentElement;
+   const padding=parseFloat(getComputedStyle(root).scrollPaddingTop)||0;
+   const y=window.scrollY,max=root.scrollHeight-innerHeight;
+   // Use the same snap line as scrollIntoView (page padding plus each anchor's margin).
+   // A menu opening changes the nav height, but it doesn't move that snap line.
+   let id='',nearest=-Infinity;
+   for(const [key] of sections){
+    const target=sectionScrollTarget(key);if(!target)continue;
+    const offset=target.getBoundingClientRect().top-padding-(parseFloat(getComputedStyle(target).scrollMarginTop)||0);
+    if(offset<=2&&offset>nearest){nearest=offset;id=key;}
+   }
    if(max>0&&y>=max-5)id='contact';setActive(id);if(progress.current)progress.current.style.transform=`scaleX(${max>0?Math.max(0,Math.min(1,y/max)):0})`;
   };
   sync();const onResize=()=>{sync();setMenu(false)};
@@ -64,10 +72,10 @@ export function App(){
      <div className="mg-nav-quick">{sections.filter(([id])=>['impact','career','skills','projects','contact'].includes(id)).map(([id,en,ger])=><a key={id} aria-current={active===id?'location':undefined} href={'#'+id} onClick={go(id)}>{de?ger:en}</a>)}</div>
      <div className="mg-tools">
       <button ref={menuButton} className="mg-icon-control mg-picker" type="button" aria-label={de?'Abschnitte':'Sections'} aria-expanded={menu} aria-controls="mg-section-list" onClick={()=>setMenu(!menu)}><Icon name={menu?'close':'grid'}/></button>
-      <button className="mg-icon-control" type="button" aria-label={de?'Switch to English':'Auf Deutsch wechseln'} onClick={()=>setLanguage(de?'en':'de')}><span className="mg-lang">{de?'EN':'DE'}</span></button>
+      <button className="mg-icon-control" type="button" aria-label={de?'EN: Switch to English':'DE: Auf Deutsch wechseln'} onClick={()=>setLanguage(de?'en':'de')}><span className="mg-lang">{de?'EN':'DE'}</span></button>
       <button className="mg-icon-control" type="button" aria-label={theme==='light'?(de?'Dunkelmodus einschalten':'Switch to dark mode'):(de?'Hellmodus einschalten':'Switch to light mode')} onClick={()=>setAppearance(theme==='light'?'dark':'light')}><Icon name={theme==='light'?'moon':'sun'}/></button>
       <a className="mg-icon-control mg-view-switch" href="/classic/">Classic Portfolio</a>
-      <a className="mg-icon-control mg-pdf" href={pdf} target="_blank" rel="noopener noreferrer" aria-label={cvLabel} title={cvLabel}><Icon name="pdf"/><span>CV</span></a>
+      <a className="mg-icon-control mg-pdf" href={pdf} target="_blank" rel="noopener noreferrer" aria-label={'CV: '+cvLabel} title={cvLabel}><Icon name="pdf"/><span>CV</span></a>
      </div>
     </div>
     <div className="mg-progress" aria-hidden="true"><div ref={progress}/></div>

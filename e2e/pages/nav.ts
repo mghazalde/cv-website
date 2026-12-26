@@ -1,4 +1,4 @@
-import { Locator } from '@playwright/test';
+import { expect, Locator } from '@playwright/test';
 import { BasePage } from './base';
 
 export const SECTIONS = ['impact', 'career', 'lifecycle', 'skills', 'tests', 'domain', 'projects', 'more'];
@@ -21,6 +21,7 @@ export class NavBar extends BasePage {
   }
   /** Click a section link the way a visitor does: the text link in the bar on desktop, the menu on a phone. */
   async goTo(id: string) {
+    await expect(this.barBuilt).toBeAttached();
     const link = this.locate(`.cv-nav > a.cv-navic[href="#${id}"]`);
     if (await link.isVisible()) { await link.click(); return; }
     await this.burger.click();
