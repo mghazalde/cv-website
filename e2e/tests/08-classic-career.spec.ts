@@ -134,3 +134,28 @@ test('Classic Career summaries stack beside the cards on desktop and below on mo
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
+
+test('CAREER-05 epay Team Lead lists the admin controls and maker-checker bullet in both views and languages', async ({ page }) => {
+  const bullet = {
+    en: 'Led testing of the admin controls API and maker-checker approval workflows',
+    de: 'Tests der Admin-Controls-API und der Maker-Checker-Genehmigungsworkflows',
+  };
+  for (const path of ['/', '/classic/']) {
+    for (const lang of ['en', 'de'] as const) {
+      await page.addInitScript(value => localStorage.setItem('cvlang', value), lang);
+      await page.goto(path);
+      const career = page.locator('#career');
+      const detail = path === '/'
+        ? career.locator('#mg-career-detail-r6')
+        : career.locator('#cv-career-detail');
+      const card = path === '/'
+        ? career.locator('#mg-career-rail .mg-role-card').first()
+        : career.locator('.cv-roles button').first();
+      await card.scrollIntoViewIfNeeded();
+      if (path === '/') await card.click(); else await card.press('Enter');
+      await expect(detail).toBeVisible();
+      await expect(detail.getByRole('heading').first()).toHaveText('Test Automation Team Lead');
+      await expect(detail.getByRole('listitem').filter({ hasText: bullet[lang] })).toHaveCount(1);
+    }
+  }
+});
