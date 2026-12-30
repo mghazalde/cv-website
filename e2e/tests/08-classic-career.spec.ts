@@ -159,3 +159,28 @@ test('CAREER-05 epay Team Lead lists the admin controls and maker-checker bullet
     }
   }
 });
+
+test('CAREER-06 epay Team Lead lists the credit card issuing bullet in both views and languages', async ({ page }) => {
+  const bullet = {
+    en: 'Tested a credit card issuing feature, including fee, recurring-charge and interest calculations',
+    de: 'Test einer Kreditkarten-Issuing-Funktion, einschließlich der Berechnung von Gebühren',
+  };
+  for (const path of ['/', '/classic/']) {
+    for (const lang of ['en', 'de'] as const) {
+      await page.addInitScript(value => localStorage.setItem('cvlang', value), lang);
+      await page.goto(path);
+      const career = page.locator('#career');
+      const detail = path === '/'
+        ? career.locator('#mg-career-detail-r6')
+        : career.locator('#cv-career-detail');
+      const card = path === '/'
+        ? career.locator('#mg-career-rail .mg-role-card').first()
+        : career.locator('.cv-roles button').first();
+      await card.scrollIntoViewIfNeeded();
+      if (path === '/') await card.click(); else await card.press('Enter');
+      await expect(detail).toBeVisible();
+      await expect(detail.getByRole('heading').first()).toHaveText('Test Automation Team Lead');
+      await expect(detail.getByRole('listitem').filter({ hasText: bullet[lang] })).toHaveCount(1);
+    }
+  }
+});
