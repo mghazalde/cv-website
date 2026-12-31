@@ -284,6 +284,11 @@ html,body{margin:0;min-height:100%}body{background:#f5f5f7}html[data-theme=dark]
 .mg-host .mg-project-shelf{scroll-margin-top:64px}
 .mg-host .mg-project-shelf .mg-shelf-rail{align-items:flex-start}
 .mg-host .mg-project-slot{--mg-project-height:clamp(354px,34vw,435px);display:grid;grid-template-columns:minmax(0,1fr);align-items:start;flex:0 0 clamp(278px,28.3vw,384px);min-width:0;scroll-snap-align:start;isolation:isolate}
+/* An opened case study needs a reading measure: its slot widens and the facts split into two columns. */
+.mg-host .mg-project-slot[data-open=true]{flex-basis:clamp(520px,48vw,700px)}
+@media(prefers-reduced-motion:no-preference){.mg-host .mg-project-slot{transition:flex-basis .46s cubic-bezier(.23,.72,.34,1)}}
+@media(max-width:720px){.mg-host .mg-project-slot[data-open=true]{flex-basis:min(90vw,420px)}}
+.mg-host .mg-project-case-paper .mg-case-facts{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));column-gap:20px}
 .mg-host .mg-project-tile{grid-area:1/1;z-index:1;width:100%;height:var(--mg-project-height);border:0;padding:0;text-align:start;font:inherit;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .mg-host .mg-project-tile:focus-visible{outline:2px solid var(--a);outline-offset:-4px}
 .mg-host .mg-project-tile-surface{display:block;position:relative;width:100%;height:100%}

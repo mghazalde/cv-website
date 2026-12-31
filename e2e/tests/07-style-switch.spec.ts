@@ -68,14 +68,14 @@ test('STYLE-04 all eight projects are in one row and open their own case study @
   const rail = shelf.locator('#mg-project-shelf-rail');
   const cards = rail.locator('.mg-project-tile');
   const projects = [
-    [5, 'SIMO Payment Switch'], [2, 'Ria Money Transfer'], [7, 'Sybase-to-Oracle Migration'],
-    [4, 'Piraeus Bank'], [1, 'Selenium-to-Playwright Migration'], [3, 'epay Green Card'],
+    [1, 'Selenium-to-Playwright Migration'], [5, 'SIMO Payment Switch'], [2, 'Ria Money Transfer'],
+    [7, 'Sybase-to-Oracle Migration'], [4, 'Piraeus Bank'], [3, 'epay Green Card'],
     [6, 'OMV Payment System'], [8, 'RBL Bank UAT'],
   ] as const;
   await expect(cards).toHaveCount(projects.length);
   await new ProjectsPage(page).traverseInteractiveRail(projects.length);
   const details = rail.locator('.mg-project-slot-details:visible');
-  const numbered = ['Selenium-to-Playwright Migration','Ria Money Transfer','epay Green Card','Piraeus Bank Card Management System','SIMO Payment Switch','OMV Payment System','Sybase-to-Oracle Migration','RBL Bank UAT'];
+  const numbered = ['Selenium to Playwright: migrating 1,500 regression tests','Ria Money Transfer','epay Green Card','Piraeus Bank Card Management System','SIMO Payment Switch','OMV Payment System','Sybase-to-Oracle Migration','RBL Bank UAT'];
   for (const [index, [id, title]] of projects.entries()) {
     const card = cards.nth(index);
     await expect(card.locator('.mg-project-tile-title')).toHaveText(title);
@@ -107,7 +107,7 @@ test('STYLE-04 all eight projects are in one row and open their own case study @
   const germanShelf=page.getByRole('region', {name:/^Projekte\. Acht Fallstudien/});
   await expect(germanShelf.locator('.mg-project-tile')).toHaveCount(8);
   await germanShelf.locator('#mg-shelf-case-1').click();
-  await expect(germanShelf.locator('#mg-shelf-case-1-details h3')).toHaveText('Selenium-zu-Playwright-Migration');
+  await expect(germanShelf.locator('#mg-shelf-case-1-details h3')).toHaveText('Selenium zu Playwright: Migration von 1.500 Regressionstests');
   await expect(germanShelf.locator('#mg-shelf-case-1-details dt')).toHaveText(['Ausgangslage','Arbeit','Werkzeuge','Ergebnis']);
 });
 
@@ -682,4 +682,46 @@ test('Delivery methods are illustrated in Interactive and text-first in Classic,
   await page.evaluate(()=>localStorage.setItem('cvlang','en'));
   await page.reload();
   await expect(entries.getByRole('heading',{level:3})).toHaveText(en);
+});
+
+test('STYLE-09 Migration case study leads the shelf and opens as a wide two-column paper @mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/#projects');
+  const shelf = page.getByRole('region', {name:/^Projects\. Eight case studies/});
+  const rail = shelf.locator('#mg-project-shelf-rail');
+  // First card in the shelf is the migration case study.
+  await expect(rail.locator('.mg-project-tile').first()).toHaveAttribute('id','mg-shelf-case-1');
+  await expect(rail.locator('.mg-project-tile').first().locator('.mg-project-tile-title')).toHaveText('Selenium-to-Playwright Migration');
+  await rail.locator('#mg-shelf-case-1').click();
+  const study = page.locator('#mg-shelf-case-1-details');
+  await expect(study.getByRole('heading')).toHaveText('Selenium to Playwright: migrating 1,500 regression tests');
+  await expect(study.locator('dt')).toHaveText(['Problem','Work','Tools','Result']);
+  const facts = study.locator('.mg-case-fact');
+  await expect(facts.nth(0).locator('dd')).toContainText('built on SHAFT ENGINE');
+  await expect(facts.nth(0).locator('dd')).toContainText('dedicated runner that kept Maven dependencies warm');
+  await expect(facts.nth(0).locator('dd')).toContainText('dependency downloads pushed a full run to three hours');
+  await expect(facts.nth(1).locator('dd')).toContainText('proof of concept on the most critical payment flows');
+  await expect(facts.nth(1).locator('dd')).toContainText('Page Object Model framework');
+  await expect(facts.nth(1).locator('dd')).toContainText('coached our manual testers into automation');
+  await expect(facts.nth(2).locator('dd')).toContainText('Playwright (JavaScript/TypeScript), Allure, GitHub Actions, Jenkins');
+  await expect(facts.nth(3).locator('dd')).toContainText('Runtime dropped from three hours to 45 minutes (-75%)');
+  await expect(facts.nth(3).locator('dd')).toContainText('all 1,500 scripts now run on every pull request');
+  // The open paper is wider than a closed tile; the facts use two columns when there is room for them.
+  const narrow = (page.viewportSize()?.width ?? 0) < 721;
+  const paper = (await study.boundingBox())!;
+  const closed = (await rail.locator('#mg-shelf-case-5').boundingBox())!;
+  if (!narrow) expect(paper.width).toBeGreaterThan(closed.width * 1.3);
+  const columns = await study.locator('.mg-case-facts').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length);
+  expect(columns).toBe(narrow ? 1 : 2);
+  // German shows the approved translation, not the English text.
+  await page.getByRole('button',{name:'Auf Deutsch wechseln'}).click();
+  const germanShelf = page.getByRole('region', {name:/^Projekte\. Acht Fallstudien/});
+  await expect(germanShelf.locator('.mg-project-tile').first()).toHaveAttribute('id','mg-shelf-case-1');
+  // The open paper stays open across the language switch and shows the German text.
+  await expect(germanShelf.locator('#mg-shelf-case-1')).toHaveAttribute('aria-expanded','true');
+  await expect(study.getByRole('heading')).toHaveText('Selenium zu Playwright: Migration von 1.500 Regressionstests');
+  await expect(study.locator('dt')).toHaveText(['Ausgangslage','Arbeit','Werkzeuge','Ergebnis']);
+  await expect(facts.nth(0).locator('dd')).toContainText('Maven-Dependencies warm hielt');
+  await expect(facts.nth(3).locator('dd')).toContainText('Flaky-Test-Quote sank auf 3 %');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });

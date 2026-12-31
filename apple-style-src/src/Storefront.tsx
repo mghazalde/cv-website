@@ -375,11 +375,11 @@ export function Storefront({de,go,stats,cases,renderHighlight}:{de:boolean;go:Li
   {id:'perf',art:'chart',color:'yellow',label:label('Performance','Performance'),title:label('Measured with JMeter','Mit JMeter gemessen'),copy:label('See load test results from GitHub Actions.','Lasttestergebnisse aus GitHub Actions ansehen.')},
  ];
  const projects:Tile[]=[
+  {id:'case-1',art:'pipeline',color:'yellow',label:label('Test automation','Testautomatisierung'),title:label('Selenium-to-Playwright Migration','Migration von Selenium zu Playwright'),copy:label('1,500 regression scripts moved to Playwright.','1.500 Regressionsskripte auf Playwright umgestellt.')},
   {id:'case-5',art:'card',color:'mint',label:label('Payments','Zahlungsverkehr'),title:'SIMO Payment Switch',copy:label('Read the payment-switch case study.','Fallstudie zum Payment Switch lesen.')},
   {id:'case-2',art:'mobile',color:'rose',label:label('Mobile testing','Mobile Testing'),title:'Ria Money Transfer',copy:label('Manual testing and Appium automation.','Manuelles Testen und Automatisierung mit Appium.')},
   {id:'case-7',art:'database',color:'blue',label:label('Data migration','Datenmigration'),title:label('Sybase-to-Oracle Migration','Sybase-zu-Oracle-Migration'),copy:label('Data validation and regression testing.','Datenvalidierung und Regressionstests.')},
   {id:'case-4',art:'card',color:'lilac',label:label('Card management','Kartenmanagement'),title:label('Piraeus Bank','Piraeus Bank'),copy:label('UAT for a card management system.','UAT für ein Kartenmanagement-System.')},
-  {id:'case-1',art:'pipeline',color:'yellow',label:label('Test automation','Testautomatisierung'),title:label('Selenium-to-Playwright Migration','Migration von Selenium zu Playwright'),copy:label('1,500 regression scripts moved to Playwright.','1.500 Regressionsskripte auf Playwright umgestellt.')},
   {id:'case-3',art:'mobile',color:'mint',label:label('Mobile testing','Mobile Testing'),title:'epay Green Card',copy:label('Mobile testing and Appium automation.','Mobile Tests und Automatisierung mit Appium.')},
   {id:'case-6',art:'pos',color:'rose',label:label('POS terminals','POS-Terminals'),title:label('OMV Payment System','OMV-Zahlungssystem'),copy:label('Acceptance tests and POS pilots at fuel stations.','Abnahmetests und POS-Pilottests an Tankstellen.')},
   {id:'case-8',art:'book',color:'blue',label:label('Core banking','Kernbankensysteme'),title:'RBL Bank UAT',copy:label('Acceptance testing for core banking.','Abnahmetests für ein Kernbankensystem.')},

@@ -100,6 +100,31 @@ test.describe('Projects', () => {
     expect(await site.home.fitsViewportWidth()).toBe(true);
   });
 
+  test('PRJ-MIG2 Migration case study leads the list with the approved problem, work, tools and result', async ({ site }) => {
+    const { projects } = site;
+    await expect(projects.numbers.first()).toHaveText('01');
+    await expect(projects.cards.first()).toContainText('Selenium to Playwright: migrating 1,500 regression tests');
+    await projects.toggle(0);
+    await expect(projects.keys(0)).toHaveText(['Problem', 'Work', 'Tools', 'Result']);
+    await expect(projects.field(0, 0)).toContainText('built on SHAFT ENGINE');
+    await expect(projects.field(0, 0)).toContainText('dedicated runner that kept Maven dependencies warm');
+    await expect(projects.field(0, 0)).toContainText('dependency downloads pushed a full run to three hours');
+    await expect(projects.field(0, 1)).toContainText('proof of concept on the most critical payment flows');
+    await expect(projects.field(0, 1)).toContainText('Page Object Model framework');
+    await expect(projects.field(0, 1)).toContainText('coached our manual testers into automation');
+    await expect(projects.field(0, 2)).toContainText('Playwright (JavaScript/TypeScript), Allure, GitHub Actions, Jenkins');
+    await expect(projects.field(0, 3)).toContainText('Runtime dropped from three hours to 45 minutes (-75%)');
+    await expect(projects.field(0, 3)).toContainText('all 1,500 scripts now run on every pull request');
+    await expect(projects.confirmBadges(0)).toHaveCount(0);
+    await site.controls.toggleLanguage();
+    await expect(projects.cards.first()).toContainText('Selenium zu Playwright: Migration von 1.500 Regressionstests');
+    await projects.toggle(0);
+    await expect(projects.keys(0)).toHaveText(['Ausgangslage', 'Arbeit', 'Werkzeuge', 'Ergebnis']);
+    await expect(projects.field(0, 0)).toContainText('Maven-Dependencies warm hielt');
+    await expect(projects.field(0, 3)).toContainText('Flaky-Test-Quote sank auf 3 %');
+    expect(await site.home.fitsViewportWidth()).toBe(true);
+  });
+
   test('PRJ-DEF All project cards are closed after load', async ({ site }) => {
     const all = await site.projects.cards.all();
     expect(all.length).toBe(8);

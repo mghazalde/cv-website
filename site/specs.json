@@ -11,7 +11,7 @@
     "contact-links": {
       "id": "CRD-02",
       "file": "05-domain-projects-credentials-quality.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/05-domain-projects-credentials-quality.spec.ts#L131",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/05-domain-projects-credentials-quality.spec.ts#L156",
       "code": "test('CRD-02 Contact list is complete and functional', async ({ site }) => {\n  const { contact } = site;\n  await expect(contact.section).toContainText('Munich, Germany (CET / CEST)');\n  await expect(contact.link('mailto:m.aa.ghazal@gmail.com')).toBeVisible();\n  await expect(contact.link('https://www.linkedin.com/in/mohamed-ghazal-309595194')).toBeVisible();\n  await expect(contact.link('https://github.com/mghazalde')).toBeVisible();\n  await expect(contact.link('/Mohamed_Ghazal_CV.pdf')).toBeVisible();\n});"
     },
     "section-nav": {
@@ -59,7 +59,7 @@
     "phone-privacy": {
       "id": "CRD-03",
       "file": "05-domain-projects-credentials-quality.spec.ts",
-      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/05-domain-projects-credentials-quality.spec.ts#L140",
+      "url": "https://github.com/mghazalde/cv-website/blob/main/e2e/tests/05-domain-projects-credentials-quality.spec.ts#L165",
       "code": "test('CRD-03 No phone number exposed', async ({ site }) => {\n  const text = await site.home.visibleText();\n  const hrefs = await site.home.linkTargets();\n  expect(hrefs.filter((h) => /^(tel|sms|whatsapp):/i.test(h) || /wa\\.me/.test(h))).toEqual([]);\n  expect(text).not.toMatch(/\\+\\d{1,3}[\\s().-]?\\d[\\d\\s().-]{7,}\\d/);\n  expect(text).not.toMatch(/\\b0\\d{2,4}[\\s/-]\\d{6,9}\\b/);\n  expect(text).not.toMatch(/\\b\\d{10,}\\b/);\n});"
     }
   }
