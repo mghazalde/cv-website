@@ -74,6 +74,7 @@
       'filter:drop-shadow(0 10px 34px rgba(37,99,235,.55))}',
       '[data-cv-newyear] .cv-ny-sub{margin:14px 0 0;font-size:clamp(11px,3.1vw,16px);font-weight:500;',
       'letter-spacing:.14em;text-transform:uppercase;color:rgba(191,219,254,.82)}',
+      '@media (min-width:900px){[data-cv-newyear]{-webkit-backdrop-filter:blur(12px) saturate(.9);backdrop-filter:blur(12px) saturate(.9)}}',
       '@media (prefers-reduced-motion:reduce){[data-cv-newyear] .cv-ny-text{transition:none}}'
     ].join('');
 
